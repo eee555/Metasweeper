@@ -694,10 +694,16 @@ class Ui_MainWindow(Ui_MainWindow):
             "DEFAULT/cursor_limit", False, bool)
         self.double_click_restart = self.game_setting.get_or_set_value(
             'DEFAULT/double_click_restart', False, bool)
-        # 开格打击感：棋盘抖动特效，默认开启
+        # 开格打击感：棋盘抖动特效，默认关闭（2026-11-12 张老师要求：
+        # 低分屏 DPR=1 时弱档 1 物理像素振幅=1 整逻辑像素，观感明显）
         self.board_shake = self.game_setting.get_or_set_value(
-            "DEFAULT/board_shake", True, bool)
+            "DEFAULT/board_shake", False, bool)
         self.label.shake_enabled = self.board_shake
+        # 隐藏底部状态栏（玩家名/国旗行）：低分屏上该行固定 41px 高，
+        # 约占窗口高度 1/5，隐藏后棋盘可用空间显著变大。默认显示。
+        self.hide_status_bar = self.game_setting.get_or_set_value(
+            "DEFAULT/hide_status_bar", False, bool)
+        self.apply_status_bar_visibility()
         if (self.row, self.column, self.minenum) == BOARD_BEGINNER:
             level = LEVEL_NAME_BEGINNER
         elif (self.row, self.column, self.minenum) == BOARD_INTERMEDIATE:
@@ -783,6 +789,16 @@ class Ui_MainWindow(Ui_MainWindow):
         pixmap = QPixmap(str(flag_name)).scaled(51, 31)
         self.label_flag.setPixmap(pixmap)
         self.label_flag.update()
+
+    def apply_status_bar_visibility(self):
+        """按 hide_status_bar 设置显示/隐藏底部状态栏（玩家名+国旗行）。
+
+        Qt 布局对隐藏控件不保留占位，minimumSizeHint 随之缩小；
+        切换后调用方需要再走一次 minimumWindow() 让窗口吸附贴合。
+        """
+        visible = not self.hide_status_bar
+        self.label_info.setVisible(visible)
+        self.label_flag.setVisible(visible)
 
     def _can_write_to(self, path: Path) -> bool:
         """检查是否有权限写入目标路径"""
