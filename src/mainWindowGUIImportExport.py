@@ -12,7 +12,6 @@ from pathlib import Path
 from shared_types.aes_gcm import encrypt_gcm, decrypt_gcm, GCMCipher
 from time import perf_counter
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QApplication
-from PySide6.QtGui import QAction
 from mainWindowGUI import MainWindow
 from ui.ui_import import Ui_Form as Ui_Import
 from ui.uiComponents import RoundQDialog
@@ -35,9 +34,6 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
         self.action_stats_csv.triggered.connect(lambda: self._export_csv())
         self.action_textstats_csv.triggered.connect(
             lambda: self._export_csv(True))
-        self.action_export_all_csv = QAction(
-            _translate("MainWindow", "导出全部 CSV"), self.mainWindow)
-        self.menu_8.insertAction(self.action_meta_dat, self.action_export_all_csv)
         self.action_export_all_csv.triggered.connect(self._export_all_csv)
         self.action_meta_dat.triggered.connect(lambda: self._export_meta_dat())
         self.action_meta_all_dat.triggered.connect(
@@ -52,11 +48,6 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
             lambda: self._copy_board(2, "emoji"))
         self.action_copy_image_png.triggered.connect(self._copy_board_image)
         self.action_copy_image_svg.triggered.connect(self._copy_board_svg)
-
-    def retranslateUi(self, MainWindow):
-        super().retranslateUi(MainWindow)
-        if hasattr(self, "action_export_all_csv"):
-            self.action_export_all_csv.setText(_translate("MainWindow", "导出全部 CSV"))
 
     # ═══════════════════════════════════════════════════════════
     # 复制局面到剪贴板

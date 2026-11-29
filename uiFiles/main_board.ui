@@ -782,6 +782,7 @@
       </property>
       <addaction name="action_stats_csv"/>
       <addaction name="action_textstats_csv"/>
+      <addaction name="action_export_all_csv"/>
       <addaction name="action_meta_dat"/>
       <addaction name="action_meta_all_dat"/>
      </widget>
@@ -1210,6 +1211,23 @@
    </property>
    <property name="toolTip">
     <string notr="true">日本語</string>
+   </property>
+   <property name="font">
+    <font>
+     <family>微软雅黑</family>
+     <pointsize>12</pointsize>
+    </font>
+   </property>
+  </action>
+  <action name="action_export_all_csv">
+   <property name="text">
+    <string>导出全部 CSV</string>
+   </property>
+   <property name="iconText">
+    <string>导出全部 CSV</string>
+   </property>
+   <property name="toolTip">
+    <string>导出全部 CSV</string>
    </property>
    <property name="font">
     <font>
