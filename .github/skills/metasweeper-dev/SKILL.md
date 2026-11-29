@@ -66,7 +66,6 @@ MODIFY（修改模式）
 |---|---|---|
 | 写入单条记录 | `mineSweeperGUI.py:415-432` | `gameFinished()` 中调用 |
 | 读取所有 short_md5 | `mineSweeperGUI.py:1486-1514` | `_read_stats_dat_short_md5s()` |
-| 导入 3.2.2 evf | `mainWindowGUIImportExport.py:44-233` | 旧 exe 验证 → dedup → 写入 |
 | 导入旧版 stats.dat | `mainWindowGUIImportExport.py:241-277` | 直接解密 → dedup → 写入 |
 | 导出 CSV | `mainWindowGUIImportExport.py:349-435` | 解密 → 过滤 → csv.writer |
 | 导出 meta.dat | `mainWindowGUIImportExport.py:437-509` | 解密 → 过滤 → 重新加密写入 |

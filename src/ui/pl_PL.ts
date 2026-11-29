@@ -265,7 +265,6 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="54"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="54"/>
         <location filename="../../uiFiles/ui_advanced.ui" line="174"/>
-        <location filename="../../uiFiles/ui_import.ui" line="344"/>
         <source>取消</source>
         <translation>Anuluj</translation>
     </message>
@@ -684,7 +683,6 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="76"/>
         <location filename="../../uiFiles/ui_record_pop.ui" line="1080"/>
         <location filename="../../uiFiles/ui_advanced.ui" line="146"/>
-        <location filename="../../uiFiles/ui_import.ui" line="313"/>
         <source>Return</source>
         <translation>Return</translation>
     </message>
@@ -824,81 +822,15 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <translation>Tryb nauki</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_import.ui" line="111"/>
         <location filename="../plugin_sdk/config_types/file_config.py" line="60"/>
         <location filename="../plugin_sdk/config_types/path_config.py" line="53"/>
         <source>浏览</source>
         <translation>Przeglądaj</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_import.ui" line="310"/>
-        <source>确认</source>
-        <translation>Potwierdź</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="702"/>
-        <source>提示</source>
-        <translation>Uwaga</translation>
-    </message>
-    <message>
         <location filename="../shared_types/enums.py" line="224"/>
         <source>自定义</source>
         <translation>Niestandardowy</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="205"/>
-        <source>正在验证程序...</source>
-        <translation>Weryfikowanie programu...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="221"/>
-        <source>正在验证录像...</source>
-        <translation>Weryfikowanie nagrania...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="227"/>
-        <source>正在解析录像 {cur}/{total}...</source>
-        <translation>Analizowanie nagrania {cur}/{total}...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="246"/>
-        <source>正在写入 stats.dat  {cur}/{total}...</source>
-        <translation>Zapisywanie stats.dat {cur}/{total}...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="253"/>
-        <source>完成！</source>
-        <translation>Gotowe!</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="679"/>
-        <source>选择验证程序</source>
-        <translation>Wybierz program weryfikujący</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="680"/>
-        <source>程序 (*.exe);;所有文件 (*)</source>
-        <translation>Program (*.exe);;Wszystkie pliki (*)</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="686"/>
-        <source>选择录像</source>
-        <translation>Wybierz nagranie</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="687"/>
-        <source>录像文件 (*.evf *.evfs);;所有文件 (*)</source>
-        <translation>Pliki nagrań (*.evf *.evfs);;Wszystkie pliki (*)</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="693"/>
-        <source>选择录像文件夹</source>
-        <translation>Wybierz folder nagrań</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="703"/>
-        <source>请选择验证程序和录像路径</source>
-        <translation>Wybierz program weryfikujący i ścieżkę nagrania</translation>
     </message>
     <message>
         <location filename="../mineSweeperGUI.py" line="928"/>
@@ -922,7 +854,6 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <translation>All(*.avf *.evf *.rmv *.mvf *.evfs);;Arbiter video(*.avf);;Metasweeper video(*.evf);;Vienna MineSweeper video(*.rmv);;Minesweeper Clone 0.97(*.mvf);;Metasweeper video set(*.evfs)</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_import.ui" line="188"/>
         <location filename="../plugin_sdk/config_types/file_config.py" line="73"/>
         <location filename="../plugin_sdk/config_types/file_config.py" line="78"/>
         <source>选择文件</source>
@@ -997,36 +928,6 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <location filename="../shared_types/enums.py" line="174"/>
         <source>win7</source>
         <translation>win7</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="26"/>
-        <source>导入录像</source>
-        <translation>Importuj nagranie</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="62"/>
-        <source>验证程序:</source>
-        <translation>Program weryfikujący:</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="75"/>
-        <source>选择验证程序...</source>
-        <translation>Wybierz program weryfikujący...</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="131"/>
-        <source>录像路径:</source>
-        <translation>Ścieżka nagrania:</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="144"/>
-        <source>选择录像文件或文件夹...</source>
-        <translation>Wybierz plik lub folder nagrania...</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="224"/>
-        <source>选择文件夹</source>
-        <translation>Wybierz folder</translation>
     </message>
     <message>
         <location filename="../../uiFiles/ui_video_control.ui" line="262"/>
@@ -1321,36 +1222,6 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <location filename="../mainWindowGUIImportExport.py" line="437"/>
         <source>导入失败</source>
         <translation>Import nieudany</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="200"/>
-        <source>路径不存在</source>
-        <translation>Ścieżka nie istnieje</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="213"/>
-        <source>无法读取验证程序</source>
-        <translation>Nie można odczytać programu weryfikującego</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="218"/>
-        <source>未知的验证程序版本</source>
-        <translation>Nieznana wersja programu weryfikującego</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="235"/>
-        <source>验证失败</source>
-        <translation>Weryfikacja nieudana</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="240"/>
-        <source>没有新的录像需要导入</source>
-        <translation>Brak nowych nagrań do zaimportowania</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="257"/>
-        <source>成功导入 {n} 条录像</source>
-        <translation>Pomyślnie zaimportowano {n} nagrań</translation>
     </message>
     <message>
         <location filename="../mainWindowGUIImportExport.py" line="260"/>

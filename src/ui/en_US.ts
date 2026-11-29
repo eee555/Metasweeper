@@ -265,7 +265,6 @@ The dropdown only shows plugins that declare the permission.</translation>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="54"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="54"/>
         <location filename="../../uiFiles/ui_advanced.ui" line="174"/>
-        <location filename="../../uiFiles/ui_import.ui" line="344"/>
         <source>取消</source>
         <translation>Cancel</translation>
     </message>
@@ -684,7 +683,6 @@ The dropdown only shows plugins that declare the permission.</translation>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="76"/>
         <location filename="../../uiFiles/ui_record_pop.ui" line="1080"/>
         <location filename="../../uiFiles/ui_advanced.ui" line="146"/>
-        <location filename="../../uiFiles/ui_import.ui" line="313"/>
         <source>Return</source>
         <translation>Return</translation>
     </message>
@@ -789,53 +787,16 @@ The dropdown only shows plugins that declare the permission.</translation>
         <translation>Algorithm</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_import.ui" line="111"/>
         <location filename="../plugin_sdk/config_types/file_config.py" line="60"/>
         <location filename="../plugin_sdk/config_types/path_config.py" line="53"/>
         <source>浏览</source>
         <translation>Browse</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_import.ui" line="310"/>
-        <source>确认</source>
-        <translation>Confirm</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="188"/>
         <location filename="../plugin_sdk/config_types/file_config.py" line="73"/>
         <location filename="../plugin_sdk/config_types/file_config.py" line="78"/>
         <source>选择文件</source>
         <translation>Select file</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="26"/>
-        <source>导入录像</source>
-        <translation>Import replay</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="62"/>
-        <source>验证程序:</source>
-        <translation>Verifier:</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="75"/>
-        <source>选择验证程序...</source>
-        <translation>Select verifier...</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="131"/>
-        <source>录像路径:</source>
-        <translation>Replay path:</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="144"/>
-        <source>选择录像文件或文件夹...</source>
-        <translation>Select replay file or folder...</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="224"/>
-        <source>选择文件夹</source>
-        <translation>Select folder</translation>
     </message>
     <message>
         <location filename="../../uiFiles/ui_video_control.ui" line="262"/>
@@ -868,66 +829,6 @@ The dropdown only shows plugins that declare the permission.</translation>
         <location filename="../plugin_manager/config_widget.py" line="180"/>
         <source>插件</source>
         <translation>Plugin</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="205"/>
-        <source>正在验证程序...</source>
-        <translation>Verifying program...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="221"/>
-        <source>正在验证录像...</source>
-        <translation>Verifying replays...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="227"/>
-        <source>正在解析录像 {cur}/{total}...</source>
-        <translation>Parsing replays {cur}/{total}...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="246"/>
-        <source>正在写入 stats.dat  {cur}/{total}...</source>
-        <translation>Writing stats.dat  {cur}/{total}...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="253"/>
-        <source>完成！</source>
-        <translation>Done!</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="679"/>
-        <source>选择验证程序</source>
-        <translation>Select verifier program</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="680"/>
-        <source>程序 (*.exe);;所有文件 (*)</source>
-        <translation>Programs (*.exe);;All files (*)</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="686"/>
-        <source>选择录像</source>
-        <translation>Select replay</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="687"/>
-        <source>录像文件 (*.evf *.evfs);;所有文件 (*)</source>
-        <translation>Replay files (*.evf *.evfs);;All files (*)</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="693"/>
-        <source>选择录像文件夹</source>
-        <translation>Select replay folder</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="702"/>
-        <source>提示</source>
-        <translation>Notice</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="703"/>
-        <source>请选择验证程序和录像路径</source>
-        <translation>Select the verifier program and replay path</translation>
     </message>
     <message>
         <location filename="../mineSweeperGUI.py" line="928"/>
@@ -1362,36 +1263,6 @@ The dropdown only shows plugins that declare the permission.</translation>
         <location filename="../mainWindowGUIImportExport.py" line="437"/>
         <source>导入失败</source>
         <translation>Import failed</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="200"/>
-        <source>路径不存在</source>
-        <translation>Path does not exist</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="213"/>
-        <source>无法读取验证程序</source>
-        <translation>Cannot read verifier program</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="218"/>
-        <source>未知的验证程序版本</source>
-        <translation>Unknown verifier version</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="235"/>
-        <source>验证失败</source>
-        <translation>Verification failed</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="240"/>
-        <source>没有新的录像需要导入</source>
-        <translation>No new replays to import</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="257"/>
-        <source>成功导入 {n} 条录像</source>
-        <translation>Imported {n} replays</translation>
     </message>
     <message>
         <location filename="../mainWindowGUIImportExport.py" line="260"/>

@@ -38,8 +38,6 @@ from country_name import country_name
 import metasweeper_checksum
 from mainWindowGUI import MainWindow
 from mainWindowGUIImportExport import MainWindowGUIImportExport
-from ui.ui_import import Ui_Form as Ui_Import
-from ui.uiComponents import RoundQDialog
 from app.game_engine import GameEngine
 from app.board_renderer import BoardRenderer
 from config.key_bindings import apply_bindings

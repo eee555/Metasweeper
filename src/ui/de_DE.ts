@@ -265,7 +265,6 @@ Die Liste zeigt nur Plugins mit Berechtigung.</translation>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="54"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="54"/>
         <location filename="../../uiFiles/ui_advanced.ui" line="174"/>
-        <location filename="../../uiFiles/ui_import.ui" line="344"/>
         <source>取消</source>
         <translation>Abbrechen</translation>
     </message>
@@ -684,7 +683,6 @@ Die Liste zeigt nur Plugins mit Berechtigung.</translation>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="76"/>
         <location filename="../../uiFiles/ui_record_pop.ui" line="1080"/>
         <location filename="../../uiFiles/ui_advanced.ui" line="146"/>
-        <location filename="../../uiFiles/ui_import.ui" line="313"/>
         <source>Return</source>
         <translation>Return</translation>
     </message>
@@ -824,81 +822,15 @@ Die Liste zeigt nur Plugins mit Berechtigung.</translation>
         <translation>Studienmodus</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_import.ui" line="111"/>
         <location filename="../plugin_sdk/config_types/file_config.py" line="60"/>
         <location filename="../plugin_sdk/config_types/path_config.py" line="53"/>
         <source>浏览</source>
         <translation>Durchsuchen</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_import.ui" line="310"/>
-        <source>确认</source>
-        <translation>Bestätigen</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="702"/>
-        <source>提示</source>
-        <translation>Hinweis</translation>
-    </message>
-    <message>
         <location filename="../shared_types/enums.py" line="224"/>
         <source>自定义</source>
         <translation>Benutzerdefiniert</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="205"/>
-        <source>正在验证程序...</source>
-        <translation>Programm wird verifiziert...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="221"/>
-        <source>正在验证录像...</source>
-        <translation>Aufzeichnung wird verifiziert...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="227"/>
-        <source>正在解析录像 {cur}/{total}...</source>
-        <translation>Analysiere Aufzeichnung {cur}/{total}...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="246"/>
-        <source>正在写入 stats.dat  {cur}/{total}...</source>
-        <translation>Schreibe stats.dat {cur}/{total}...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="253"/>
-        <source>完成！</source>
-        <translation>Fertig!</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="679"/>
-        <source>选择验证程序</source>
-        <translation>Verifikationsprogramm auswählen</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="680"/>
-        <source>程序 (*.exe);;所有文件 (*)</source>
-        <translation>Programm (*.exe);;Alle Dateien (*)</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="686"/>
-        <source>选择录像</source>
-        <translation>Aufzeichnung auswählen</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="687"/>
-        <source>录像文件 (*.evf *.evfs);;所有文件 (*)</source>
-        <translation>Aufzeichnungsdateien (*.evf *.evfs);;Alle Dateien (*)</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="693"/>
-        <source>选择录像文件夹</source>
-        <translation>Aufzeichnungsordner auswählen</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="703"/>
-        <source>请选择验证程序和录像路径</source>
-        <translation>Bitte Verifikationsprogramm und Aufzeichnungspfad wählen</translation>
     </message>
     <message>
         <location filename="../mineSweeperGUI.py" line="928"/>
@@ -922,7 +854,6 @@ Die Liste zeigt nur Plugins mit Berechtigung.</translation>
         <translation>All(*.avf *.evf *.rmv *.mvf *.evfs);;Arbiter video(*.avf);;Metasweeper video(*.evf);;Vienna MineSweeper video(*.rmv);;Minesweeper Clone 0.97(*.mvf);;Metasweeper video set(*.evfs)</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_import.ui" line="188"/>
         <location filename="../plugin_sdk/config_types/file_config.py" line="73"/>
         <location filename="../plugin_sdk/config_types/file_config.py" line="78"/>
         <source>选择文件</source>
@@ -997,36 +928,6 @@ Die Liste zeigt nur Plugins mit Berechtigung.</translation>
         <location filename="../shared_types/enums.py" line="174"/>
         <source>win7</source>
         <translation>win7</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="26"/>
-        <source>导入录像</source>
-        <translation>Aufzeichnung importieren</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="62"/>
-        <source>验证程序:</source>
-        <translation>Verifikationsprogramm:</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="75"/>
-        <source>选择验证程序...</source>
-        <translation>Verifikationsprogramm auswählen...</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="131"/>
-        <source>录像路径:</source>
-        <translation>Aufzeichnungspfad:</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="144"/>
-        <source>选择录像文件或文件夹...</source>
-        <translation>Aufzeichnungsdatei oder -ordner auswählen...</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="224"/>
-        <source>选择文件夹</source>
-        <translation>Ordner auswählen</translation>
     </message>
     <message>
         <location filename="../../uiFiles/ui_video_control.ui" line="262"/>
@@ -1321,36 +1222,6 @@ Die Liste zeigt nur Plugins mit Berechtigung.</translation>
         <location filename="../mainWindowGUIImportExport.py" line="437"/>
         <source>导入失败</source>
         <translation>Import fehlgeschlagen</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="200"/>
-        <source>路径不存在</source>
-        <translation>Pfad existiert nicht</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="213"/>
-        <source>无法读取验证程序</source>
-        <translation>Verifikationsprogramm kann nicht gelesen werden</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="218"/>
-        <source>未知的验证程序版本</source>
-        <translation>Unbekannte Verifikationsprogramm-Version</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="235"/>
-        <source>验证失败</source>
-        <translation>Verifikation fehlgeschlagen</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="240"/>
-        <source>没有新的录像需要导入</source>
-        <translation>Keine neuen Aufzeichnungen zu importieren</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="257"/>
-        <source>成功导入 {n} 条录像</source>
-        <translation>{n} Aufzeichnungen erfolgreich importiert</translation>
     </message>
     <message>
         <location filename="../mainWindowGUIImportExport.py" line="260"/>

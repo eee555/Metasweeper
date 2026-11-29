@@ -503,7 +503,6 @@
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="76"/>
         <location filename="../../uiFiles/ui_record_pop.ui" line="1080"/>
         <location filename="../../uiFiles/ui_advanced.ui" line="146"/>
-        <location filename="../../uiFiles/ui_import.ui" line="313"/>
         <source>Return</source>
         <translation>Return</translation>
     </message>
@@ -512,7 +511,6 @@
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="54"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="54"/>
         <location filename="../../uiFiles/ui_advanced.ui" line="174"/>
-        <location filename="../../uiFiles/ui_import.ui" line="344"/>
         <source>取消</source>
         <translation>キャンセル</translation>
     </message>
@@ -824,81 +822,15 @@
         <translation>研究モード</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_import.ui" line="111"/>
         <location filename="../plugin_sdk/config_types/file_config.py" line="60"/>
         <location filename="../plugin_sdk/config_types/path_config.py" line="53"/>
         <source>浏览</source>
         <translation>参照</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_import.ui" line="310"/>
-        <source>确认</source>
-        <translation>確認</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="702"/>
-        <source>提示</source>
-        <translation>ヒント</translation>
-    </message>
-    <message>
         <location filename="../shared_types/enums.py" line="224"/>
         <source>自定义</source>
         <translation>カスタム</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="205"/>
-        <source>正在验证程序...</source>
-        <translation>プログラムを検証中...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="221"/>
-        <source>正在验证录像...</source>
-        <translation>リプレイを検証中...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="227"/>
-        <source>正在解析录像 {cur}/{total}...</source>
-        <translation>リプレイ解析中 {cur}/{total}...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="246"/>
-        <source>正在写入 stats.dat  {cur}/{total}...</source>
-        <translation>stats.dat 書込中 {cur}/{total}...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="253"/>
-        <source>完成！</source>
-        <translation>完了！</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="679"/>
-        <source>选择验证程序</source>
-        <translation>検証プログラム選択</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="680"/>
-        <source>程序 (*.exe);;所有文件 (*)</source>
-        <translation>プログラム (*.exe);;すべてのファイル (*)</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="686"/>
-        <source>选择录像</source>
-        <translation>リプレイ選択</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="687"/>
-        <source>录像文件 (*.evf *.evfs);;所有文件 (*)</source>
-        <translation>リプレイファイル (*.evf *.evfs);;すべてのファイル (*)</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="693"/>
-        <source>选择录像文件夹</source>
-        <translation>リプレイフォルダ選択</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="703"/>
-        <source>请选择验证程序和录像路径</source>
-        <translation>検証プログラムとリプレイパスを選択してください</translation>
     </message>
     <message>
         <location filename="../mineSweeperGUI.py" line="928"/>
@@ -922,7 +854,6 @@
         <translation>All(*.avf *.evf *.rmv *.mvf *.evfs);;Arbiter video(*.avf);;Metasweeper video(*.evf);;Vienna MineSweeper video(*.rmv);;Minesweeper Clone 0.97(*.mvf);;Metasweeper video set(*.evfs)</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_import.ui" line="188"/>
         <location filename="../plugin_sdk/config_types/file_config.py" line="73"/>
         <location filename="../plugin_sdk/config_types/file_config.py" line="78"/>
         <source>选择文件</source>
@@ -997,36 +928,6 @@
         <location filename="../shared_types/enums.py" line="174"/>
         <source>win7</source>
         <translation>win7</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="26"/>
-        <source>导入录像</source>
-        <translation>リプレイインポート</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="62"/>
-        <source>验证程序:</source>
-        <translation>検証プログラム:</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="75"/>
-        <source>选择验证程序...</source>
-        <translation>検証プログラム選択...</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="131"/>
-        <source>录像路径:</source>
-        <translation>リプレイパス:</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="144"/>
-        <source>选择录像文件或文件夹...</source>
-        <translation>リプレイファイルまたはフォルダ選択...</translation>
-    </message>
-    <message>
-        <location filename="../../uiFiles/ui_import.ui" line="224"/>
-        <source>选择文件夹</source>
-        <translation>フォルダ選択</translation>
     </message>
     <message>
         <location filename="../../uiFiles/ui_video_control.ui" line="262"/>
@@ -1321,36 +1222,6 @@
         <location filename="../mainWindowGUIImportExport.py" line="437"/>
         <source>导入失败</source>
         <translation>インポート失敗</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="200"/>
-        <source>路径不存在</source>
-        <translation>パスが存在しません</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="213"/>
-        <source>无法读取验证程序</source>
-        <translation>検証プログラムが読めません</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="218"/>
-        <source>未知的验证程序版本</source>
-        <translation>未知の検証プログラムバージョン</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="235"/>
-        <source>验证失败</source>
-        <translation>検証失敗</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="240"/>
-        <source>没有新的录像需要导入</source>
-        <translation>インポートする新しいリプレイはありません</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="257"/>
-        <source>成功导入 {n} 条录像</source>
-        <translation>{n} 個のリプレイをインポートしました</translation>
     </message>
     <message>
         <location filename="../mainWindowGUIImportExport.py" line="260"/>

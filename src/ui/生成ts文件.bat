@@ -5,7 +5,7 @@
 @REM 清单与 git grep -l -E "_translate\(|self\.tr\(|QCoreApplication\.translate" -- "src/*.py" 保持一致。
 
 @REM ---------- 界面文件（.ui，生成 src/ui/ui_*.py 的源头） ----------
-set UI_FILES=../../uiFiles/ui_gs.ui ../../uiFiles/main_board.ui ../../uiFiles/ui_about.ui ../../uiFiles/ui_defined_parameter.ui ../../uiFiles/ui_gs_shortcuts.ui ../../uiFiles/ui_score_board.ui ../../uiFiles/ui_record_pop.ui ../../uiFiles/ui_advanced.ui ../../uiFiles/ui_video_control.ui ../../uiFiles/ui_import.ui ../../uiFiles/ui_mine_num_bar.ui
+set UI_FILES=../../uiFiles/ui_gs.ui ../../uiFiles/main_board.ui ../../uiFiles/ui_about.ui ../../uiFiles/ui_defined_parameter.ui ../../uiFiles/ui_gs_shortcuts.ui ../../uiFiles/ui_score_board.ui ../../uiFiles/ui_record_pop.ui ../../uiFiles/ui_advanced.ui ../../uiFiles/ui_video_control.ui ../../uiFiles/ui_mine_num_bar.ui
 
 @REM ---------- 主程序 ----------
 set MAIN=../main.py ../mainWindowGUIImportExport.py ../mine_num_bar.py ../mineSweeperGUI.py ../mineSweeperGUIEvent.py ../mineSweeperVideoPlayer.py
