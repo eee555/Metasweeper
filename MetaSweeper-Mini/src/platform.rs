@@ -24,6 +24,55 @@ pub fn apply_process_hardening() {
     imp::apply_process_hardening();
 }
 
+pub fn deny_remote_memory_read() {
+    #[cfg(windows)]
+    if let Err(error) = imp::deny_remote_memory_read() {
+        sdl3::log::log_warn(
+            sdl3::log::Category::Application,
+            &format!("could not restrict process memory access: {error}"),
+        );
+    }
+}
+
+pub fn audit_environment() -> bool {
+    let report = crate::integrity::audit();
+    if report.is_clean() {
+        return true;
+    }
+    for module in &report.unknown_modules {
+        sdl3::log::log_warn(
+            sdl3::log::Category::Application,
+            &format!("unknown module loaded: {}", module.display()),
+        );
+    }
+    false
+}
+
+pub fn environment_report() -> crate::integrity::Report {
+    crate::integrity::audit()
+}
+
+pub fn audit_handles() -> bool {
+    let report = crate::handles::audit();
+    if report.is_clean() {
+        return true;
+    }
+    for reader in &report.readers {
+        sdl3::log::log_warn(
+            sdl3::log::Category::Application,
+            &format!(
+                "external process holds memory access: pid={} access={:#x}",
+                reader.pid, reader.access
+            ),
+        );
+    }
+    false
+}
+
+pub fn handle_report() -> crate::handles::Report {
+    crate::handles::audit()
+}
+
 pub fn wake_event(event_type: u32, code: i32) {
     use sdl3_sys::events::{SDL_Event, SDL_PushEvent};
     let mut event = SDL_Event::default();
@@ -203,6 +252,17 @@ mod imp {
 
     pub fn apply_process_hardening() {
         use sdl3::log::{log_warn, Category};
+        let early = crate::hardening::early_applied();
+        const EXPECTED_EARLY: u32 = crate::hardening::DEP_EARLY
+            | crate::hardening::STRICT_HANDLE_EARLY
+            | crate::hardening::EXTENSION_POINT_EARLY
+            | crate::hardening::IMAGE_LOAD_EARLY;
+        if early != EXPECTED_EARLY {
+            log_warn(
+                Category::Application,
+                &format!("early mitigations incomplete: {early:#x} of {EXPECTED_EARLY:#x}"),
+            );
+        }
         use windows_sys::Win32::System::SystemServices::{
             PROCESS_MITIGATION_BINARY_SIGNATURE_POLICY, PROCESS_MITIGATION_DEP_POLICY,
             PROCESS_MITIGATION_DYNAMIC_CODE_POLICY,
@@ -273,7 +333,7 @@ mod imp {
         dep.Anonymous.Flags = 0b11;
         dep.Permanent = true;
         let mut strict = PROCESS_MITIGATION_STRICT_HANDLE_CHECK_POLICY::default();
-        strict.Anonymous.Flags = 1;
+        strict.Anonymous.Flags = 0b11;
         let mut extension = PROCESS_MITIGATION_EXTENSION_POINT_DISABLE_POLICY::default();
         extension.Anonymous.Flags = 1;
         let mut dynamic = PROCESS_MITIGATION_DYNAMIC_CODE_POLICY::default();
@@ -289,6 +349,332 @@ mod imp {
         verify!(ProcessDynamicCodePolicy, dynamic);
         verify!(ProcessImageLoadPolicy, image);
         verify!(ProcessSignaturePolicy, binary);
+    }
+
+    pub fn deny_remote_memory_read() -> Result<(), String> {
+        use std::ptr::{null, null_mut};
+        use windows_sys::Win32::{
+            Foundation::{LocalFree, ERROR_SUCCESS},
+            Security::Authorization::{GetSecurityInfo, SetSecurityInfo, SE_KERNEL_OBJECT},
+            Security::{
+                CreateWellKnownSid, InitializeSecurityDescriptor, SetSecurityDescriptorDacl,
+                WinWorldSid, ACL, DACL_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR,
+                SECURITY_DESCRIPTOR, SECURITY_MAX_SID_SIZE,
+            },
+            System::SystemServices::{ACCESS_DENIED_ACE_TYPE, SECURITY_DESCRIPTOR_REVISION},
+            System::Threading::{
+                GetCurrentProcess, PROCESS_VM_OPERATION, PROCESS_VM_READ, PROCESS_VM_WRITE,
+                PROCESS_WRITE_DAC, PROCESS_WRITE_OWNER,
+            },
+        };
+
+        #[repr(C, align(8))]
+        struct Aligned<const N: usize>([u8; N]);
+
+        let mut sid = Aligned([0u8; SECURITY_MAX_SID_SIZE as usize]);
+        let mut sid_len = SECURITY_MAX_SID_SIZE;
+        let created = unsafe {
+            CreateWellKnownSid(
+                WinWorldSid,
+                null_mut(),
+                sid.0.as_mut_ptr().cast(),
+                &mut sid_len,
+            )
+        };
+        if created == 0 {
+            return Err(io::Error::last_os_error().to_string());
+        }
+        let sid_len = sid_len as usize;
+
+        let mut old_acl: *mut ACL = null_mut();
+        let mut descriptor: PSECURITY_DESCRIPTOR = null_mut();
+        let status = unsafe {
+            GetSecurityInfo(
+                GetCurrentProcess(),
+                SE_KERNEL_OBJECT,
+                DACL_SECURITY_INFORMATION,
+                null_mut(),
+                null_mut(),
+                &mut old_acl,
+                null_mut(),
+                &mut descriptor,
+            )
+        };
+        if status != ERROR_SUCCESS || old_acl.is_null() {
+            if !descriptor.is_null() {
+                unsafe {
+                    LocalFree(descriptor);
+                }
+            }
+            return Err(format!("GetSecurityInfo failed with {status}"));
+        }
+
+        let old = unsafe {
+            std::slice::from_raw_parts(old_acl.cast::<u8>(), usize::from((*old_acl).AclSize))
+        };
+        if old.len() < 8 {
+            unsafe {
+                LocalFree(descriptor);
+            }
+            return Err("process DACL is malformed".into());
+        }
+        let ace_count = u16::from_le_bytes([old[4], old[5]]);
+        let ace_size = (8 + sid_len + 3) & !3;
+        let new_size = old.len() + ace_size;
+        if new_size > usize::from(u16::MAX) {
+            unsafe {
+                LocalFree(descriptor);
+            }
+            return Err("process DACL is too large".into());
+        }
+
+        let mut storage = vec![0u64; new_size.div_ceil(8)];
+        let updated =
+            unsafe { std::slice::from_raw_parts_mut(storage.as_mut_ptr().cast::<u8>(), new_size) };
+        updated[..8].copy_from_slice(&old[..8]);
+        updated[2..4].copy_from_slice(&(new_size as u16).to_le_bytes());
+        updated[4..6].copy_from_slice(&(ace_count + 1).to_le_bytes());
+        updated[8] = ACCESS_DENIED_ACE_TYPE as u8;
+        updated[10..12].copy_from_slice(&(ace_size as u16).to_le_bytes());
+        let denied = PROCESS_VM_READ
+            | PROCESS_VM_WRITE
+            | PROCESS_VM_OPERATION
+            | PROCESS_WRITE_DAC
+            | PROCESS_WRITE_OWNER;
+        updated[12..16].copy_from_slice(&denied.to_le_bytes());
+        updated[16..16 + sid_len].copy_from_slice(&sid.0[..sid_len]);
+        updated[8 + ace_size..].copy_from_slice(&old[8..]);
+
+        let mut local = SECURITY_DESCRIPTOR::default();
+        let initialized = unsafe {
+            InitializeSecurityDescriptor(
+                (&mut local as *mut SECURITY_DESCRIPTOR).cast(),
+                SECURITY_DESCRIPTOR_REVISION,
+            )
+        };
+        if initialized == 0 {
+            unsafe {
+                LocalFree(descriptor);
+            }
+            return Err(io::Error::last_os_error().to_string());
+        }
+        let has_dacl = unsafe {
+            SetSecurityDescriptorDacl(
+                (&mut local as *mut SECURITY_DESCRIPTOR).cast(),
+                1,
+                updated.as_ptr().cast::<ACL>(),
+                0,
+            )
+        };
+        if has_dacl == 0 {
+            unsafe {
+                LocalFree(descriptor);
+            }
+            return Err(io::Error::last_os_error().to_string());
+        }
+
+        let status = unsafe {
+            SetSecurityInfo(
+                GetCurrentProcess(),
+                SE_KERNEL_OBJECT,
+                DACL_SECURITY_INFORMATION,
+                null_mut(),
+                null_mut(),
+                updated.as_ptr().cast::<ACL>(),
+                null(),
+            )
+        };
+        unsafe {
+            LocalFree(descriptor);
+        }
+        if status != ERROR_SUCCESS {
+            return Err(format!("SetSecurityInfo failed with {status}"));
+        }
+        Ok(())
+    }
+
+    /// Re-reads this process's DACL and confirms the deny ACE is still first.
+    /// A same-user owner can always rewrite it, but a missing ACE is itself
+    /// evidence that external tooling touched the process.
+    pub fn process_dacl_state() -> Result<bool, String> {
+        process_dacl_state_for(unsafe {
+            windows_sys::Win32::System::Threading::GetCurrentProcess()
+        })
+    }
+
+    pub fn process_dacl_state_for(
+        process: windows_sys::Win32::Foundation::HANDLE,
+    ) -> Result<bool, String> {
+        use std::ptr::null_mut;
+        use windows_sys::Win32::{
+            Foundation::LocalFree,
+            Security::Authorization::{GetSecurityInfo, SE_KERNEL_OBJECT},
+            Security::{
+                CreateWellKnownSid, WinWorldSid, ACL, DACL_SECURITY_INFORMATION,
+                PSECURITY_DESCRIPTOR, SECURITY_MAX_SID_SIZE,
+            },
+            System::SystemServices::ACCESS_DENIED_ACE_TYPE,
+            System::Threading::{
+                PROCESS_VM_OPERATION, PROCESS_VM_READ, PROCESS_VM_WRITE, PROCESS_WRITE_DAC,
+                PROCESS_WRITE_OWNER,
+            },
+        };
+        const REQUIRED: u32 = PROCESS_VM_READ
+            | PROCESS_VM_WRITE
+            | PROCESS_VM_OPERATION
+            | PROCESS_WRITE_DAC
+            | PROCESS_WRITE_OWNER;
+        unsafe {
+            let mut everyone = [0u8; SECURITY_MAX_SID_SIZE as usize];
+            let mut everyone_len = SECURITY_MAX_SID_SIZE;
+            if CreateWellKnownSid(
+                WinWorldSid,
+                null_mut(),
+                everyone.as_mut_ptr().cast(),
+                &mut everyone_len,
+            ) == 0
+            {
+                return Err("could not build the Everyone SID".into());
+            }
+            let everyone_len = everyone_len as usize;
+            let mut dacl: *mut ACL = null_mut();
+            let mut descriptor: PSECURITY_DESCRIPTOR = null_mut();
+            let status = GetSecurityInfo(
+                process,
+                SE_KERNEL_OBJECT,
+                DACL_SECURITY_INFORMATION,
+                null_mut(),
+                null_mut(),
+                &mut dacl,
+                null_mut(),
+                &mut descriptor,
+            );
+            if status != 0 {
+                if !descriptor.is_null() {
+                    LocalFree(descriptor);
+                }
+                return Err(format!("GetSecurityInfo returned {status}"));
+            }
+            if dacl.is_null() {
+                if !descriptor.is_null() {
+                    LocalFree(descriptor);
+                }
+                return Ok(false);
+            }
+            let acl = &*dacl;
+            let bytes = std::slice::from_raw_parts(dacl.cast::<u8>(), usize::from(acl.AclSize));
+            // The deny ACE has to stay first: an allow ACE inserted before it
+            // would bypass it even though the deny ACE still exists.
+            let intact = if acl.AceCount == 0 || bytes.len() < 16 {
+                false
+            } else {
+                let ace_size = usize::from(u16::from_le_bytes([bytes[10], bytes[11]]));
+                let mask = u32::from_le_bytes(bytes[12..16].try_into().unwrap_or([0; 4]));
+                let flags = bytes[9];
+                let sid_end = 16usize.saturating_add(everyone_len);
+                bytes[8] == ACCESS_DENIED_ACE_TYPE as u8
+                    && flags == 0
+                    && ace_size == (8 + everyone_len + 3) & !3
+                    && sid_end <= bytes.len().min(8 + ace_size)
+                    && bytes[16..sid_end] == everyone[..everyone_len]
+                    && mask & REQUIRED == REQUIRED
+            };
+            LocalFree(descriptor);
+            Ok(intact)
+        }
+    }
+
+    pub fn process_dacl_intact() -> bool {
+        process_dacl_state().unwrap_or(true)
+    }
+
+    /// Reports private executable memory. The renderer and gameplay never
+    /// allocate RWX pages, so one is a strong sign of injected code.
+    pub fn scan_executable_memory() -> Option<String> {
+        use std::{ffi::c_void, mem::size_of};
+        use windows_sys::Win32::System::Memory::{
+            VirtualQuery, MEMORY_BASIC_INFORMATION, MEM_COMMIT, MEM_PRIVATE, PAGE_EXECUTE,
+            PAGE_EXECUTE_READ, PAGE_EXECUTE_READWRITE, PAGE_EXECUTE_WRITECOPY,
+        };
+        let mut address = 0x1_0000usize;
+        let limit = 0x0000_7FFF_FFFF_0000usize;
+        let mut writable_executable = None;
+        while address < limit {
+            let mut info = MEMORY_BASIC_INFORMATION::default();
+            let written = unsafe {
+                VirtualQuery(
+                    address as *const c_void,
+                    &mut info,
+                    size_of::<MEMORY_BASIC_INFORMATION>(),
+                )
+            };
+            if written == 0 {
+                break;
+            }
+            let base = info.BaseAddress as usize;
+            let size = info.RegionSize;
+            if size == 0 {
+                break;
+            }
+            let protection = info.Protect & 0xFF;
+            if info.State == MEM_COMMIT && info.Type == MEM_PRIVATE {
+                let executable = matches!(
+                    protection,
+                    PAGE_EXECUTE
+                        | PAGE_EXECUTE_READ
+                        | PAGE_EXECUTE_READWRITE
+                        | PAGE_EXECUTE_WRITECOPY
+                );
+                let writable =
+                    matches!(protection, PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY);
+                if executable && writable && writable_executable.is_none() {
+                    writable_executable =
+                        Some(format!("private RWX region {base:#x} ({size} bytes)"));
+                }
+            }
+            address = base.saturating_add(size);
+        }
+        writable_executable
+    }
+
+    /// Checks the prologues of sensitive ntdll exports for common inline-hook
+    /// patching. Native stubs start with `4c 8b d1 b8 ...`, not a jump.
+    pub fn scan_inline_hooks() -> Option<String> {
+        use std::slice;
+        use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
+
+        const SYMBOLS: &[&str] = &[
+            "NtReadVirtualMemory",
+            "NtWriteVirtualMemory",
+            "NtOpenProcess",
+            "NtQueryInformationProcess",
+            "NtQuerySystemInformation",
+            "NtAllocateVirtualMemory",
+            "NtProtectVirtualMemory",
+            "NtCreateThreadEx",
+        ];
+        let module_name: Vec<u16> = "ntdll.dll\0".encode_utf16().collect();
+        let module = unsafe { GetModuleHandleW(module_name.as_ptr()) };
+        if module.is_null() {
+            return None;
+        }
+        for symbol in SYMBOLS {
+            let name = format!("{symbol}\0");
+            let address = unsafe { GetProcAddress(module, name.as_ptr()) };
+            let Some(address) = address else {
+                continue;
+            };
+            let code = unsafe { slice::from_raw_parts(address as *const u8, 8) };
+            let patched = code[0] == 0xE9
+                || code[0] == 0xEB
+                || (code[0] == 0xFF && code[1] == 0x25)
+                || (code[0] == 0x48 && code[1] == 0xB8)
+                || (code[0] == 0x68 && code[5] == 0xC3);
+            if patched {
+                return Some(format!("{symbol} prologue starts with {:02x?}", &code[..4]));
+            }
+        }
+        None
     }
 
     pub fn font_paths() -> Vec<PathBuf> {
@@ -309,12 +695,17 @@ mod imp {
     }
 
     pub fn fatal(error: &str) {
-        let _ = sdl3::messagebox::show_simple_message_box(
-            sdl3::messagebox::MessageBoxFlag::ERROR,
-            "MetaSweeper-Mini",
-            error,
-            None::<&Window>,
-        );
+        use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
+        let title: Vec<u16> = "MetaSweeper-Mini\0".encode_utf16().collect();
+        let text: Vec<u16> = error.encode_utf16().chain(std::iter::once(0)).collect();
+        unsafe {
+            MessageBoxW(
+                std::ptr::null_mut(),
+                text.as_ptr(),
+                title.as_ptr(),
+                MB_OK | MB_ICONERROR,
+            );
+        }
     }
 
     pub fn open_directory(path: &Path) -> io::Result<()> {
@@ -1184,6 +1575,22 @@ mod imp {
     }
 
     pub fn fatal(_error: &str) {}
+
+    pub fn process_dacl_intact() -> bool {
+        true
+    }
+
+    pub fn process_dacl_state() -> Result<bool, String> {
+        Ok(true)
+    }
+
+    pub fn scan_executable_memory() -> Option<String> {
+        None
+    }
+
+    pub fn scan_inline_hooks() -> Option<String> {
+        None
+    }
 
     pub fn open_directory(path: &Path) -> io::Result<()> {
         Command::new("xdg-open").arg(path).spawn().map(|_| ())

@@ -39,6 +39,11 @@ pub struct ReplayMetrics {
 }
 
 impl GameSession {
+    #[cfg(test)]
+    pub(crate) fn video_for_test(&self) -> &BaseVideo<Vec<Vec<i32>>> {
+        &self.video
+    }
+
     pub fn new(rows: usize, columns: usize, mines: usize) -> Self {
         let mut video =
             BaseVideo::<Vec<Vec<i32>>>::new(vec![vec![0; columns]; rows], CELL_PIXELS as u8);

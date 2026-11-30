@@ -32,6 +32,7 @@ pub struct Round {
     last_input_at: Instant,
     cursor_limit_used: bool,
     pub timing_valid: bool,
+    environment_valid: bool,
     started_clock_ms: Option<u64>,
     last_clock_check: Option<Instant>,
     replay: Option<Result<Replay, String>>,
@@ -110,6 +111,7 @@ impl Round {
             last_input_at: Instant::now(),
             cursor_limit_used: false,
             timing_valid: true,
+            environment_valid: true,
             started_clock_ms: None,
             last_clock_check: None,
             replay: None,
@@ -122,6 +124,14 @@ impl Round {
             self.race = settings.race.clone();
             self.country = config::country_code(&settings.country).unwrap_or_default();
         }
+    }
+
+    pub fn set_environment_valid(&mut self, valid: bool) {
+        self.environment_valid = valid;
+    }
+
+    pub fn environment_valid(&self) -> bool {
+        self.environment_valid
     }
 
     pub fn record_cursor_lock(&mut self, enabled: bool) {
@@ -240,8 +250,8 @@ impl Round {
     }
 
     pub fn replay(&mut self, settings: &config::Settings) -> Result<Replay, String> {
-        if !self.ended() || !self.timing_valid {
-            return Err("The game did not finish with a valid clock".into());
+        if !self.ended() || !self.timing_valid || !self.environment_valid {
+            return Err("This round cannot produce a replay".into());
         }
         if let Some(replay) = &self.replay {
             return replay.clone();
@@ -295,7 +305,8 @@ impl Round {
                 &unsigned
             }
         };
-        self.session.stats(result, self.timing_valid, data)
+        self.session
+            .stats(result, self.timing_valid && self.environment_valid, data)
     }
 
     fn encode_replay(&mut self, settings: &config::Settings) -> Option<Vec<u8>> {
@@ -539,6 +550,27 @@ mod linux_tests {
             );
             assert_eq!(replay.data[2] & 0x40 != 0, expected);
         }
+    }
+
+    #[test]
+    fn environment_failure_blocks_replay_and_clears_the_fair_flag() {
+        let root =
+            std::env::temp_dir().join(format!("metasweeper-mini-test-{}", std::process::id()));
+        let settings = config::Settings::read(&root).unwrap();
+        let mut round = Round::new(&settings);
+        round.session = GameSession::with_board(vec![vec![-1, 2], vec![2, -1]]);
+        round.cells.resize(4, 10);
+        for (x, y) in [(CELL_PIXELS + 3, 3), (3, CELL_PIXELS + 3)] {
+            round.play(0, x, y, &settings, Duration::ZERO);
+            round.play(1, x, y, &settings, Duration::ZERO);
+        }
+        assert_eq!(round.phase(), 2);
+        round.set_environment_valid(false);
+        assert!(round.replay(&settings).is_err());
+
+        let encoded = crate::stats::Record::encode_unfair_for_test(&round.session);
+        assert_eq!(encoded[69], 0);
+        assert_eq!(encoded[68], 0);
     }
 
     #[test]

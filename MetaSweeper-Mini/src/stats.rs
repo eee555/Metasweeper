@@ -30,6 +30,17 @@ pub(crate) struct Record {
 }
 
 impl Record {
+    #[cfg(test)]
+    pub(crate) fn encode_for_test(&self) -> Vec<u8> {
+        self.data.clone()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn encode_unfair_for_test(game: &crate::native::GameSession) -> Vec<u8> {
+        let video = game.video_for_test();
+        Self::new(video, GameResult::Win, false, b"replay").encode_for_test()
+    }
+
     pub(crate) fn new(
         video: &BaseVideo<Vec<Vec<i32>>>,
         result: GameResult,

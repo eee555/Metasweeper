@@ -6,6 +6,9 @@ mod counter_formula;
 mod csv_export;
 mod dropdown;
 mod folder_picker;
+mod handles;
+mod hardening;
+mod integrity;
 mod layout;
 mod native;
 mod paint;
@@ -15,6 +18,7 @@ mod settings_ui;
 mod stats;
 mod text;
 mod view;
+mod watchdog;
 
 use config::{Settings, Text};
 use core::{Replay, Round};
@@ -34,6 +38,7 @@ use stats::{GameResult, Record};
 use std::{
     fs,
     path::{Path, PathBuf},
+    sync::atomic::{AtomicBool, AtomicU64, Ordering},
     sync::mpsc::{self, Receiver, Sender},
     thread,
     time::{Duration, Instant},
@@ -44,6 +49,9 @@ const RESIZE_SETTLE: Duration = Duration::from_millis(180);
 const REFRESH_RECHECK: Duration = Duration::from_secs(2);
 const BACKGROUND_REFRESH_INTERVAL: Duration = Duration::from_millis(50);
 const REFRESH_TICK: i32 = 1;
+
+static DACL_VIOLATION: AtomicBool = AtomicBool::new(false);
+static DACL_WATCHDOG_TICKS: [AtomicU64; 2] = [AtomicU64::new(0), AtomicU64::new(0)];
 const CSV_PROGRESS_SIZE: (u32, u32) = (400, 108);
 const ABOUT_SIZE: (u32, u32) = (320, 130);
 
@@ -307,6 +315,13 @@ struct App {
     wake_type: u32,
     refresh_every: Duration,
     refresh_checked: Instant,
+    integrity_checked: bool,
+    startup_report: Option<(integrity::Report, handles::Report)>,
+    last_integrity_check: Instant,
+    integrity_interval: Duration,
+    integrity_jitter: u32,
+    dacl_ticks: [u64; 2],
+    dacl_tick_at: [Instant; 2],
 }
 
 impl App {
@@ -342,7 +357,12 @@ impl App {
         builder.resizable().high_pixel_density();
         platform::place_main_window(&mut builder, settings.position, wayland);
         let window = builder.build().map_err(|e| e.to_string())?;
-        let round = Round::new(&settings);
+        let mut round = Round::new(&settings);
+        let startup_modules = platform::environment_report();
+        let startup_handles = platform::handle_report();
+        round.set_environment_valid(
+            startup_modules.is_clean() && startup_handles.is_clean() && watchdog::healthy(),
+        );
         let mut app = Self {
             text_cursor: Cursor::from_system(SystemCursor::IBeam).ok(),
             sdl,
@@ -382,6 +402,13 @@ impl App {
             wake_type,
             refresh_every: refresh_interval(None),
             refresh_checked: Instant::now(),
+            integrity_checked: false,
+            startup_report: Some((startup_modules, startup_handles)),
+            last_integrity_check: Instant::now(),
+            integrity_interval: Duration::from_millis(250),
+            integrity_jitter: 0x9E37_79B9,
+            dacl_ticks: [0; 2],
+            dacl_tick_at: [Instant::now(); 2],
         };
         if let Some(position) = app.settings.position {
             platform::fit_to_screen(&app.main.window, position);
@@ -395,7 +422,34 @@ impl App {
             app.show_counter()?;
         }
         app.update_refresh_rate();
+        app.report_startup_environment();
         Ok(app)
+    }
+
+    fn report_startup_environment(&mut self) {
+        let Some((modules, handles)) = self.startup_report.take() else {
+            return;
+        };
+        let mut details = Vec::new();
+        if !modules.is_clean() {
+            details.push(modules.summary());
+        }
+        if !handles.is_clean() {
+            details.push(handles.summary());
+        }
+        if details.is_empty() {
+            return;
+        }
+        self.integrity_checked = true;
+        let title = self.settings.text(Text::IntegrityWarningTitle);
+        let warning = self.settings.text(Text::IntegrityWarning);
+        platform::message(
+            &self.main.window,
+            title,
+            &format!("{warning}\n\n{}", details.join("\n\n")),
+            true,
+        );
+        self.main.dirty = true;
     }
 
     fn resize_main(&mut self, tile: i32) {
@@ -838,6 +892,23 @@ impl App {
                 self.save_requested = false;
                 self.round = Round::new(&self.settings);
                 self.last_saved_round = false;
+                let healthy = self.check_integrity();
+                self.round.set_environment_valid(healthy);
+                self.last_integrity_check = Instant::now();
+                if !healthy {
+                    self.warn_environment();
+                }
+            }
+            Action::Save
+                if self.round.ended()
+                    && self.round.timing_valid
+                    && !self.round.environment_valid() =>
+            {
+                self.show_easter_egg(
+                    Text::IntegrityWarningTitle,
+                    Text::IntegrityWarning,
+                    (380, 122),
+                )?;
             }
             Action::Save if self.round.ended() && self.round.timing_valid => {
                 if self.pending_writes != 0 {
@@ -1564,6 +1635,70 @@ impl App {
         }
     }
 
+    fn check_integrity(&mut self) -> bool {
+        let modules = platform::audit_environment();
+        let handles = platform::audit_handles();
+        #[cfg(windows)]
+        let dacl = {
+            let mut alive = true;
+            for (slot, last) in DACL_WATCHDOG_TICKS.iter().enumerate() {
+                let ticks = last.load(Ordering::Relaxed);
+                if ticks != self.dacl_ticks[slot] {
+                    self.dacl_ticks[slot] = ticks;
+                    self.dacl_tick_at[slot] = Instant::now();
+                }
+                if self.dacl_tick_at[slot].elapsed() >= Duration::from_millis(700) {
+                    alive = false;
+                }
+            }
+            platform::process_dacl_intact() && !DACL_VIOLATION.load(Ordering::Relaxed) && alive
+        };
+        #[cfg(not(windows))]
+        let dacl = true;
+        let watchdog = crate::watchdog::healthy();
+        let memory = platform::scan_executable_memory();
+        let hooks = platform::scan_inline_hooks();
+        if !dacl {
+            sdl3::log::log_warn(
+                sdl3::log::Category::Application,
+                "process DACL deny ACE was removed",
+            );
+        }
+        if let Some(detail) = &memory {
+            sdl3::log::log_warn(
+                sdl3::log::Category::Application,
+                &format!("injected executable memory: {detail}"),
+            );
+        }
+        if let Some(detail) = &hooks {
+            sdl3::log::log_warn(
+                sdl3::log::Category::Application,
+                &format!("inline hook detected: {detail}"),
+            );
+        }
+        if !watchdog {
+            sdl3::log::log_warn(
+                sdl3::log::Category::Application,
+                "watchdog is missing or stale",
+            );
+        }
+        let healthy = modules && handles && dacl && watchdog && memory.is_none() && hooks.is_none();
+        if !healthy {
+            self.round.set_environment_valid(false);
+            self.warn_environment();
+        }
+        healthy
+    }
+
+    fn warn_environment(&mut self) {
+        if self.integrity_checked {
+            return;
+        }
+        self.integrity_checked = true;
+        self.errors
+            .push(self.settings.text(Text::IntegrityWarning).into());
+    }
+
     fn mouse(
         &mut self,
         btn: MouseButton,
@@ -1706,6 +1841,7 @@ impl App {
             self.held &= !bit;
         }
         let (x, y) = self.replay_point(grid, x, y);
+        let was_ready = self.round.phase() == 0;
         self.round.play(
             (bit - 1) as u32 * 2 + u32::from(!down),
             x,
@@ -1713,6 +1849,10 @@ impl App {
             &self.settings,
             input_delay(timestamp),
         );
+        if was_ready && self.round.phase() == 1 {
+            self.check_integrity();
+            self.last_integrity_check = Instant::now();
+        }
         let auto_restart = self
             .round
             .should_auto_restart(self.settings.auto_replay_threshold());
@@ -1749,10 +1889,13 @@ impl App {
         } else {
             GameResult::Loss
         };
+        self.check_integrity();
         let replay = self
             .round
             .timing_valid
-            .then(|| self.round.replay(&self.settings));
+            .then_some(())
+            .filter(|()| self.round.environment_valid())
+            .map(|()| self.round.replay(&self.settings));
         let record = self.round.stats(
             &self.settings,
             result,
@@ -1762,6 +1905,8 @@ impl App {
         if !self.round.timing_valid {
             self.errors
                 .push(self.settings.text(Text::TimingWarning).into());
+        } else if !self.round.environment_valid() {
+            self.warn_environment();
         } else if let Some(replay) = replay.filter(|_| {
             !auto_restart && (self.settings.autosave == 0 || (self.settings.autosave == 1 && won))
         }) {
@@ -2475,6 +2620,18 @@ impl App {
         let mut capture_guard = false;
         while !self.quit {
             self.update(Instant::now(), refresh)?;
+            if self.round.phase() == 1
+                && self.last_integrity_check.elapsed() >= self.integrity_interval
+            {
+                self.check_integrity();
+                self.last_integrity_check = Instant::now();
+                self.integrity_jitter = self
+                    .integrity_jitter
+                    .wrapping_mul(1_664_525)
+                    .wrapping_add(1_013_904_223);
+                self.integrity_interval =
+                    Duration::from_millis(200 + u64::from(self.integrity_jitter >> 16) % 250);
+            }
             self.sync_cursor();
             let protect = self.round.phase() == 1 && !self.round.player.starts_with("[live]");
             if protect != capture_guard {
@@ -2870,10 +3027,52 @@ fn run() -> Result<(), String> {
 }
 
 fn main() {
+    if watchdog::is_watchdog_invocation() {
+        platform::apply_process_hardening();
+        platform::deny_remote_memory_read();
+        let code = match watchdog::child_args() {
+            Ok((pid, nonce, pipe)) => watchdog::run_child(pid, nonce, &pipe),
+            Err(_) => 2,
+        };
+        std::process::exit(code);
+    }
+    platform::deny_remote_memory_read();
+    if let Err(error) = watchdog::start() {
+        platform::fatal(&format!(
+            "The integrity watchdog could not start.\n\n{error}\n\nMetaSweeper-Mini will exit."
+        ));
+        std::process::exit(1);
+    }
     platform::apply_process_hardening();
+    start_dacl_watchdog();
     if let Err(error) = run() {
         eprintln!("MetaSweeper-Mini: {error}");
         platform::fatal(&error);
         std::process::exit(1);
     }
 }
+
+#[cfg(windows)]
+fn start_dacl_watchdog() {
+    #[link(name = "winmm")]
+    unsafe extern "system" {
+        fn timeBeginPeriod(period: u32) -> u32;
+    }
+    for slot in 0..DACL_WATCHDOG_TICKS.len() {
+        thread::spawn(move || {
+            unsafe {
+                timeBeginPeriod(1);
+            }
+            loop {
+                if let Ok(false) = platform::process_dacl_state() {
+                    DACL_VIOLATION.store(true, Ordering::Relaxed);
+                }
+                DACL_WATCHDOG_TICKS[slot].fetch_add(1, Ordering::Relaxed);
+                thread::sleep(Duration::from_millis(1));
+            }
+        });
+    }
+}
+
+#[cfg(not(windows))]
+fn start_dacl_watchdog() {}

@@ -21,6 +21,8 @@ pub enum Text {
     WindowHelp,
     License,
     TimingWarning,
+    IntegrityWarningTitle,
+    IntegrityWarning,
     ReplayGenerationError,
     ReplayFiles,
     SaveReplayTitle,
@@ -102,6 +104,8 @@ pub const STRINGS: &[[&str; 5]] = &[
         ["点击笑脸所在行或按 F2 开新一局。拖动窗口边缘可按比例缩放棋盘。对局结束后按 Ctrl+S 保存录像。", "Click the smiley row or press F2 to start a new game. Drag a window edge to resize the board proportionally. Press Ctrl+S after the game to save a replay.", "Klicke auf die Smiley-Zeile oder drücke F2 für ein neues Spiel. Ziehe am Fensterrand, um das Spielfeld proportional zu skalieren. Nach Spielende speichert Strg+S die Aufzeichnung.", "Kliknij pasek z buźką lub naciśnij F2, aby zacząć nową grę. Przeciągnij krawędź okna, aby proporcjonalnie zmienić rozmiar planszy. Po grze naciśnij Ctrl+S, aby zapisać nagranie.", "顔アイコンの行をクリックするか F2 を押すと新しいゲームを開始します。ウィンドウの端をドラッグすると盤面を同比率で拡大・縮小できます。終了後は Ctrl+S でリプレイを保存できます。"],
         ["开源许可", "Open-source license", "Open-Source-Lizenz", "Licencja open source", "オープンソースライセンス"],
         ["本局计时异常，录像未保存。", "A timing error prevented this replay from being saved.", "Ein Zeitmessfehler hat das Speichern der Aufzeichnung verhindert.", "Błąd pomiaru czasu uniemożliwił zapisanie nagrania.", "計時に異常があったため、リプレイは保存されませんでした。"],
+        ["对局环境异常", "Game environment warning", "Warnung zur Spielumgebung", "Ostrzeżenie o środowisku gry", "対局環境の警告"],
+        ["检测到外部程序或异常内存状态，本局不计分。", "An external program or unexpected memory state was detected; this round will not count.", "Ein externes Programm oder ein unerwarteter Speicherzustand wurde erkannt; diese Runde zählt nicht.", "Wykryto zewnętrzny program lub nietypowy stan pamięci; ta runda nie zostanie zaliczona.", "外部プログラムまたは異常なメモリ状態を検出したため、このラウンドは記録されません。"],
         ["未能生成录像。", "Could not generate the replay.", "Die Aufzeichnung konnte nicht erstellt werden.", "Nie udało się utworzyć nagrania.", "リプレイを作成できませんでした。"],
         ["EVF 扫雷录像", "EVF Minesweeper replays", "EVF-Minesweeper-Aufzeichnungen", "Nagrania Sapera EVF", "EVF マインスイーパーリプレイ"],
         ["保存本局录像", "Save this replay", "Diese Aufzeichnung speichern", "Zapisz to nagranie", "このリプレイを保存"],
@@ -167,3 +171,18 @@ pub const STRINGS: &[[&str; 5]] = &[
         ["关于", "About", "Über das Spiel", "O grze", "バージョン情報"],
         ["公式暂不支持", "Unsupported formula", "Formel nicht unterstützt", "Nieobsługiwana formuła", "未対応の式"],
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_variant_maps_to_exactly_one_localized_row() {
+        assert_eq!(Text::UnsupportedFormula as usize + 1, STRINGS.len());
+        assert_eq!(Text::IntegrityWarningTitle as usize, 21);
+        assert_eq!(Text::IntegrityWarning as usize, 22);
+        assert!(STRINGS
+            .iter()
+            .all(|row| row.iter().all(|text| !text.is_empty())));
+    }
+}
