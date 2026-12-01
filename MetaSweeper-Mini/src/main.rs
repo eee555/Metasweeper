@@ -8,6 +8,7 @@ mod dropdown;
 mod folder_picker;
 mod handles;
 mod hardening;
+mod input_guard;
 mod integrity;
 mod layout;
 mod native;
@@ -322,6 +323,8 @@ struct App {
     integrity_jitter: u32,
     dacl_ticks: [u64; 2],
     dacl_tick_at: [Instant; 2],
+    last_left_down: Option<Instant>,
+    input_violations: u32,
 }
 
 impl App {
@@ -360,9 +363,8 @@ impl App {
         let mut round = Round::new(&settings);
         let startup_modules = platform::environment_report();
         let startup_handles = platform::handle_report();
-        round.set_environment_valid(
-            startup_modules.is_clean() && startup_handles.is_clean() && watchdog::healthy(),
-        );
+        let startup_clean = startup_modules.is_clean() && startup_handles.is_clean();
+        round.set_environment_valid(startup_clean && watchdog::healthy());
         let mut app = Self {
             text_cursor: Cursor::from_system(SystemCursor::IBeam).ok(),
             sdl,
@@ -409,11 +411,15 @@ impl App {
             integrity_jitter: 0x9E37_79B9,
             dacl_ticks: [0; 2],
             dacl_tick_at: [Instant::now(); 2],
+            last_left_down: None,
+            input_violations: 0,
         };
         if let Some(position) = app.settings.position {
             platform::fit_to_screen(&app.main.window, position);
         }
         app.main.hook = platform::board_hook(&app.main.window, reference, &app.settings)?;
+        app.round
+            .set_environment_valid(startup_clean && watchdog::healthy() && input_guard::ready());
         app.resize_main(reference);
         if let Some(position) = app.settings.position {
             platform::fit_to_screen(&app.main.window, position);
@@ -436,6 +442,9 @@ impl App {
         }
         if !handles.is_clean() {
             details.push(handles.summary());
+        }
+        if let Some(error) = input_guard::startup_error() {
+            details.push(format!("Input guard unavailable:\n{error}"));
         }
         if details.is_empty() {
             return;
@@ -892,6 +901,8 @@ impl App {
                 self.save_requested = false;
                 self.round = Round::new(&self.settings);
                 self.last_saved_round = false;
+                self.last_left_down = None;
+                self.input_violations = 0;
                 let healthy = self.check_integrity();
                 self.round.set_environment_valid(healthy);
                 self.last_integrity_check = Instant::now();
@@ -1699,6 +1710,24 @@ impl App {
             .push(self.settings.text(Text::IntegrityWarning).into());
     }
 
+    fn note_input_violation(&mut self) {
+        if self.round.phase() == 0 {
+            return;
+        }
+        self.input_violations = self.input_violations.saturating_add(1);
+        sdl3::log::log_warn(
+            sdl3::log::Category::Application,
+            &format!(
+                "rejected non-hardware mouse input ({}/{})",
+                self.input_violations, 3
+            ),
+        );
+        if self.input_violations == 3 {
+            self.round.set_environment_valid(false);
+            self.warn_environment();
+        }
+    }
+
     fn mouse(
         &mut self,
         btn: MouseButton,
@@ -1709,6 +1738,19 @@ impl App {
         let (x, y) = self.main.point(position.0, position.1);
         self.pointer = (x, y);
         self.main.dirty = true;
+        let raw_ok = if down {
+            match btn {
+                MouseButton::Left => input_guard::accept_left(),
+                MouseButton::Right => input_guard::accept_right(),
+                _ => false,
+            }
+        } else {
+            false
+        };
+        if down && matches!(btn, MouseButton::Left | MouseButton::Right) && !raw_ok {
+            self.note_input_violation();
+            return Ok(());
+        }
         if !self.fullscreen && btn == MouseButton::Left && down && y < MENU && self.held == 0 {
             if self.timer_restart_at.is_some() {
                 self.restart_from_status()?;
@@ -1836,6 +1878,16 @@ impl App {
             return Ok(());
         }
         if down {
+            if btn == MouseButton::Left && self.held & 2 == 0 {
+                if self
+                    .last_left_down
+                    .is_some_and(|last| last.elapsed() < Duration::from_millis(8))
+                {
+                    self.note_input_violation();
+                    return Ok(());
+                }
+                self.last_left_down = Some(Instant::now());
+            }
             self.held |= bit;
         } else {
             self.held &= !bit;

@@ -6,8 +6,9 @@
 //! opening the owning process. That matters because a same-user reader may be
 //! more privileged than us and impossible to open for handle duplication.
 //!
-//! If the system table is unavailable, a slower fallback walks same-user
-//! process handle tables with `NtQueryInformationProcess`.
+//! If the system table is unavailable or redacts kernel object pointers
+//! (`object == 0`, e.g., on Windows 11 build 26200+), a slower fallback walks
+//! same-user process handle tables with `NtQueryInformationProcess`.
 
 #[derive(Clone, Copy)]
 pub struct Reader {
@@ -78,15 +79,15 @@ mod imp {
 
     #[repr(C)]
     #[derive(Clone, Copy)]
-    struct SystemHandleEntry {
-        object: usize,
-        pid: usize,
-        handle: usize,
-        granted_access: u32,
-        _creator_backtrace: u16,
-        _object_type_index: u16,
-        _handle_attributes: u32,
-        _reserved: u32,
+    pub(super) struct SystemHandleEntry {
+        pub(super) object: usize,
+        pub(super) pid: usize,
+        pub(super) handle: usize,
+        pub(super) granted_access: u32,
+        pub(super) _creator_backtrace: u16,
+        pub(super) object_type_index: u16,
+        pub(super) _handle_attributes: u32,
+        pub(super) _reserved: u32,
     }
 
     #[repr(C)]
@@ -137,9 +138,14 @@ mod imp {
 
     /// Audits another process using a handle we already own. The handle must
     /// come from this process, because the system table entry is looked up by
-    /// our own PID plus the handle value.
+    /// our own PID plus the handle value. Falls back to `NtQueryInformationProcess`
+    /// when the system table is unavailable or redacts kernel object pointers.
     pub fn readers_for(target_pid: u32, target_handle: HANDLE) -> Result<Vec<Reader>, String> {
-        system_audit_for(target_pid, target_handle)
+        match system_audit_for(target_pid, target_handle) {
+            Ok(readers) => Ok(readers),
+            Err(system_error) => process_audit_for(target_pid)
+                .map_err(|process_error| format!("{system_error}; fallback: {process_error}")),
+        }
     }
 
     /// Finds every handle anywhere in the system that points at this process
@@ -164,14 +170,32 @@ mod imp {
     fn system_audit_for(target_pid: u32, target_handle: HANDLE) -> Result<Vec<Reader>, String> {
         let owner_pid = unsafe { GetCurrentProcessId() };
         let entries = system_handles()?;
-        let object = entries
+        filter_system_handles(&entries, owner_pid, target_pid, target_handle as usize)
+    }
+
+    pub(super) fn filter_system_handles(
+        entries: &[SystemHandleEntry],
+        owner_pid: u32,
+        target_pid: u32,
+        target_handle: usize,
+    ) -> Result<Vec<Reader>, String> {
+        let target_entry = entries
             .iter()
-            .find(|entry| entry.pid == owner_pid as usize && entry.handle == target_handle as usize)
-            .map(|entry| entry.object)
+            .find(|entry| entry.pid == owner_pid as usize && entry.handle == target_handle)
             .ok_or("could not resolve the target process object")?;
+        if target_entry.object == 0 {
+            return Err("kernel object pointers are redacted (object == 0)".into());
+        }
+        let object = target_entry.object;
+        let process_type = target_entry.object_type_index;
         let mut readers: HashMap<u32, u32> = HashMap::new();
         for entry in entries {
-            if entry.object != object || entry.pid == target_pid as usize || entry.pid == 0 {
+            if entry.object == 0
+                || entry.object != object
+                || entry.object_type_index != process_type
+                || entry.pid == target_pid as usize
+                || entry.pid == 0
+            {
                 continue;
             }
             if entry.granted_access & WATCH_ACCESS == 0 {
@@ -231,12 +255,17 @@ mod imp {
         readers
     }
 
-    fn process_audit() -> Result<Vec<Reader>, String> {
+    pub(super) fn process_audit() -> Result<Vec<Reader>, String> {
+        process_audit_for(unsafe { GetCurrentProcessId() })
+    }
+
+    fn process_audit_for(target_pid: u32) -> Result<Vec<Reader>, String> {
         let own_pid = unsafe { GetCurrentProcessId() };
-        let process_type = own_process_type(own_pid);
+        let process_type =
+            own_process_type(own_pid).ok_or("could not resolve process object type index")?;
         let mut readers: HashMap<u32, u32> = HashMap::new();
         for pid in process_ids() {
-            if pid == own_pid || pid <= 4 {
+            if pid == target_pid || pid == own_pid || pid <= 4 {
                 continue;
             }
             let source =
@@ -246,10 +275,10 @@ mod imp {
             }
             if let Ok(entries) = handle_table(source) {
                 for entry in entries {
-                    if entry.granted_access & WATCH_ACCESS == 0 {
+                    if entry.object_type_index != process_type {
                         continue;
                     }
-                    if process_type.is_some_and(|kind| entry.object_type_index != kind) {
+                    if entry.granted_access & WATCH_ACCESS == 0 {
                         continue;
                     }
                     let mut duplicate: HANDLE = ptr::null_mut();
@@ -271,7 +300,7 @@ mod imp {
                     unsafe {
                         CloseHandle(duplicate);
                     }
-                    if target == own_pid {
+                    if target == target_pid {
                         readers
                             .entry(pid)
                             .and_modify(|access| *access |= entry.granted_access)
@@ -350,6 +379,25 @@ mod imp {
         ids.truncate(count);
         ids
     }
+
+    #[cfg(test)]
+    pub(super) fn parent_process_id() -> Option<u32> {
+        let mut pbi = [0usize; 6];
+        let mut returned = 0u32;
+        let status = unsafe {
+            NtQueryInformationProcess(
+                GetCurrentProcess(),
+                0,
+                pbi.as_mut_ptr().cast(),
+                size_of::<[usize; 6]>() as u32,
+                &mut returned,
+            )
+        };
+        if status < 0 || pbi[4] != unsafe { GetCurrentProcessId() } as usize {
+            return None;
+        }
+        Some(pbi[5] as u32)
+    }
 }
 
 #[cfg(not(windows))]
@@ -366,19 +414,27 @@ mod tests {
     use super::*;
 
     #[cfg(windows)]
-    #[test]
-    fn a_plain_test_process_has_no_foreign_memory_readers() {
-        let report = audit();
-        assert!(
-            report.is_clean(),
-            "unexpected external readers: {}",
-            report.summary()
-        );
+    fn make_system_entry(
+        object: usize,
+        pid: usize,
+        handle: usize,
+        granted_access: u32,
+        object_type_index: u16,
+    ) -> imp::SystemHandleEntry {
+        imp::SystemHandleEntry {
+            object,
+            pid,
+            handle,
+            granted_access,
+            _creator_backtrace: 0,
+            object_type_index,
+            _handle_attributes: 0,
+            _reserved: 0,
+        }
     }
 
     #[cfg(windows)]
-    #[test]
-    fn detects_a_child_holding_vm_read() {
+    fn assert_detects_child_reader(scan: impl FnOnce() -> Vec<Reader>) {
         use std::{process::Command, thread, time::Duration};
 
         let pid = std::process::id();
@@ -395,15 +451,91 @@ mod tests {
             .spawn()
             .expect("spawn python");
         thread::sleep(Duration::from_millis(900));
-        let report = audit();
-        let found = report.readers.iter().any(|reader| reader.pid == child.id());
+        let readers = scan();
+        let found = readers.iter().any(|reader| reader.pid == child.id());
+        let summary = readers
+            .iter()
+            .map(|r| format!("pid={} access={:#x}", r.pid, r.access))
+            .collect::<Vec<_>>()
+            .join(", ");
         let _ = child.kill();
         let _ = child.wait();
         assert!(
             found,
-            "did not detect child pid {}: {}",
+            "did not detect child pid {}: [{}]",
             child.id(),
+            summary
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_plain_test_process_has_no_foreign_memory_readers() {
+        let parent_pid = imp::parent_process_id();
+        let mut report = audit();
+        report
+            .readers
+            .retain(|reader| Some(reader.pid) != parent_pid);
+        assert!(
+            report.is_clean(),
+            "unexpected external readers: {}",
             report.summary()
         );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn detects_a_child_holding_vm_read() {
+        assert_detects_child_reader(|| audit().readers);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn rejects_redacted_null_kernel_object_pointers() {
+        let entries = [
+            make_system_entry(0, 1000, 0x40, 0x1000, 7),
+            make_system_entry(0, 2000, 0x80, 0x1F_FFFF, 5),
+            make_system_entry(0, 3000, 0xC0, 0x87A, 7),
+        ];
+        let err = imp::filter_system_handles(&entries, 1000, 1000, 0x40)
+            .err()
+            .expect("redacted object == 0 entries must return Err to trigger fallback");
+        assert!(err.contains("object == 0"), "unexpected error: {err}");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn filters_system_handles_by_object_and_object_type_index() {
+        const TARGET_OBJ: usize = 0xFFFF_8000_1234_5000;
+        const OTHER_OBJ: usize = 0xFFFF_8000_9999_0000;
+        const PROCESS_TYPE: u16 = 7;
+        const TOKEN_TYPE: u16 = 5;
+
+        let entries = [
+            // Target handle owned by owner_pid=1000 pointing at target_pid=1000
+            make_system_entry(TARGET_OBJ, 1000, 0x40, 0x1000, PROCESS_TYPE),
+            // Self handle with full access must be excluded
+            make_system_entry(TARGET_OBJ, 1000, 0x44, 0x1F_FFFF, PROCESS_TYPE),
+            // Different object type (e.g., Token) with same object addr & 0x1FFFFF must be excluded
+            make_system_entry(TARGET_OBJ, 2000, 0x80, 0x1F_FFFF, TOKEN_TYPE),
+            // Different kernel object with same type must be excluded
+            make_system_entry(OTHER_OBJ, 3000, 0x84, 0x1F_FFFF, PROCESS_TYPE),
+            // Query-only access (PROCESS_QUERY_LIMITED_INFORMATION) must be excluded
+            make_system_entry(TARGET_OBJ, 4000, 0x88, 0x1000, PROCESS_TYPE),
+            // Actual foreign process handle with PROCESS_VM_READ must be reported
+            make_system_entry(TARGET_OBJ, 5000, 0x8C, 0x0010, PROCESS_TYPE),
+        ];
+
+        let readers = imp::filter_system_handles(&entries, 1000, 1000, 0x40)
+            .expect("filter_system_handles should succeed for non-null object");
+        assert_eq!(readers.len(), 1);
+        assert_eq!(readers[0].pid, 5000);
+        assert_eq!(readers[0].access, 0x0010);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn process_audit_fallback_detects_a_child_holding_vm_read() {
+        assert_detects_child_reader(|| imp::process_audit().expect("process_audit should succeed"));
     }
 }

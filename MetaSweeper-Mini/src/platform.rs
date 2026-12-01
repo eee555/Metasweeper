@@ -1249,6 +1249,7 @@ mod imp {
                 })),
             )?;
             remove_window_styles(window, WS_MAXIMIZEBOX);
+            crate::input_guard::install(window);
             Ok(hook)
         }
 
@@ -1365,6 +1366,9 @@ mod imp {
         _: usize,
         data: usize,
     ) -> LRESULT {
+        if msg == WM_INPUT {
+            crate::input_guard::handle_raw_input(lparam);
+        }
         match (&*(data as *const HookState), msg) {
             (HookState::Board(_) | HookState::Counter(..), WM_ERASEBKGND) => return 1,
             (HookState::Board(_), WM_STYLECHANGING)
