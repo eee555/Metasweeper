@@ -64,6 +64,14 @@ class ui_Form(Ui_Form):
             + "QSpinBox::up-button, QSpinBox::down-button { "
               "width: 0px; height: 0px; }"
         )
+        # 「方格边长」数字框：中文输入法激活时，数字键会被候选词拦截。
+        # 数字直通模式让数字直接进入输入框。注意必须设在内部 lineEdit 上：
+        # QSpinBox.setInputMethodHints() 不会转发给子控件，真正接收输入法
+        # 事件的是 lineEdit，设在 spinBox 上不生效
+        self.spinBox_pixsize.lineEdit().setInputMethodHints(
+            Qt.InputMethodHint.ImhDigitsOnly)
+        # ClickFocus 下 Tab 键进不来；StrongFocus 同时支持点击与 Tab 聚焦
+        self.spinBox_pixsize.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         for combo_box in self.Dialog.findChildren(QComboBox):
             combo_box.view().setStyleSheet("""
                 QListView {
