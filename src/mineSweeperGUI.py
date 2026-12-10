@@ -1304,6 +1304,10 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         ui.Dialog.show()
         ui.Dialog.exec()
         if ui.alter:
+            # 底部状态栏可见性要先于重开应用，重开内部的 minimumWindow
+            # 吸附才能按新布局（隐藏后不占位）贴合窗口
+            self.hide_status_bar = ui.hide_status_bar
+            self.apply_status_bar_visibility()
             self.gameRestart()
             self.pixSize = ui.pixSize
             self.gameMode = ui.gameMode
