@@ -3,10 +3,13 @@
 # 由 package_tool/macos/build_mac.sh 调用
 import glob
 import os
+import runpy
 
 
 ROOT = os.path.abspath(os.path.join(SPECPATH, "..", ".."))  # 仓库根目录
 SRC = os.path.join(ROOT, "src")
+# 版本号与源码同源（superGUI.version / DMG 命名都从这里来）
+APP_VERSION = runpy.run_path(os.path.join(SRC, "config", "constants.py")).get("APP_VERSION", "0.0.0")
 
 datas = [
     (os.path.join(SRC, "media"), "media"),
@@ -60,6 +63,8 @@ coll = COLLECT(
 _VIDEO_EXTENSIONS = ["avf", "evf", "rmv", "mvf", "evfs"]
 
 info_plist = {
+    "CFBundleShortVersionString": APP_VERSION,
+    "CFBundleVersion": APP_VERSION,
     "CFBundleDocumentTypes": [
         {
             "CFBundleTypeName": f"Metasweeper video ({ext})",
