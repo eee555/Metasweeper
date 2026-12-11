@@ -25,10 +25,10 @@ bash package_tool/macos/build_mac.sh
 | 游戏本体、无猜/可猜模式、录像播放、计数器 | ✅ | ✅ |
 | 插件系统（ZMQ 事件总线 + 独立进程） | ✅ | ✅ |
 | 界面风格 | windowsvista | Fusion |
-| 录像官方签名（`metaminesweeper_checksum` 闭源模块） | ✅ | ❌ 与所有自打包版本一致，录像无法通过官方签名校验 |
+| 录像官方签名（`metasweeper_checksum` 闭源模块） | ✅ | ❌ 与所有自打包版本一致，录像无法通过官方签名校验 |
 | OBR 截屏识别（macOS 用 `⌘⇧A`；`⌘Space`/`⌃Space` 均被系统占用） | ✅ | 首次使用需在 系统设置 → 隐私与安全性 → 屏幕录制 中授权 |
 | 限制鼠标不超出棋盘（Win32 ClipCursor） | ✅ | ❌ macOS 无公开等价 API，该设置不生效 |
-| 防截屏（SetWindowDisplayAffinity） | ✅ | ❌ macOS 无公开等价 API，高级设置中开关不生效 |
+| 防截屏（Windows 用 `SetWindowDisplayAffinity`，macOS 用 `NSWindow.setSharingType`） | ✅ | ✅ 截屏/录屏/屏幕共享中窗口显示为黑块（物理显示器不受影响）；同样在「直播模式」下不启用 |
 
 ## 文件说明
 
