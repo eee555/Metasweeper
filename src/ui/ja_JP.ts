@@ -461,6 +461,16 @@
         <translation>開格シェイク演出&gt;</translation>
     </message>
     <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="840"/>
+        <source>隐藏底部玩家名与国旗状态栏，棋盘可用空间更大</source>
+        <translation>下部のプレイヤー名と国旗のバーを隠し、盤面のスペースを広げます</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="846"/>
+        <source>隐藏底部状态栏</source>
+        <translation>下部ステータスバーを非表示</translation>
+    </message>
+    <message>
         <location filename="../../uiFiles/ui_gs.ui" line="933"/>
         <source>自动重开：</source>
         <translation>自動再開：</translation>
@@ -469,6 +479,16 @@
         <location filename="../../uiFiles/ui_gs.ui" line="1045"/>
         <source>允许纪录弹窗（推荐）</source>
         <translation>記録ポップアップ許可（推奨）</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="1008"/>
+        <source>关闭后不启动插件管理器与通信服务，插件事件将不再发送</source>
+        <translation>無効にするとプラグインマネージャーと通信サービスは起動せず、プラグインイベントも送信されなくなります</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="1014"/>
+        <source>启用插件系统（推荐）</source>
+        <translation>プラグインシステムを有効化（推奨）</translation>
     </message>
     <message>
         <location filename="../../uiFiles/ui_gs.ui" line="1085"/>
