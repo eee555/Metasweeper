@@ -38,3 +38,23 @@ Not Planned for Development:
 
 * Following the developer’s habits, the code accepts comments in Chinese, English, and other major languages.
 
+# 推送前测试
+
+提交时不会自动运行测试。推送前需确认测试通过；仓库的 `.githooks/pre-push` 会运行完整 `pytest tests/`，失败时阻止推送。克隆仓库后启用一次：
+
+```powershell
+git config core.hooksPath .githooks
+```
+
+推送钩子优先使用仓库的 `.venv`，并默认设置 `QT_QPA_PLATFORM=offscreen`。CI 也会在 push 和 pull request 时运行完整测试套件。
+
+# Tests Before Push
+
+Commits do not run tests automatically. Before pushing, confirm the tests pass; the repository's `.githooks/pre-push` runs the full `pytest tests/` suite and blocks the push if it fails. Enable the hook once after cloning:
+
+```powershell
+git config core.hooksPath .githooks
+```
+
+The pre-push hook prefers the repository's `.venv` and defaults `QT_QPA_PLATFORM` to `offscreen`. CI also runs the full test suite on pushes and pull requests.
+

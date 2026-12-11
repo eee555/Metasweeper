@@ -9,8 +9,7 @@ from shared_types.commands import NewPresetGameCommand, InitOpenCommand
 from shared_types.enums import GameMode
 from shared_types.events import CloseEvent, GameFinishedEvent, LanguageChangeEvent
 from plugin_sdk import BasePlugin, PluginInfo, make_plugin_icon, WindowMode
-from Crypto.Random import get_random_bytes
-from Crypto.Cipher import AES
+from shared_types.aes_gcm import encrypt_gcm, decrypt_gcm
 
 import json
 import base64
@@ -18,27 +17,20 @@ from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import QWidget
+from utils.plugin_i18n import PluginTranslate
 
-_translate = QCoreApplication.translate
+_translate = PluginTranslate("ChallengeMode")
 
 
 _LEVELS_KEY = b"Ch4ll3ng3M0deK3y!2026SecureKey!!"
 
 
 def _encrypt(data: bytes) -> bytes:
-    nonce = get_random_bytes(12)
-    cipher = AES.new(_LEVELS_KEY, AES.MODE_GCM, nonce=nonce)
-    ciphertext, tag = cipher.encrypt_and_digest(data)
-    return base64.b64encode(nonce + tag + ciphertext)
+    return base64.b64encode(encrypt_gcm(_LEVELS_KEY, data))
 
 
 def _decrypt(data: bytes) -> bytes:
-    raw = base64.b64decode(data)
-    nonce = raw[:12]
-    tag = raw[12:28]
-    ciphertext = raw[28:]
-    cipher = AES.new(_LEVELS_KEY, AES.MODE_GCM, nonce=nonce)
-    return cipher.decrypt_and_verify(ciphertext, tag)
+    return decrypt_gcm(_LEVELS_KEY, base64.b64decode(data))
 
 
 def _find_center_click(board: list[list[int]]) -> tuple[int, int]:
@@ -61,13 +53,18 @@ def _find_center_click(board: list[list[int]]) -> tuple[int, int]:
 class ChallengeModePlugin(BasePlugin):
     """无猜闯关插件"""
 
+    # _create_widget() 早于 on_initialized() 执行，需提供窗口创建期的默认值。
+    _auto_next: bool = False
+
     @classmethod
     def plugin_info(cls) -> PluginInfo:
         return PluginInfo(
+            # name 是配置目录、日志、状态键与授权记录的稳定标识，不随语言变化
             name="无猜闯关",
+            display_name=_translate("ChallengeMode", "无猜闯关"),
             version="1.0.0-beta",
             author="eee555",
-            description=_translate("Form", "顺序闯关模式 - 共1000个精心设计的关卡"),
+            description=_translate("ChallengeMode", "顺序闯关模式 - 共1000个精心设计的关卡"),
             icon=make_plugin_icon("#E65100", "闯", 64),
             window_mode=WindowMode.TAB,
             required_controls=[NewPresetGameCommand, InitOpenCommand],
@@ -79,16 +76,28 @@ class ChallengeModePlugin(BasePlugin):
         self.subscribe(LanguageChangeEvent, self._on_language_change)
 
     def _create_widget(self) -> QWidget:
-        self._ui = ChallengeModeUI()
-        self._ui.set_callbacks(
+        widget = ChallengeModeUI()
+        widget.set_callbacks(
             start_cb=self._on_start_click,
             next_cb=self._on_next_click,
             reset_cb=self._on_reset_click,
             select_cb=self._on_level_select,
         )
-        return self._ui
+        widget.set_auto_next(self._auto_next)
+        widget.auto_next_changed.connect(self._set_auto_next)
+        return widget
+
+    def on_widget_closed(self, widget: QWidget) -> None:
+        self._auto_next = widget.is_auto_next()
+
+    def on_widget_created(self, widget: QWidget) -> None:
+        self._push_ui_update()
+
+    def _set_auto_next(self, enabled: bool) -> None:
+        self._auto_next = bool(enabled)
 
     def on_initialized(self) -> None:
+        self._auto_next = False
         self._load_levels()
         self._load_save()
         self._push_ui_update()
@@ -176,7 +185,8 @@ class ChallengeModePlugin(BasePlugin):
         self._push_ui_update()
 
     def _on_start_click(self):
-        self._start_level(self._ui.selected_level_index())
+        self.run_on_widget(
+            lambda widget: self._start_level(widget.selected_level_index()))
 
     def _on_level_select(self, index: int):
         self._start_level(index)
@@ -215,7 +225,7 @@ class ChallengeModePlugin(BasePlugin):
         self._save()
         self._push_ui_update()
 
-        if self._ui and self._ui.is_auto_next():
+        if self._auto_next:
             next_idx = self._current_level + 1
             if next_idx < len(self._levels):
                 self._start_level(next_idx)
@@ -224,16 +234,22 @@ class ChallengeModePlugin(BasePlugin):
         self._save()
 
     def _on_language_change(self, event: LanguageChangeEvent) -> None:
-        self.run_on_gui(self._ui.retranslateUi)
-        self._push_ui_update()
+        def retranslate(widget):
+            widget.retranslateUi()
+            self._push_ui_update_for(widget)
+
+        self.run_on_widget(retranslate)
 
     def _push_ui_update(self):
+        self.run_on_widget(self._push_ui_update_for)
+
+    def _push_ui_update_for(self, widget):
         if not self._levels:
             return
         total = len(self._levels)
         idx = self._current_level
         level = self._levels[idx] if idx < total else None
-        self._ui._signal_update.emit({
+        widget._signal_update.emit({
             "current_level": idx,
             "total_levels": total,
             "row": level["r"] if level else 0,

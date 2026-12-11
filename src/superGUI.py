@@ -5,6 +5,7 @@ from PySide6.QtCore import QTranslator
 from PySide6.QtWidgets import QApplication
 import configparser
 import shutil
+import tempfile
 from PySide6.QtGui import QPalette, QPixmap, QIcon
 from ui.ui_main_board import Ui_MainWindow
 from pathlib import Path
@@ -19,15 +20,17 @@ from typing import List, Tuple
 from shared_types.events import LanguageChangeEvent
 from shared_types.commands import SKIN_LED_KEYS, SKIN_FACE_KEYS
 from config.constants import (
+    APP_VERSION,
     BOARD_BEGINNER, BOARD_INTERMEDIATE, BOARD_EXPERT,
     FACE_SMILE, FACE_CLICK, FACE_LOST, FACE_WIN, FACE_SMILE_DOWN,
     LEVEL_NAME_BEGINNER, LEVEL_NAME_INTERMEDIATE, LEVEL_NAME_EXPERT, LEVEL_NAME_CUSTOM,
     READY, BOARD_READY, MIN_PIX_SIZE, MAX_PIX_SIZE,
 )
+from config.key_bindings import apply_bindings, load_bindings
 from utils.app_logger import logger
 from plugin_sdk import GameServerBridge
 
-version = "元3.3.4"
+version = f"元{APP_VERSION}"
 # AES-GCM 加密。请勿开发恶意篡改历史记录的工具，可以开发有益的应用。
 STATS_DAT_KEY = bytes([173, 239, 218, 129, 84, 35, 95, 237,
                       23, 47, 166, 30, 121, 187, 124, 187])  # 16字节 AES-128 key
@@ -175,8 +178,19 @@ class IniConfig:
         """
         将内存中的配置写入文件
         """
-        with open(self.file_path, 'w', encoding="utf-8") as f:
-            self.config.write(f)
+        target = Path(self.file_path)
+        temp_file = tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=target.parent,
+            prefix=f".{target.name}.", suffix=".tmp", delete=False,
+        )
+        try:
+            with temp_file as stream:
+                self.config.write(stream)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temp_file.name, target)
+        finally:
+            Path(temp_file.name).unlink(missing_ok=True)
 
 
 class Ui_MainWindow(Ui_MainWindow):
@@ -276,6 +290,10 @@ class Ui_MainWindow(Ui_MainWindow):
 
         self.readPredefinedBoardPara()
         self.read_or_create_game_setting()
+        # 读配置后应用底部状态栏可见性。放在这里而不是
+        # read_or_create_game_setting 内部：那个函数只读值、不调 UI 方法
+        # （单测用 SimpleNamespace 构造宿主对象单独测它）
+        self.apply_status_bar_visibility()
         self.initMineArea()
         self.retranslateUi(MainWindow)
 
@@ -295,29 +313,34 @@ class Ui_MainWindow(Ui_MainWindow):
         self.label_2.setPixmap(self.pixmapNum[FACE_SMILE])
         self.label_2.setScaledContents(True)
         pe = QPalette()
-        pe.setColor(QPalette.WindowText, Qt.black)  # 设置字体颜色
+        pe.setColor(QPalette.ColorRole.WindowText, Qt.GlobalColor.black)  # 设置字体颜色
         self.label_info.setPalette(pe)         # 最下面的框
         self.label_info.setText(self.player_identifier)
         self.set_country_flag()
 
         self.frameShortcut1 = QtGui.QShortcut(
-            QtGui.QKeySequence(QtCore.Qt.Key_1), MainWindow)
+            QtGui.QKeySequence(QtCore.Qt.Key.Key_1), MainWindow)
         self.frameShortcut2 = QtGui.QShortcut(
-            QtGui.QKeySequence(QtCore.Qt.Key_2), MainWindow)
+            QtGui.QKeySequence(QtCore.Qt.Key.Key_2), MainWindow)
         self.frameShortcut3 = QtGui.QShortcut(
-            QtGui.QKeySequence(QtCore.Qt.Key_3), MainWindow)
+            QtGui.QKeySequence(QtCore.Qt.Key.Key_3), MainWindow)
         self.frameShortcut5 = QtGui.QShortcut(
-            QtGui.QKeySequence(QtCore.Qt.Key_4), MainWindow)
+            QtGui.QKeySequence(QtCore.Qt.Key.Key_4), MainWindow)
         self.frameShortcut6 = QtGui.QShortcut(
-            QtGui.QKeySequence(QtCore.Qt.Key_5), MainWindow)
+            QtGui.QKeySequence(QtCore.Qt.Key.Key_5), MainWindow)
         self.frameShortcut7 = QtGui.QShortcut(
-            QtGui.QKeySequence(QtCore.Qt.Key_6), MainWindow)
+            QtGui.QKeySequence(QtCore.Qt.Key.Key_6), MainWindow)
         self.frameShortcut4 = QtGui.QShortcut(
-            QtGui.QKeySequence(QtCore.Qt.Key_F2), MainWindow)
+            QtGui.QKeySequence(QtCore.Qt.Key.Key_F2), MainWindow)
         self.frameShortcutF3 = QtGui.QShortcut(
-            QtGui.QKeySequence(QtCore.Qt.Key_F3), MainWindow)
+            QtGui.QKeySequence(QtCore.Qt.Key.Key_F3), MainWindow)
+        self.frameShortcutCursorLimit = QtGui.QShortcut(
+            QtGui.QKeySequence(QtCore.Qt.Key.Key_F4), MainWindow)
+        self.frameShortcutCursorLimit.setContext(
+            QtCore.Qt.ShortcutContext.ApplicationShortcut)
+        self.frameShortcutCursorLimit.setAutoRepeat(False)
         self.frameShortcut8 = QtGui.QShortcut(
-            QtGui.QKeySequence(QtCore.Qt.Key_Space), MainWindow)
+            QtGui.QKeySequence(QtCore.Qt.Key.Key_Space), MainWindow)
         self.frameShortcut8.setAutoRepeat(False)
         self.frameShortcut9 = QtGui.QShortcut(
             QtGui.QKeySequence("Ctrl+Space"), MainWindow)
@@ -330,7 +353,7 @@ class Ui_MainWindow(Ui_MainWindow):
             self.frameShortcut9_mac = QtGui.QShortcut(
                 QtGui.QKeySequence("Ctrl+Shift+A"), MainWindow)
         self.shortcut_hidden_score_board = QtGui.QShortcut(
-            QtGui.QKeySequence(QtCore.Qt.Key_Slash), MainWindow)  # /键隐藏计数器
+            QtGui.QKeySequence(QtCore.Qt.Key.Key_Slash), MainWindow)  # /键隐藏计数器
 
         self.shortcut_copy_board = QtGui.QShortcut(
             QtGui.QKeySequence("Ctrl+C"), MainWindow)
@@ -339,6 +362,9 @@ class Ui_MainWindow(Ui_MainWindow):
         self.shortcut_paste_board = QtGui.QShortcut(
             QtGui.QKeySequence("Ctrl+V"), MainWindow)
         self.shortcut_paste_board.activated.connect(lambda: self.paste_board())
+
+        self.key_binding_values = load_bindings(self.game_setting)
+        apply_bindings(self, self.key_binding_values)
 
         QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
@@ -670,6 +696,9 @@ class Ui_MainWindow(Ui_MainWindow):
         # 是否自动弹窗
         self.auto_notification = self.game_setting.get_or_set_value(
             "DEFAULT/auto_notification", True, bool)
+        # 是否启用插件系统（插件管理器、ZMQ 服务与事件发送）
+        self.plugins_enabled = self.game_setting.get_or_set_value(
+            "DEFAULT/plugins_enabled", True, bool)
         self.player_identifier = self.game_setting.get_or_set_value(
             "DEFAULT/player_identifier", "匿名玩家(anonymous player)", str)
         self.race_identifier = self.game_setting.get_or_set_value(
@@ -703,7 +732,6 @@ class Ui_MainWindow(Ui_MainWindow):
         # 约占窗口高度 1/5，隐藏后棋盘可用空间显著变大。默认显示。
         self.hide_status_bar = self.game_setting.get_or_set_value(
             "DEFAULT/hide_status_bar", False, bool)
-        self.apply_status_bar_visibility()
         if (self.row, self.column, self.minenum) == BOARD_BEGINNER:
             level = LEVEL_NAME_BEGINNER
         elif (self.row, self.column, self.minenum) == BOARD_INTERMEDIATE:

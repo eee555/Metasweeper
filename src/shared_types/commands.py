@@ -3,18 +3,28 @@
 """
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 import msgspec
+
+from PySide6.QtCore import QCoreApplication
 
 from lib_zmq_plugins.shared.base import BaseCommand
 
 from .enums import GameLevel, GameMode
+# 音效事件名由共享枚举派生（re-export，供命令参数校验）
+from .sounds import SOUND_EVENT_NAMES
+
+_translate = QCoreApplication.translate
 
 
 class NewGameCommand(BaseCommand, tag="new_random_game"):
     """
-    新随机游戏指令，不安全，official和fair为false。
+    重新开局指令，等价于玩家按 F2 或点击笑脸。
+
+    重开只把棋盘重置为 ready，不埋雷、不泄露任何隐藏信息；地雷仍由玩家
+    第一击时随机埋下。因此本指令不影响成绩公平性，不计入 allowed_controls
+    作弊开关，仅受 ControlAuthorizationManager 的独立授权约束。
 
     Attributes:
         level: 游戏难度，使用 GameLevel 枚举值
@@ -42,7 +52,7 @@ class NewPresetGameCommand(BaseCommand, tag="new_preset_game"):
         board: 可选，预设局面，-1表示雷
         mode: 可选，游戏模式，使用 GameMode 枚举值
     """
-    board: List[List[int]] = None  # type: ignore
+    board: Optional[List[List[int]]] = None
     mode: Optional[int] = GameMode.Standard.value
 
 
@@ -58,11 +68,24 @@ class MouseClickCommand(BaseCommand, tag="mouse_click"):
             - 1: 中键
             - 2: 右键（标旗）
         modifiers: 键盘修饰符（保留）
+        cells: 可选的批量坐标列表，每项为 (row, col)。提供后按列表顺序执行，
+            并对每个格子使用相同的 button；省略时保持旧版单格行为。
     """
     row: int = 0
     col: int = 0
     button: int = 0
     modifiers: int = 0
+    cells: Optional[List[Tuple[int, int]]] = None
+
+    def __post_init__(self) -> None:
+        # Older hosts ignore the optional cells field and execute row/col.
+        # Mirror the first requested coordinate so that fallback remains
+        # intentional; an empty batch maps to an invalid coordinate/no-op.
+        if self.cells is not None:
+            if self.cells and len(self.cells[0]) == 2:
+                self.row, self.col = self.cells[0]
+            else:
+                self.row = self.col = -1
 
 
 class InitOpenCommand(BaseCommand, tag="init_open"):
@@ -102,6 +125,29 @@ class SetSkinCommand(BaseCommand, tag="set_skin"):
     reset: bool = False
 
 
+class SetSoundCommand(BaseCommand, tag="set_sound"):
+    """旧版插件的音效命令。保留消息格式，主程序接收后忽略。"""
+
+    enabled: Optional[bool] = None
+    volume: Optional[int] = None
+    pack: Optional[str] = None
+    extra_dir: Optional[str] = None
+    reset: bool = False
+    play_event: Optional[str] = None
+
+
+class SetRaceIdentifierCommand(BaseCommand, tag="set_race_identifier"):
+    """在待开局（ready）状态下设置比赛标识，并保存到 gameSetting.ini。
+
+    不重开游戏，不修改棋盘或已生成录像，不计入 allowed_controls 作弊开关。
+    仅受插件管理器的独立控制授权约束，主进程不复查授权文件。
+
+    Attributes:
+        race_identifier: 比赛标识；去除首尾空白，空字符串表示清除。
+    """
+    race_identifier: str = ""
+
+
 # 皮肤资源 key（主进程解码校验与插件打包共用；不含窗口图标）
 SKIN_CELL_KEYS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 14, 15, 16, 17, 100)
 SKIN_LED_KEYS = tuple(range(10))
@@ -126,4 +172,108 @@ SKIN_COLOR_KEYS = (
 
 
 COMMAND_TYPES = [NewGameCommand, NewPresetGameCommand,
-                 MouseClickCommand, InitOpenCommand, SetSkinCommand]
+                 MouseClickCommand, InitOpenCommand, SetSkinCommand,
+                 SetSoundCommand, SetRaceIdentifierCommand]
+
+# 不计入 allowed_controls 作弊开关的命令（单一事实来源）。
+# 这些命令不改变或泄露局面：外观命令只改皮肤；重开新局等价于玩家
+# 按 F2（只重置到 ready，不埋雷）。它们仍受 ControlAuthorizationManager
+# 的独立授权约束，但授权它们不应让整局被判成 JOKING、录像被作废。
+# 比赛标识命令只在 ready 时更新标识和配置，也不改变或泄露局面。
+# 高级设置对话框、主进程 ini 清理、命令 handler 都以此为准。
+NON_CHEAT_TAGS = frozenset({
+    "set_skin", "set_sound", "new_random_game", "set_race_identifier",
+})
+
+# ── 控制命令说明（可多语言）────────────────────────────────────
+# 供插件管理器「控制授权」对话框、插件详情对话框，以及主程序
+# 「高级设置」里的作弊开关统一使用，避免各处各写一份、新增命令漏配。
+#
+# 键为 msgspec tag；值为「中文源文本」。运行时由 command_label()/
+# command_hint() 经 _translate(COMMANDS_I18N_CONTEXT, <源文本>) 返回
+# 当前语言译文，因此这里始终保存中文作为 lupdate 抽取用的 source text。
+# 新增命令时：① 在两张 dict 各补一行 ② 在 _i18n_command_strings() 补
+# translate 调用 ③ 确认本文件在 src/ui/生成ts文件.bat 的 SHARED 清单里。
+COMMAND_LABELS: dict[str, str] = {
+    "new_random_game": "重开新局",
+    "new_preset_game": "预设局面",
+    "mouse_click": "鼠标点击",
+    "init_open": "初始化翻开",
+    "set_skin": "更换皮肤",
+    "set_sound": "旧版音效命令",
+    "set_race_identifier": "设置比赛标识",
+}
+
+COMMAND_HINTS: dict[str, str] = {
+    "new_random_game": "插件重开新局（等价于按 F2，不影响成绩）",
+    "new_preset_game": "按指定棋盘开局（模式为 UPK，可含官方记录）",
+    "mouse_click": "对指定格子或坐标列表模拟左 / 中 / 右键点击",
+    "init_open": "预设局面初始化时翻开指定格子",
+    "set_skin": "热替换主窗口图片皮肤（纯内存、不重启、独立授权）",
+    "set_sound": "兼容旧版插件，主程序会忽略此命令",
+    "set_race_identifier": "待开局时设置并保存比赛标识（空字符串清除，独立授权）",
+}
+
+# 翻译上下文（对应 .ts 里的 <context><name>，三处界面共用同一份词条）
+COMMANDS_I18N_CONTEXT = "Commands"
+
+
+def _i18n_command_strings() -> None:
+    """pyside6-lupdate 扫描用哑函数，运行时不调用。
+
+    command_label()/command_hint() 以变量向 translate() 传源文本，扫描器
+    无法抽取；这里把源文本逐条硬编码进 translate() 调用，让它们进入 .ts。
+    与 plugins/XianNiUpgrade/models.py 的 _i18n_hints() 同一套路。
+
+    ⚠️ context 必须是字符串字面量 "Commands"（不能用变量）：
+    pyside6-lupdate 静态分析要求 context 为字面量，否则整条词条被跳过。
+    运行时 command_label()/command_hint() 用常量 COMMANDS_I18N_CONTEXT，
+    其值同为 "Commands"，与 .ts 里的 <name>Commands</name> 对齐。
+    新增命令时在此同步补行。
+    """
+    _translate("Commands", "重开新局")
+    _translate("Commands", "预设局面")
+    _translate("Commands", "鼠标点击")
+    _translate("Commands", "初始化翻开")
+    _translate("Commands", "更换皮肤")
+    _translate("Commands", "旧版音效命令")
+    _translate("Commands", "设置比赛标识")
+    _translate("Commands",
+               "插件重开新局（等价于按 F2，不影响成绩）")
+    _translate("Commands",
+               "按指定棋盘开局（模式为 UPK，可含官方记录）")
+    _translate("Commands",
+               "对指定格子或坐标列表模拟左 / 中 / 右键点击")
+    _translate("Commands",
+               "预设局面初始化时翻开指定格子")
+    _translate("Commands",
+               "热替换主窗口图片皮肤（纯内存、不重启、独立授权）")
+    _translate("Commands",
+               "兼容旧版插件，主程序会忽略此命令")
+    _translate("Commands",
+               "待开局时设置并保存比赛标识（空字符串清除，独立授权）")
+
+
+def command_tag(cmd_type: type) -> str:
+    """取命令类的 msgspec tag；失败返回类名兜底。tag 是技术标识，不翻译。"""
+    cfg = getattr(cmd_type, "__struct_config__", None)
+    tag = getattr(cfg, "tag", None) if cfg is not None else None
+    return str(tag) if tag else cmd_type.__name__
+
+
+def command_label(cmd_type: type) -> str:
+    """简短名称，按当前界面语言返回译文；无对应 tag 时回退类名（不翻译）。"""
+    src = COMMAND_LABELS.get(command_tag(cmd_type))
+    if src is None:
+        return cmd_type.__name__
+    return _translate(COMMANDS_I18N_CONTEXT, src)
+
+
+def command_hint(cmd_type: type) -> str:
+    """一句话说明，按当前语言返回译文；无对应 tag 时回退 docstring 首行
+    （技术兜底，不翻译）。"""
+    src = COMMAND_HINTS.get(command_tag(cmd_type))
+    if src is not None:
+        return _translate(COMMANDS_I18N_CONTEXT, src)
+    doc = (cmd_type.__doc__ or "").strip().splitlines()
+    return doc[0] if doc else cmd_type.__name__

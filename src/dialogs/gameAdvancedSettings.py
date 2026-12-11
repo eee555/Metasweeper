@@ -2,24 +2,19 @@ from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import QCheckBox
 from ui.ui_advanced import Ui_Form
 from ui.uiComponents import RoundQDialog
-from shared_types.commands import COMMAND_TYPES
+from shared_types.commands import (
+    COMMAND_TYPES, NON_CHEAT_TAGS, command_label, command_tag,
+)
 
-
-_COMMAND_LABELS = {
-    "mouse_click": QCoreApplication.translate("Form", "鼠标点击（MouseClickCommand）"),
-    "new_random_game": QCoreApplication.translate("Form", "重开新局（NewGameCommand）"),
-    "board_update": QCoreApplication.translate("Form", "棋盘更新（BoardUpdateEvent）"),
-    "new_preset_game": QCoreApplication.translate("Form", "预设局面（NewPresetGameCommand）"),
-    "init_open": QCoreApplication.translate("Form", "初始化翻开（InitOpenCommand）"),
-    "set_skin": QCoreApplication.translate("Form", "更换皮肤（SetSkinCommand）"),
-}
+# NON_CHEAT_TAGS 是不计入作弊开关的命令（换肤 / 旧版音效协议 / 重开新局）：它们
+# 不改变或泄露局面，不影响官方录像，授权由插件管理器的
+# ControlAuthorizationManager 独立管理。把它们列进 allowed_controls 会让
+# any((board_constraint, _allowed_controls)) 把第一击判成 JOKING，官方录像
+# 作废。新增非作弊命令时只需改 shared_types.commands.NON_CHEAT_TAGS。
 
 
 def _get_tag(cmd_type: type) -> str:
-    tag = getattr(cmd_type, '__struct_config__', None)
-    if tag is not None:
-        tag = getattr(tag, 'tag', None)
-    return str(tag)
+    return command_tag(cmd_type)
 
 
 class ui_Form(Ui_Form):
@@ -45,25 +40,29 @@ class ui_Form(Ui_Form):
 
     def _load_allowed_controls(self) -> set[str]:
         raw = self.game_setting.value('DEFAULT/allowed_controls', '', str)
-        return set(raw.split(',')) if raw else set()
+        tags = set(raw.split(',')) if raw else set()
+        # 清理历史 ini 里残留的非作弊命令 tag，避免旧配置继续把局面判成 JOKING。
+        return tags - NON_CHEAT_TAGS
 
     def _save_allowed_controls(self) -> None:
         raw = ','.join(sorted(self._allowed_controls))
         self.game_setting.set_value('DEFAULT/allowed_controls', raw)
 
     def _build_allow_ui(self) -> None:
-        # 命令类
+        # 命令类：非作弊命令不生成 checkbox（详见 NON_CHEAT_TAGS 注释）。
         for cmd_type in COMMAND_TYPES:
-            try:
-                tag = _get_tag(cmd_type)
-            except (ValueError, TypeError):
+            tag = _get_tag(cmd_type)
+            if tag in NON_CHEAT_TAGS:
                 continue
-
-            label = _COMMAND_LABELS.get(tag, tag)
+            label = command_label(cmd_type)
             cb = QCheckBox()
             cb.setChecked(tag in self._allowed_controls)
+            # Qt 翻译占位符用 %1，不能用 Python str.format 风格的 {label}：
+            # 译者改写/省略词条时会残留字面量或丢掉命令名。
+            # PySide6 的 translate 返回 str（非 QString），占位符按项目惯例
+            # 用 str.replace 填充，不能调用 QString.arg()。
             cb.setText(QCoreApplication.translate(
-                "Form", "允许{label}").replace("{label}", label))
+                "Form", "允许 %1").replace("%1", label))
 
             cb.stateChanged.connect(
                 lambda checked, t=tag: self._on_allow_toggled(t, bool(checked))
@@ -72,11 +71,10 @@ class ui_Form(Ui_Form):
 
         # 事件类（与命令同等视为作弊）
         for tag in ("board_update",):
-            label = _COMMAND_LABELS.get(tag, tag)
             cb = QCheckBox()
             cb.setChecked(tag in self._allowed_controls)
             cb.setText(QCoreApplication.translate(
-                "Form", "允许{label}").replace("{label}", label))
+                "Form", "允许 %1").replace("%1", tag))
 
             cb.stateChanged.connect(
                 lambda checked, t=tag: self._on_allow_toggled(t, bool(checked))
@@ -84,6 +82,8 @@ class ui_Form(Ui_Form):
             self.verticalLayout_auth_items.addWidget(cb)
 
     def _on_allow_toggled(self, tag: str, checked: bool) -> None:
+        if tag in NON_CHEAT_TAGS:
+            return
         if checked:
             self._allowed_controls.add(tag)
         else:

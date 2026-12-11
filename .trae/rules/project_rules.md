@@ -72,8 +72,8 @@ pyside6-lrelease de_DE.ts -qm ../de_DE.qm
 pyside6-lrelease pl_PL.ts -qm ../pl_PL.qm
 pyside6-lrelease ja_JP.ts -qm ../ja_JP.qm
 
-# 测试
-pytest
+# 测试（必须使用项目 .venv）
+.\\.venv\\Scripts\\python.exe -m pytest tests/
 
 # 类型检查
 mypy src
@@ -104,4 +104,10 @@ mypy src
 - ZMQ 通信，主进程 `GameServerBridge`（单例）
 - 插件管理器作为独立子进程运行
 - `src/plugin_sdk/` 定义 BasePlugin API
-- 插件模板与参考文档在 `.claude/skills/plugin-dev/`（历史资源，可直接使用）
+- 插件模板与参考文档在 `.github/skills/plugin-dev/`，按需读取 `SKILL.md` 中的相对链接
+
+## 提交与推送门禁
+- 提交时不自动运行测试；推送前必须确认测试通过。
+- 仓库仅保留 `.githooks/pre-push`，推送时执行完整 `pytest tests/` 并在失败时阻止推送。克隆后执行 `git config core.hooksPath .githooks` 启用。
+- 优先使用仓库 `.venv` 的 Python，Qt 测试使用 `QT_QPA_PLATFORM=offscreen`。
+- CI 在 push 和 pull request 上运行完整测试套件。

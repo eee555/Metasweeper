@@ -773,7 +773,6 @@
       <property name="title">
        <string>导入</string>
       </property>
-      <addaction name="action_import_3_2_2"/>
       <addaction name="action_import_dat"/>
      </widget>
      <widget class="QMenu" name="menu_8">
@@ -782,6 +781,7 @@
       </property>
       <addaction name="action_stats_csv"/>
       <addaction name="action_textstats_csv"/>
+      <addaction name="action_export_all_csv"/>
       <addaction name="action_meta_dat"/>
       <addaction name="action_meta_all_dat"/>
      </widget>
@@ -1218,6 +1218,23 @@
     </font>
    </property>
   </action>
+  <action name="action_export_all_csv">
+   <property name="text">
+    <string>导出全部 CSV</string>
+   </property>
+   <property name="iconText">
+    <string>导出全部 CSV</string>
+   </property>
+   <property name="toolTip">
+    <string>导出全部 CSV</string>
+   </property>
+   <property name="font">
+    <font>
+     <family>微软雅黑</family>
+     <pointsize>12</pointsize>
+    </font>
+   </property>
+  </action>
   <action name="action_meta_dat">
    <property name="text">
     <string notr="true">meta.dat</string>
@@ -1261,23 +1278,6 @@
    </property>
    <property name="toolTip">
     <string notr="true">meta.all.dat</string>
-   </property>
-   <property name="font">
-    <font>
-     <family>微软雅黑</family>
-     <pointsize>12</pointsize>
-    </font>
-   </property>
-  </action>
-  <action name="action_import_3_2_2">
-   <property name="text">
-    <string notr="true">3.2.2 evf</string>
-   </property>
-   <property name="iconText">
-    <string notr="true">3.2.2 evf</string>
-   </property>
-   <property name="toolTip">
-    <string notr="true">3.2.2 evf</string>
    </property>
    <property name="font">
     <font>

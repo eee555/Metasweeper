@@ -818,13 +818,32 @@ background-color:rgb(255, 255, 255)
             </size>
            </property>
            <property name="toolTip">
-            <string>开出格子与踩雷时，棋盘短促抖动</string>
+            <string>开出格子与踩雷时，棋盘短促震动</string>
            </property>
            <property name="styleSheet">
             <string notr="true"/>
            </property>
            <property name="text">
-            <string>开格抖动特效</string>
+            <string>开格震动特效</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkBox_hide_status_bar">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>32</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string>隐藏底部玩家名与国旗状态栏，棋盘可用空间更大</string>
+           </property>
+           <property name="styleSheet">
+            <string notr="true"/>
+           </property>
+           <property name="text">
+            <string>隐藏底部状态栏</string>
            </property>
           </widget>
          </item>
@@ -993,6 +1012,25 @@ background-color:rgb(255, 255, 255)
            </property>
            <property name="text">
             <string>允许纪录弹窗（推荐）</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkBox_plugins_enabled">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>32</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string>关闭后不启动插件管理器与通信服务，插件事件将不再发送</string>
+           </property>
+           <property name="styleSheet">
+            <string notr="true"/>
+           </property>
+           <property name="text">
+            <string>启用插件系统（推荐）</string>
            </property>
           </widget>
          </item>

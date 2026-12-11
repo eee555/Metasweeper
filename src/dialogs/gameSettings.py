@@ -7,7 +7,13 @@ from country_name import country_name
 from PySide6.QtGui import QPixmap
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtCore import QSortFilterProxyModel
-from PySide6.QtWidgets import QComboBox, QApplication, QToolTip
+from PySide6.QtWidgets import (
+    QAbstractSpinBox,
+    QApplication,
+    QComboBox,
+    QSpinBox,
+    QToolTip,
+)
 from config.constants import BOARD_BEGINNER, BOARD_INTERMEDIATE, BOARD_EXPERT
 from utils.path_utils import resource_path
 
@@ -81,6 +87,8 @@ class ui_Form(Ui_Form):
             'DEFAULT/auto_replay', None, int)
         self.auto_notification = self.game_setting.value(
             'DEFAULT/auto_notification', None, bool)
+        self.plugins_enabled = self.game_setting.value(
+            'DEFAULT/plugins_enabled', True, bool)
         self.player_identifier = self.game_setting.value(
             'DEFAULT/player_identifier', None, str)
         self.race_identifier = self.game_setting.value(
@@ -94,12 +102,11 @@ class ui_Form(Ui_Form):
             'DEFAULT/autosave_video_set', None, bool)
         self.end_then_flag = self.game_setting.value(
             'DEFAULT/end_then_flag', None, bool)
-        self.cursor_limit = self.game_setting.value(
-            'DEFAULT/cursor_limit', None, bool)
+        self.cursor_limit = mainWindow.cursor_limit
         self.double_click_restart = self.game_setting.value(
             'DEFAULT/double_click_restart', False, bool)
         self.board_shake = self.game_setting.value(
-            'DEFAULT/board_shake', None, bool)
+            'DEFAULT/board_shake', False, bool)
         self.hide_status_bar = self.game_setting.value(
             'DEFAULT/hide_status_bar', False, bool)
         self.board_constraint = mainWindow.board_constraint
@@ -139,6 +146,16 @@ class ui_Form(Ui_Form):
             self.Dialog.setAttribute(Qt.WA_AlwaysShowToolTips)
             self._mac_tooltip = _MacToolTipFallback(self.Dialog)
             self._mac_tooltip.start()
+        # NoButtons 配合全局 QSS 会将内部文本区挤成 1px；使用标准按钮布局，
+        # 再隐藏按钮子控件，维持无箭头的外观并让数值正常显示。
+        for spin_box in self.Dialog.findChildren(QSpinBox):
+            spin_box.setButtonSymbols(
+                QAbstractSpinBox.ButtonSymbols.UpDownArrows)
+        self.Dialog.setStyleSheet(
+            self.Dialog.styleSheet()
+            + "QSpinBox::up-button, QSpinBox::down-button { "
+              "width: 0px; height: 0px; }"
+        )
         for combo_box in self.Dialog.findChildren(QComboBox):
             combo_box.view().setStyleSheet("""
                 QListView {
@@ -160,7 +177,7 @@ class ui_Form(Ui_Form):
         self.pushButton_no.clicked.connect(self.Dialog.close)
         # self.comboBox_country.activated['QString'].connect(lambda x: self.onchange_combobox_country(x))
         self.country_name = list(country_name.keys())
-        self.comboBox_country.lineEdit().setAlignment(Qt.AlignCenter)
+        self.comboBox_country.lineEdit().setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.comboBox_country.editTextChanged.connect(
             self.onchange_combobox_country)
         self.comboBox_country.lineEdit().setText(self.country)
@@ -218,6 +235,7 @@ class ui_Form(Ui_Form):
         self.spinBox_auto_replay.setValue(abs(self.auto_replay))
         self.checkBox_auto_replay.setChecked(self.auto_replay >= 0)
         self.checkBox_auto_notification.setChecked(self.auto_notification)
+        self.checkBox_plugins_enabled.setChecked(self.plugins_enabled)
         self.checkBox_autosave_video.setChecked(self.autosave_video)
         self.checkBox_autosave_video_set.setChecked(self.autosave_video_set)
         self.lineEdit_constraint.setText(self.board_constraint)
@@ -251,6 +269,7 @@ class ui_Form(Ui_Form):
         v = self.spinBox_auto_replay.value()
         self.auto_replay = v if self.checkBox_auto_replay.isChecked() else -v
         self.auto_notification = self.checkBox_auto_notification.isChecked()
+        self.plugins_enabled = self.checkBox_plugins_enabled.isChecked()
         self.player_identifier = self.lineEdit_label.text().strip()
         self.race_identifier = self.lineEdit_race_label.text().strip()
         self.unique_identifier = self.lineEdit_unique_label.text().strip()
@@ -281,6 +300,8 @@ class ui_Form(Ui_Form):
             'DEFAULT/double_click_restart', self.double_click_restart)
         self.game_setting.set_value(
             "DEFAULT/auto_notification", self.auto_notification)
+        self.game_setting.set_value(
+            "DEFAULT/plugins_enabled", self.plugins_enabled)
         self.game_setting.set_value(
             "DEFAULT/autosave_video", self.autosave_video)
         self.game_setting.set_value(

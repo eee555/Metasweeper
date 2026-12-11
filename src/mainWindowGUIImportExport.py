@@ -1,30 +1,18 @@
 # 重写QMainWindow
 from mineSweeperVideoPlayer import MineSweeperVideoPlayer
-from mainWindowGUI import MainWindow
 
-from PySide6.QtCore import QTimer, QCoreApplication, Qt, QRect, QUrl
+from PySide6.QtCore import QTimer, QCoreApplication
 import utils
 import ms_toollib as ms
-import hashlib
-import subprocess
-import json
 import re
 from pathlib import Path
-from Crypto.Cipher import AES
-from Crypto.Random import get_random_bytes
+from shared_types.aes_gcm import encrypt_gcm, decrypt_gcm, GCMCipher
 from time import perf_counter
-from PySide6.QtWidgets import QFileDialog, QMessageBox, QApplication
+from PySide6.QtWidgets import QFileDialog, QMessageBox
 from mainWindowGUI import MainWindow
-from ui.ui_import import Ui_Form as Ui_Import
-from ui.uiComponents import RoundQDialog
 import superGUI
 
 _translate = QCoreApplication.translate
-
-# 已知的验证程序 MD5（元扫雷 3.2.2）
-_KNOWN_IMPORT_MD5S = {
-    "3271d11bab9afc8b0a2b9546e13d46cd",
-}
 
 # 主进程中导入导出各种格式的逻辑
 
@@ -36,10 +24,10 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
         self.action_stats_csv.triggered.connect(lambda: self._export_csv())
         self.action_textstats_csv.triggered.connect(
             lambda: self._export_csv(True))
+        self.action_export_all_csv.triggered.connect(self._export_all_csv)
         self.action_meta_dat.triggered.connect(lambda: self._export_meta_dat())
         self.action_meta_all_dat.triggered.connect(
             lambda: self._export_meta_dat(True))
-        self.action_import_3_2_2.triggered.connect(self._import_replays)
         self.action_import_dat.triggered.connect(self._import_stat_dat)
 
         self.action_copy_array.triggered.connect(lambda: self._copy_board(0))
@@ -86,13 +74,13 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
             return
         import tempfile
         import os
-        from PySide6.QtCore import QMimeData, QUrl
+        from PySide6.QtCore import QMimeData, QUrl, QPoint
         from PySide6.QtGui import QPixmap, QPainter
         from PySide6.QtWidgets import QApplication
         pixmap = QPixmap(self.centralwidget.size())
         pixmap.fill(self.centralwidget.palette().window().color())
         painter = QPainter(pixmap)
-        self.centralwidget.render(painter)
+        self.centralwidget.render(painter, QPoint(0, 0))
         painter.end()
         path = os.path.join(tempfile.gettempdir(), "metasweeper_board.png")
         pixmap.save(path, "PNG")
@@ -136,7 +124,7 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
                 renderers[val] = QSvgRenderer(path)
         board_origin = label.mapTo(self.centralwidget, QPoint(0, 0))
         buf = QBuffer()
-        buf.open(QBuffer.WriteOnly)
+        buf.open(QBuffer.OpenModeFlag.WriteOnly)
         gen = QSvgGenerator()
         gen.setOutputDevice(buf)
         gen.setSize(self.centralwidget.size())
@@ -144,7 +132,7 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
         painter = QPainter(gen)
         painter.fillRect(self.centralwidget.rect(),
                          self.centralwidget.palette().window())
-        self.centralwidget.render(painter)
+        self.centralwidget.render(painter, QPoint(0, 0))
         for i in range(rows):
             for j in range(cols):
                 cell = game_board[i][j]
@@ -163,209 +151,13 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
         preview = QPixmap(self.centralwidget.size())
         preview.fill(self.centralwidget.palette().window().color())
         painter = QPainter(preview)
-        self.centralwidget.render(painter)
+        self.centralwidget.render(painter, QPoint(0, 0))
         painter.end()
         mime = QMimeData()
         mime.setText(svg_text)
         mime.setImageData(preview.toImage())
         mime.setUrls([QUrl.fromLocalFile(svg_path)])
         QApplication.clipboard().setMimeData(mime)
-
-    # ═══════════════════════════════════════════════════════════
-    # 导入录像（从其他版本导入历史记录到 stats.dat）
-    # ═══════════════════════════════════════════════════════════
-
-    def _import_replays(self):
-        """导入其他版本录像"""
-        dialog = ImportDialog(self.mainWindow)
-        dialog.set_import_callback(self._import_workflow)
-        dialog.exec()
-
-    def _import_workflow(self, exe_path: str, replay_path: str,
-                         progress_bar, label) -> bool:
-        """完整导入流程（在对话框内执行，带进度条）"""
-
-        exe = Path(exe_path)
-        rp = Path(replay_path)
-        if not exe.exists() or not rp.exists():
-            QMessageBox.warning(self.mainWindow, _translate("MainWindow", "导入失败"),
-                                _translate("MainWindow", "路径不存在"))
-            return False
-
-        progress_bar.setRange(0, 1)
-        progress_bar.setValue(0)
-        label.setText(_translate("Form", "正在验证程序..."))
-        label.setVisible(True)
-        QApplication.processEvents()
-
-        try:
-            actual_md5 = hashlib.md5(exe.read_bytes()).hexdigest()
-        except Exception:
-            QMessageBox.warning(self.mainWindow, _translate("MainWindow", "导入失败"),
-                                _translate("MainWindow", "无法读取验证程序"))
-            return False
-
-        if actual_md5 not in _KNOWN_IMPORT_MD5S:
-            QMessageBox.warning(self.mainWindow, _translate("MainWindow", "导入失败"),
-                                _translate("MainWindow", "未知的验证程序版本"))
-            return False
-
-        label.setText(_translate("Form", "正在验证录像..."))
-        QApplication.processEvents()
-
-        def on_parse_progress(cur, total):
-            progress_bar.setRange(0, total)
-            progress_bar.setValue(cur)
-            label.setText(_translate("Form", "正在解析录像 {cur}/{total}...")
-                          .replace("{cur}", str(cur)).replace("{total}", str(total)))
-            QApplication.processEvents()
-
-        preview = self._validate_with_exe(exe, replay_path,
-                                          progress_callback=on_parse_progress)
-        if preview is None:
-            QMessageBox.warning(self.mainWindow, _translate("MainWindow", "导入失败"),
-                                _translate("MainWindow", "验证失败"))
-            return False
-
-        if not preview["entries"]:
-            QMessageBox.information(self.mainWindow, _translate("MainWindow", "导入"),
-                                    _translate("MainWindow", "没有新的录像需要导入"))
-            return True
-
-        entries = preview["entries"]
-
-        def on_write_progress(cur, total):
-            progress_bar.setRange(0, total)
-            progress_bar.setValue(cur)
-            label.setText(_translate("Form", "正在写入 stats.dat  {cur}/{total}...")
-                          .replace("{cur}", str(cur)).replace("{total}", str(total)))
-            QApplication.processEvents()
-
-        count = self._do_import_replays(
-            preview, progress_callback=on_write_progress)
-
-        label.setText(_translate("Form", "完成！"))
-        progress_bar.setValue(progress_bar.maximum())
-        QApplication.processEvents()
-
-        msg = _translate("MainWindow", "成功导入 {n} 条录像").replace(
-            "{n}", str(count))
-        QMessageBox.information(
-            self.mainWindow, _translate("MainWindow", "导入成功"), msg)
-        return True
-
-    def _validate_with_exe(self, exe: Path, replay_path: str,
-                           progress_callback: callable = None) -> dict | None:
-        """运行验证程序并解析结果"""
-        try:
-            cmd = [str(exe), "-c", replay_path]
-            result = subprocess.run(cmd, capture_output=True, timeout=120)
-            if result.returncode != 0:
-                return None
-
-            out_path = exe.parent / "_internal" / "out.json"
-            if not out_path.exists():
-                return None
-
-            report = json.loads(out_path.read_bytes())
-            if report.get("error"):
-                return None
-
-            stats_md5s = self._read_stats_dat_short_md5s()
-
-            data = report.get("data", [])
-            total_valid = sum(1 for d in data if d.get("status") == 0)
-            processed = 0
-            entries = []
-            for d in data:
-                if d.get("status") != 0:
-                    continue
-                processed += 1
-                if progress_callback:
-                    progress_callback(processed, total_valid)
-                fp = d["file"]
-                fp_path = Path(fp)
-                if not fp_path.is_absolute():
-                    rp = Path(replay_path)
-                    fp_path = (rp if rp.is_dir() else rp.parent) / fp
-                try:
-                    v = ms.EvfVideo(str(fp_path))
-                    v.parse()
-                    v.analyse()
-
-                    with open(str(fp_path), "rb") as fh:
-                        file_bytes = fh.read()
-                    short_md5 = hashlib.md5(file_bytes).digest()[:8]
-
-                    if short_md5 in stats_md5s:
-                        continue
-
-                    entries.append({
-                        "short_md5": short_md5,
-                        "record": utils.StatsRecord(
-                            game_state=6,
-                            row=v.row,
-                            column=v.column,
-                            mine_num=v.mine_num,
-                            rtime_ms=int(v.rtime * 1000),
-                            left=getattr(v, "left", 0),
-                            right=getattr(v, "right", 0),
-                            double=getattr(v, "double", 0),
-                            rce=getattr(v, "rce", 0),
-                            lce=getattr(v, "lce", 0),
-                            dce=getattr(v, "dce", 0),
-                            bbbv=getattr(v, "bbbv", 0),
-                            bbbv_solved=getattr(v, "bbbv_solved", 0),
-                            zini=getattr(v, "zini", 0),
-                            flag=getattr(v, "flag", 0),
-                            path=getattr(v, "path", 0.0),
-                            start_time=v.start_time,
-                            mode=getattr(v, "mode", 0),
-                            is_official=getattr(v, "is_official", True),
-                            is_fair=getattr(v, "is_fair", True),
-                            op=getattr(v, "op", 0),
-                            isl=getattr(v, "isl", 0),
-                            pluck=getattr(v, "pluck", 0.0),
-                            short_md5=short_md5,
-                            board_bytes=utils.board_list_to_bytes(v.board),
-                        ),
-                    })
-                except Exception:
-                    continue
-
-            return {"entries": entries}
-        except subprocess.TimeoutExpired:
-            return None
-        except Exception:
-            return None
-
-    def _do_import_replays(self, preview: dict, progress_callback: callable = None) -> int:
-        """将验证通过的录像写入 stats.dat，返回成功条数"""
-        entries = preview["entries"]
-        count = 0
-        dat_path = self.setting_path / "stats.dat"
-
-        for i, entry in enumerate(entries):
-            if progress_callback:
-                progress_callback(i + 1, len(entries))
-            record = entry["record"]
-            binary_data = record.encode()
-            nonce = get_random_bytes(12)
-            cipher = AES.new(superGUI.STATS_DAT_KEY, AES.MODE_GCM, nonce=nonce)
-            ciphertext, tag = cipher.encrypt_and_digest(binary_data)
-
-            if (not dat_path.exists()) or dat_path.stat().st_size == 0:
-                with open(dat_path, "wb") as f:
-                    f.write((0).to_bytes(1, byteorder="big"))
-
-            with open(dat_path, "ab") as f:
-                blob = nonce + tag + ciphertext
-                f.write(len(blob).to_bytes(2, byteorder="big", signed=False))
-                f.write(blob)
-
-            count += 1
-
-        return count
 
     # ═══════════════════════════════════════════════════════════
     # 导入 stats.dat（从旧版本导入记录合并到当前 stats.dat）
@@ -438,6 +230,7 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
     def _read_dat_records_v0(self, path: Path, key) -> list:
         """读取 v0 格式 stats.dat"""
         records = []
+        cipher = GCMCipher(key)
         with open(path, "rb") as f:
             f.read(1)
             while True:
@@ -449,13 +242,8 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
                 if not blob or len(blob) < blob_length:
                     break
 
-                nonce = blob[:12]
-                tag = blob[12:28]
-                ciphertext = blob[28:]
-
                 try:
-                    cipher = AES.new(key, AES.MODE_GCM, nonce=nonce)
-                    plaintext = cipher.decrypt_and_verify(ciphertext, tag)
+                    plaintext = cipher.decrypt(blob)
                     records.append(utils.StatsRecord.decode(plaintext))
                 except Exception:
                     continue
@@ -467,16 +255,13 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
         count = 0
         for rec in records:
             binary_data = rec.encode()
-            nonce = get_random_bytes(12)
-            cipher = AES.new(superGUI.STATS_DAT_KEY, AES.MODE_GCM, nonce=nonce)
-            ciphertext, tag = cipher.encrypt_and_digest(binary_data)
+            blob = encrypt_gcm(superGUI.STATS_DAT_KEY, binary_data)
 
             if (not dat_path.exists()) or dat_path.stat().st_size == 0:
                 with open(dat_path, "wb") as f:
                     f.write((0).to_bytes(1, byteorder="big"))
 
             with open(dat_path, "ab") as f:
-                blob = nonce + tag + ciphertext
                 f.write(len(blob).to_bytes(2, byteorder="big", signed=False))
                 f.write(blob)
 
@@ -537,6 +322,56 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
         QMessageBox.information(self.mainWindow, _translate("MainWindow", "导出成功"),
                                 _translate("MainWindow", "已导出 {n} 条记录到\n{path}").replace("{n}", str(record_num)).replace("{path}", save_path))
 
+    def _export_all_csv(self):
+        """选择目录后一次导出两种现有 CSV 格式。"""
+        from utils.csv_export import CsvBatchExportWorker, CsvExportProgressDialog
+
+        dat_path = self.setting_path / 'stats.dat'
+        if not dat_path.exists() or dat_path.stat().st_size == 0:
+            QMessageBox.warning(self.mainWindow, _translate("MainWindow", "导出失败"),
+                                _translate("MainWindow", "stats.dat 不存在或为空"))
+            return
+        directory = QFileDialog.getExistingDirectory(
+            self.mainWindow, _translate("MainWindow", "选择 CSV 导出目录"),
+            str(self.setting_path))
+        if not directory:
+            return
+        safe_name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', '_', self.player_identifier).strip(' .') or 'player'
+        targets = [(Path(directory) / f"{safe_name}_stats.csv", False),
+                   (Path(directory) / f"{safe_name}_textstats.csv", True)]
+        existing = [str(path) for path, _ in targets if path.exists()]
+        if existing and QMessageBox.question(
+                self.mainWindow, _translate("MainWindow", "确认覆盖"),
+                _translate("MainWindow", "以下文件已存在，是否覆盖？\n{paths}")
+                .replace("{paths}", "\n".join(existing)),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+            return
+
+        dialog = CsvExportProgressDialog(self.mainWindow)
+        worker = CsvBatchExportWorker(dat_path, targets, superGUI.STATS_DAT_KEY, dialog)
+        worker.progress.connect(dialog.update_batch_progress)
+        worker.finished.connect(dialog.accept)
+        QTimer.singleShot(0, worker.start)
+        dialog.exec()
+        worker.wait()
+        dialog.deleteLater()
+        completed = [(path, count) for path, count, published in worker.results if published]
+        details = "\n".join(
+            _translate("MainWindow", "{path}：{n} 条记录")
+            .replace("{path}", str(path)).replace("{n}", str(count))
+            for path, count in completed)
+        if worker.error is not None:
+            pending = "\n".join(str(path) for path, _ in targets
+                                if not any(path == done for done, _ in completed))
+            message = _translate("MainWindow", "导出 CSV 失败：{error}").replace("{error}", worker.error)
+            if details:
+                message += "\n" + _translate("MainWindow", "已导出：") + "\n" + details
+            if pending:
+                message += "\n" + _translate("MainWindow", "未导出：") + "\n" + pending
+            QMessageBox.warning(self.mainWindow, _translate("MainWindow", "导出失败"), message)
+        else:
+            QMessageBox.information(self.mainWindow, _translate("MainWindow", "导出成功"), details)
+
     def _export_meta_dat(self, all=False):
         dat_path = self.setting_path / 'stats.dat'
         if not dat_path.exists() or dat_path.stat().st_size == 0:
@@ -563,6 +398,7 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
             return
 
         records = []
+        cipher = GCMCipher(superGUI.STATS_DAT_KEY)
         with open(dat_path, 'rb') as f:
             f.read(1)  # version byte
             while True:
@@ -574,14 +410,8 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
                 if not blob or len(blob) < blob_length:
                     break
 
-                nonce = blob[:12]
-                tag = blob[12:28]
-                ciphertext = blob[28:]
-
                 try:
-                    cipher = AES.new(superGUI.STATS_DAT_KEY,
-                                     AES.MODE_GCM, nonce=nonce)
-                    plaintext = cipher.decrypt_and_verify(ciphertext, tag)
+                    plaintext = cipher.decrypt(blob)
                     records.append(utils.StatsRecord.decode(plaintext))
                 except Exception:
                     continue
@@ -603,11 +433,7 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
         with open(save_path, 'wb') as f:
             for record in export_records:
                 binary_data = record.encode()
-                nonce = get_random_bytes(12)
-                cipher = AES.new(superGUI.STATS_DAT_KEY,
-                                 AES.MODE_GCM, nonce=nonce)
-                ciphertext, tag = cipher.encrypt_and_digest(binary_data)
-                blob = nonce + tag + ciphertext
+                blob = encrypt_gcm(superGUI.STATS_DAT_KEY, binary_data)
                 blob_length = len(blob)
                 len_bytes = blob_length.to_bytes(
                     2, byteorder="big", signed=False)
@@ -616,69 +442,3 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
 
         QMessageBox.information(self.mainWindow, _translate("MainWindow", "导出成功"),
                                 _translate("MainWindow", "已导出 {n} 条记录到\n{path}").replace("{n}", str(len(export_records))).replace("{path}", save_path))
-
-
-class ImportDialog(Ui_Import):
-    """导入录像对话框：选择验证程序+录像路径，带进度条"""
-
-    def __init__(self, parent=None):
-        self.Dialog = RoundQDialog(parent)
-        self.setupUi(self.Dialog)
-        self.pushButton_browse_exe.clicked.connect(self._browse_exe)
-        self.pushButton_browse_file.clicked.connect(self._browse_replay_file)
-        self.pushButton_browse_folder.clicked.connect(
-            self._browse_replay_folder)
-        self.pushButton_ok.clicked.connect(self._on_ok)
-        self.pushButton_cancel.clicked.connect(self.Dialog.close)
-        self._callback = None
-        self.progressBar.setVisible(False)
-        self.label_progress.setVisible(False)
-
-    def set_import_callback(self, cb):
-        self._callback = cb
-
-    def _browse_exe(self):
-        path, _ = QFileDialog.getOpenFileName(
-            self.Dialog, _translate("Form", "选择验证程序"), "",
-            _translate("Form", "程序 (*.exe);;所有文件 (*)"))
-        if path:
-            self.lineEdit_exe.setText(path)
-
-    def _browse_replay_file(self):
-        path, _ = QFileDialog.getOpenFileName(
-            self.Dialog, _translate("Form", "选择录像"), "",
-            _translate("Form", "录像文件 (*.evf *.evfs);;所有文件 (*)"))
-        if path:
-            self.lineEdit_replay.setText(path)
-
-    def _browse_replay_folder(self):
-        path = QFileDialog.getExistingDirectory(
-            self.Dialog, _translate("Form", "选择录像文件夹"))
-        if path:
-            self.lineEdit_replay.setText(path)
-
-    def _on_ok(self):
-        exe_path = self.lineEdit_exe.text().strip()
-        replay_path = self.lineEdit_replay.text().strip()
-        if not exe_path or not replay_path:
-            QMessageBox.warning(
-                self.Dialog, _translate("Form", "提示"),
-                _translate("Form", "请选择验证程序和录像路径"))
-            return
-        self.lineEdit_exe.setEnabled(False)
-        self.lineEdit_replay.setEnabled(False)
-        self.pushButton_browse_exe.setEnabled(False)
-        self.pushButton_browse_file.setEnabled(False)
-        self.pushButton_browse_folder.setEnabled(False)
-        self.pushButton_ok.setEnabled(False)
-        self.pushButton_cancel.setEnabled(False)
-        self.progressBar.setVisible(True)
-        self.label_progress.setVisible(True)
-        from PySide6.QtWidgets import QApplication
-        QApplication.processEvents()
-        self._callback(exe_path, replay_path,
-                       self.progressBar, self.label_progress)
-        self.Dialog.close()
-
-    def exec(self):
-        return self.Dialog.exec()

@@ -3,14 +3,13 @@ setlocal
 chcp 65001 >nul 2>&1
 
 pushd "%~dp0\.."
+if errorlevel 1 exit /b 1
 set "PYTHON=.venv\Scripts\python.exe"
+if not defined NUITKA_JOBS set "NUITKA_JOBS=4"
 if not defined NUITKA_CONSOLE_MODE set "NUITKA_CONSOLE_MODE=disable"
 if not defined NUITKA_OUTPUT_DIR set "NUITKA_OUTPUT_DIR=dist\metasweeper-nuitka"
-set "EXCLUDE_OPTIONS=--nofollow-import-to=numpy,PIL,setuptools,pkg_resources,pytest,_pytest,zmq.tests"
-set "QML_EXCLUDE_OPTIONS="
-for %%M in (QtQuick3D Qt3D QtGraphs QtDataVisualization QtLocation QtMultimedia QtPositioning QtTest QtTextToSpeech QtSensors QtRemoteObjects QtScxml QtWebEngine QtWebChannel QtWebSockets QtWebView) do call set "QML_EXCLUDE_OPTIONS=%%QML_EXCLUDE_OPTIONS%% --noinclude-data-files=PySide6/qml/%%M/* --noinclude-dlls=PySide6/qml/%%M/*"
-set "MANAGER_DEBUGPY_OPTION=--nofollow-import-to=debugpy"
-if /i "%NUITKA_INCLUDE_DEBUGPY%"=="1" set "MANAGER_DEBUGPY_OPTION=--include-package=debugpy"
+if not defined NUITKA_ZIP_NAME set "NUITKA_ZIP_NAME=metasweeper-nuitka.zip"
+set "EXCLUDE_OPTIONS=--nofollow-import-to=debugpy,numpy,PIL,setuptools,pkg_resources,pytest,_pytest,zmq.tests,PySide6.QtQuickWidgets,PySide6.QtQuick,PySide6.QtQml,PySide6.QtCharts,_tkinter,tkinter,idlelib,lib2to3,PySide6.QtMultimedia,PySide6.QtMultimediaWidgets,PySide6.QtPdf,PySide6.QtPdfWidgets,PySide6.QtOpenGL,PySide6.QtOpenGLWidgets"
 if defined PYTHONPATH (
     set "PYTHONPATH=%CD%\src;%PYTHONPATH%"
 ) else (
@@ -34,6 +33,77 @@ if errorlevel 1 (
     exit /b 1
 )
 
+"%PYTHON%" -c "import sys; value=sys.argv[1]; sys.exit(0 if value.isascii() and value.isdecimal() and int(value) > 0 else 1)" "%NUITKA_JOBS%"
+if errorlevel 1 (
+    echo NUITKA_JOBS must be a positive integer.
+    popd
+    exit /b 1
+)
+
+rem dumpbin.exe on PATH does not guarantee the MSVC build environment is set
+rem up. Nuitka relies on WindowsSDKVersion/UCRTVersion and friends to detect
+rem the Windows SDK; without them it rejects cl.exe and falls back to
+rem downloading winlibs MinGW. vcvars64.bat provides those variables.
+if defined WindowsSDKVersion goto :msvc_ready
+set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+if not exist "%VSWHERE%" (
+    echo MSVC tools not found. Install Visual Studio C++ build tools or use a developer command prompt.
+    popd
+    exit /b 1
+)
+call :setup_msvc
+if errorlevel 1 (
+    echo Failed to initialize the Visual Studio MSVC build environment.
+    popd
+    exit /b 1
+)
+if not defined WindowsSDKVersion (
+    echo MSVC tools found, but vcvars64.bat did not set WindowsSDKVersion.
+    popd
+    exit /b 1
+)
+:msvc_ready
+
+if not exist ".venv\Scripts\pyside6-lrelease.exe" (
+    echo Qt translation compiler not found in the project virtual environment.
+    popd
+    exit /b 1
+)
+for %%L in (en_US de_DE pl_PL ja_JP) do (
+    ".venv\Scripts\pyside6-lrelease.exe" "src\ui\%%L.ts" -qm "src\%%L.qm"
+    if errorlevel 1 (
+        popd
+        exit /b 1
+    )
+)
+"%PYTHON%" develop_tools\compile_plugin_translations.py
+if errorlevel 1 (
+    popd
+    exit /b 1
+)
+
+rem src\media\cat.ico is gitignored. build.bat generates it before PyInstaller;
+rem Nuitka needs the same file both for the exe resource icon and at runtime
+rem (superGUI.py and several dialogs load media/cat.ico for the window icon).
+if not exist "src\media\cat.ico" (
+    if not exist "package_tool\cat.ico" (
+        echo Main program icon not found: package_tool\cat.ico
+        popd
+        exit /b 1
+    )
+    copy /y "package_tool\cat.ico" "src\media\cat.ico" >nul
+    if errorlevel 1 (
+        echo Could not copy package_tool\cat.ico to src\media\cat.ico
+        popd
+        exit /b 1
+    )
+)
+if not exist "src\media\cat.ico" (
+    echo Main program icon is missing: src\media\cat.ico
+    popd
+    exit /b 1
+)
+
 if exist "%MAIN_STAGE%" rmdir /s /q "%MAIN_STAGE%"
 if exist "%MAIN_STAGE%" (
     echo Could not clear main build staging directory: %MAIN_STAGE%
@@ -50,10 +120,13 @@ if exist "%MANAGER_STAGE%" (
 "%PYTHON%" -m nuitka ^
     --mode=standalone ^
     --enable-plugin=pyside6 ^
+    --assume-yes-for-downloads ^
     %EXCLUDE_OPTIONS% ^
     --windows-console-mode=%NUITKA_CONSOLE_MODE% ^
     --output-dir="%MAIN_STAGE%" ^
     --output-filename=metasweeper.exe ^
+    --windows-icon-from-ico=src\media\cat.ico ^
+    --jobs=%NUITKA_JOBS% ^
     --include-data-files=AI_AGENT_POLICY.md=AI_AGENT_POLICY.md ^
     --include-data-files=README.md=README.md ^
     --include-data-dir=src\media=media ^
@@ -61,8 +134,6 @@ if exist "%MANAGER_STAGE%" (
     --include-data-files=src\de_DE.qm=de_DE.qm ^
     --include-data-files=src\pl_PL.qm=pl_PL.qm ^
     --include-data-files=src\ja_JP.qm=ja_JP.qm ^
-    --include-package=textdistance ^
-    --include-package-data=textdistance ^
     --include-module=ms_toollib ^
     --include-module=win32api ^
     --include-module=win32event ^
@@ -75,15 +146,27 @@ if errorlevel 1 (
     exit /b 1
 )
 
+rem Discover available stdlib modules using the build interpreter for dynamic plugins.
+set "STDLIB_OPTIONS="
+for /f "delims=" %%I in ('"%PYTHON%" package_tool\nuitka_stdlib_options.py') do set "STDLIB_OPTIONS=%%I"
+if not defined STDLIB_OPTIONS (
+    echo Failed to discover standard library modules.
+    popd
+    exit /b 1
+)
+
 "%PYTHON%" -m nuitka ^
     --mode=standalone ^
     --enable-plugin=pyside6 ^
-    --include-qt-plugins=qml ^
+    --assume-yes-for-downloads ^
     %EXCLUDE_OPTIONS% ^
-    %QML_EXCLUDE_OPTIONS% ^
+    %STDLIB_OPTIONS% ^
+    --nofollow-import-to=test,unittest,*.test,*.tests,*.test_*,*._test*,pip._vendor.platformdirs.pytest_plugin ^
     --windows-console-mode=%NUITKA_CONSOLE_MODE% ^
     --output-dir="%MANAGER_STAGE%" ^
     --output-filename=plugin_manager.exe ^
+    --jobs=%NUITKA_JOBS% ^
+    --windows-icon-from-ico=src\media\plugin_manager.ico ^
     --include-data-dir=src\media=media ^
     --include-data-dir=src\plugins=internal/plugins ^
     --include-data-files=src\en_US.qm=en_US.qm ^
@@ -91,27 +174,30 @@ if errorlevel 1 (
     --include-data-files=src\pl_PL.qm=pl_PL.qm ^
     --include-data-files=src\ja_JP.qm=ja_JP.qm ^
     --include-package=msgspec ^
+    --include-package=plugin_manager ^
+    --include-package=pip ^
+    --include-package-data=pip ^
+    --include-distribution-metadata=pip ^
+    --include-package=packaging ^
     --include-package=zmq ^
     --include-package=loguru ^
-    %MANAGER_DEBUGPY_OPTION% ^
     --include-package=requests ^
-    --include-package=textdistance ^
     --include-package=cryptography ^
     --include-package=PyMCUlib ^
     --include-package=ms_toollib ^
-    --include-package-data=textdistance ^
+    --include-package=plugin_sdk ^
+    --include-package-data=plugin_sdk ^
+    --include-package=shared_types ^
+    --include-module=config.constants ^
+    --include-module=utils.app_logger ^
     --include-module=sqlite3 ^
+    --include-module=PySide6.QtSvg ^
+    --include-module=PySide6.QtNetwork ^
     --include-module=code ^
     --include-module=xmlrpc.server ^
     --include-module=xmlrpc.client ^
     --include-module=http.server ^
     --include-module=socketserver ^
-    --include-module=Crypto.Cipher.AES ^
-    --include-module=Crypto.Random ^
-    --include-module=PySide6.QtQuickWidgets ^
-    --include-module=PySide6.QtQuick ^
-    --include-module=PySide6.QtQml ^
-    --include-module=PySide6.QtCharts ^
     --include-module=win32api ^
     --include-module=win32event ^
     --include-module=winerror ^
@@ -166,23 +252,7 @@ if errorlevel 1 (
     popd
     exit /b 1
 )
-for %%F in (qt6webenginecore.dll qt6webenginequick.dll qt6webenginequickdelegatesqml.dll qt6webchannel.dll qt6webchannelquick.dll qt6websockets.dll qt6webview.dll qt6webviewquick.dll) do (
-    if exist "%PACKAGE_DIR%\%%F" del /q "%PACKAGE_DIR%\%%F"
-)
-for /d %%D in ("%PACKAGE_DIR%\PySide6\qml\QtWebEngine*" "%PACKAGE_DIR%\PySide6\qml\QtWebChannel" "%PACKAGE_DIR%\PySide6\qml\QtWebSockets" "%PACKAGE_DIR%\PySide6\qml\QtWebView") do (
-    if exist "%%~fD" rmdir /s /q "%%~fD"
-)
-if exist "%PACKAGE_DIR%\qt6webenginecore.dll" (
-    echo Could not remove unused Qt WebEngine runtime from package.
-    popd
-    exit /b 1
-)
-if exist "%PACKAGE_DIR%\PySide6\qml\QtWebEngine" (
-    echo Could not remove unused Qt WebEngine QML module from package.
-    popd
-    exit /b 1
-)
-if not exist "%PACKAGE_DIR%\internal\plugins\history\plugin.py" (
+if not exist "%PACKAGE_DIR%\internal\plugins\challenge_mode\__init__.py" (
     echo Built-in plugin source files were not copied to the package.
     popd
     exit /b 1
@@ -205,17 +275,49 @@ if not exist "%PACKAGE_DIR%\plugin_manager.exe" (
     popd
     exit /b 1
 )
-if not exist "%PACKAGE_DIR%\internal\plugins\history\plugin.py" (
-    echo Built-in HistoryPlugin source missing from merged package.
+if not exist "%PACKAGE_DIR%\media\cat.ico" (
+    echo Main program icon missing from merged package: media\cat.ico
     popd
     exit /b 1
 )
 rmdir /s /q "%MAIN_STAGE%"
 rmdir /s /q "%MANAGER_STAGE%"
 
+set "ZIP_PATH=%NUITKA_OUTPUT_DIR%\%NUITKA_ZIP_NAME%"
+if exist "%ZIP_PATH%" del /f /q "%ZIP_PATH%"
+if exist "%ZIP_PATH%" (
+    echo Could not replace existing release zip archive: %ZIP_PATH%
+    popd
+    exit /b 1
+)
+for %%I in ("%PACKAGE_DIR%") do set "NUITKA_PACKAGE_DIR=%%~fI"
+for %%I in ("%ZIP_PATH%") do set "NUITKA_ZIP_PATH=%%~fI"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0zip_nuitka_package.ps1" -PackageDir "%NUITKA_PACKAGE_DIR%" -ZipPath "%NUITKA_ZIP_PATH%"
+if errorlevel 1 (
+    echo Failed to create the release zip archive.
+    popd
+    exit /b 1
+)
+if not exist "%ZIP_PATH%" (
+    echo Release zip archive was not created: %ZIP_PATH%
+    popd
+    exit /b 1
+)
+
 echo.
 echo Nuitka package complete:
 echo   %PACKAGE_DIR%\metasweeper.exe
 echo   %PACKAGE_DIR%\plugin_manager.exe
+echo   %ZIP_PATH%
 popd
 exit /b 0
+
+:setup_msvc
+set "VS_INSTALL_DIR="
+for /f "usebackq tokens=*" %%I in (`"%VSWHERE%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VS_INSTALL_DIR=%%I"
+if not defined VS_INSTALL_DIR exit /b 1
+if not exist "%VS_INSTALL_DIR%\VC\Auxiliary\Build\vcvars64.bat" exit /b 1
+call "%VS_INSTALL_DIR%\VC\Auxiliary\Build\vcvars64.bat" >nul
+if errorlevel 1 exit /b 1
+where dumpbin.exe >nul 2>&1
+exit /b %errorlevel%

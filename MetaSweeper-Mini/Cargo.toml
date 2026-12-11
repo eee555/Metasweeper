@@ -1,0 +1,61 @@
+[package]
+name = "metasweeper-mini"
+version = "1.0.0"
+edition = "2021"
+publish = false
+rust-version = "1.94"
+
+[[bin]]
+name = "MetaSweeper-Mini"
+path = "src/main.rs"
+
+[dependencies]
+ms_toollib = { path = "obj/ms-toollib-mini/base", default-features = false, features = ["rs"] }
+sdl3 = { version = "=0.20.0", features = ["build-from-source-static"] }
+sdl3-sys = { version = "0.7.3", features = ["no-sdl-audio", "no-sdl-camera", "no-sdl-gpu", "no-sdl-haptic", "no-sdl-hidapi", "no-sdl-joystick", "no-sdl-sensor", "no-sdl-tray"] }
+hmac = "0.12"
+sha2 = "0.10"
+aes-gcm = "0.10"
+md-5 = "0.10"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+tempfile = "3"
+flate2 = "1"
+fontdue = "0.9"
+unicode-segmentation = "1"
+
+[target.'cfg(windows)'.dependencies]
+ab_glyph = "0.2.32"
+sdl3-sys = { version = "0.7.3", features = ["no-sdl-render", "no-sdl-power", "no-sdl-dialog"] }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_SystemInformation",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+    "Win32_System_SystemServices",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -5,7 +5,7 @@
 # 产物:  package_tool/macos/dist/Metasweeper.app
 #
 # 说明:
-# - 需要本机 Python 3.10–3.12（推荐 3.12），首次运行自动创建 .venv 并安装依赖
+# - 需要本机 Python 3.11–3.12（推荐 3.12），首次运行自动创建 .venv 并安装依赖
 # - pywin32 / debugpy 为 Windows 专用或可选依赖，macOS 构建不包含
 # - 录像官方签名由私有仓库 Metasweeper-core 提供（只含 metasweeper_checksum.py）。
 #   打包时克隆它、用 Cython 编译成 .so 放进 src/，并用它的指纹临时替换
@@ -36,7 +36,7 @@ CORE_SO=""                              # 已放进 src/ 的 .so
 
 # ── 1. 虚拟环境 ─────────────────────────────────────────
 if [ ! -x "$PY" ]; then
-    echo "[mac] 未找到 .venv，正在创建（需要 Python 3.10–3.12）..."
+    echo "[mac] 未找到 .venv，正在创建（需要 Python 3.11–3.12）..."
     if command -v python3.12 >/dev/null 2>&1; then
         python3.12 -m venv "$ROOT/.venv"
     else
@@ -45,24 +45,31 @@ if [ ! -x "$PY" ]; then
     "$PY" -m pip install --upgrade pip
     "$PY" -m pip install \
         "PySide6>=6.8.0" "ms-toollib>=1.5.17" "msgspec>=0.20.0" "pyzmq" \
-        "loguru>=0.7.3" "requests>=2.33.1" "textdistance" \
-        "pycryptodome>=3.20.0" "cryptography>=50.0.2" "PyMCUlib>=1.0.3" \
+        "loguru>=0.7.3" "requests>=2.33.1" \
+        "cryptography>=50.0.2" "PyMCUlib>=1.0.3" \
         "setuptools" "pyinstaller>=6.10" \
         "pyobjc-core>=10.0" "pyobjc-framework-Cocoa>=10.0"
 fi
 
 "$PY" - <<'EOF'
 import sys
-if not (sys.version_info[:2] <= (3, 12) and sys.version_info >= (3, 10)):
-    print(f"[mac] Python 版本不支持: {sys.version}（项目要求 >=3.10, <=3.12）")
+if not (sys.version_info[:2] <= (3, 12) and sys.version_info >= (3, 11)):
+    print(f"[mac] Python 版本不支持: {sys.version}（项目要求 >=3.11, <=3.12）")
     sys.exit(1)
 EOF
+
+# 编译主程序和内置插件翻译；插件目录随管理器一起打包。
+for locale in en_US de_DE pl_PL ja_JP; do
+    "$ROOT/.venv/bin/pyside6-lrelease" "$SRC/ui/$locale.ts" -qm "$SRC/$locale.qm"
+done
+"$PY" "$ROOT/develop_tools/compile_plugin_translations.py"
 
 # ── 2. 图标资源（cat.svg → iconset / cat.ico） ──────────
 QT_QPA_PLATFORM=offscreen "$PY" "$MACOS_DIR/make_assets.py"
 if [ ! -f "$BUILD/Metasweeper.icns" ]; then
     iconutil -c icns "$BUILD/Metasweeper.iconset" -o "$BUILD/Metasweeper.icns"
 fi
+iconutil -c icns "$BUILD/PluginManager.iconset" -o "$BUILD/PluginManager.icns"
 
 # 清理旧构建产物：移入废纸篓（可恢复）而非直接 rm -rf，
 # 避免批量删除误伤 + 兼容 WorkBuddy 安全删除护栏
@@ -292,17 +299,15 @@ trash_dir "$DIST/Metasweeper"
 trash_dir "$DIST/plugin_manager"
 
 # ── 5. 打包 DMG（文件名带版本号） ───────────────────────
-VERSION=$("$PY" - "$SRC/superGUI.py" <<'PYEOF'
-import re
+VERSION=$("$PY" - "$SRC/config/constants.py" <<'PYEOF'
+import runpy
 import sys
 
-text = open(sys.argv[1], encoding="utf-8").read()
-match = re.search(r'^version\s*=\s*"元([\d.]+)"', text, re.M)
-print(match.group(1) if match else "")
+print(runpy.run_path(sys.argv[1]).get("APP_VERSION", ""))
 PYEOF
 )
 if [ -z "$VERSION" ]; then
-    echo "[mac] 未能从 superGUI.py 解析版本号"
+    echo "[mac] 未能从 config/constants.py 读取版本号"
     exit 1
 fi
 

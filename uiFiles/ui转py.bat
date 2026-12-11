@@ -21,8 +21,6 @@ pyside6-uic -o ui_about.py ui_about.ui
 if errorlevel 1 goto failed
 pyside6-uic -o ui_record_pop.py ui_record_pop.ui
 if errorlevel 1 goto failed
-pyside6-uic -o ui_import.py ui_import.ui
-if errorlevel 1 goto failed
 
 copy /y ui_advanced.py ..\src\ui\ui_advanced.py
 copy /y ui_score_board.py ..\src\ui\ui_score_board.py
@@ -34,7 +32,6 @@ copy /y ui_gameSettingShortcuts.py ..\src\ui\ui_gameSettingShortcuts.py
 copy /y ui_record_pop.py ..\src\ui\ui_record_pop.py
 copy /y ui_about.py ..\src\ui\ui_about.py
 copy /y ui_video_control.py ..\src\ui\ui_video_control.py
-copy /y ui_import.py ..\src\ui\ui_import.py
 
 popd
 if /i not "%~1"=="--no-pause" pause

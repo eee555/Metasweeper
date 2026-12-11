@@ -104,8 +104,8 @@ _data_dir_override: str | None = None
 def set_data_dir_override(path: str) -> None:
     """由主进程在启动时调用，传入已测过权限的 data 目录"""
     global _data_dir_override
-    _data_dir_override = path
-    _write_pointer_file(path)
+    _data_dir_override = str(Path(path).resolve())
+    _write_pointer_file(_data_dir_override)
 
 
 def get_data_dir() -> Path:
@@ -249,7 +249,6 @@ def get_env_for_subprocess(env: dict | None = None) -> dict:
     env.pop("QT_FONT_DPI", None)
 
     bundle = str(get_bundle_dir())
-    exec_dir = str(get_executable_dir())
 
     # PYTHONPATH: bundle 目录优先（包含所有打包的代码）
     existing = env.get("PYTHONPATH", "")

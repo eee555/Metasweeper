@@ -64,23 +64,23 @@ def make_plugin_icon(
         PLUGIN_INFO = PluginInfo(..., icon=make_plugin_icon("#e65100", "📝"))
     """
     pix = QPixmap(size, size)
-    pix.fill(Qt.transparent)  # type: ignore[attr-defined]
+    pix.fill(Qt.GlobalColor.transparent)
 
     p = QPainter(pix)
-    p.setRenderHint(QPainter.Antialiasing)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
 
     # 圆形背景
-    p.setPen(Qt.NoPen)  # type: ignore[attr-defined]
+    p.setPen(Qt.PenStyle.NoPen)
     p.setBrush(QBrush(QColor(color)))
     p.drawEllipse(pix.rect().adjusted(3, 3, -3, -3))
 
     # 符号文字
     pen = QPen(QColor("white"), 2)
     p.setPen(pen)
-    p.setBrush(Qt.NoBrush)  # type: ignore[attr-defined]
-    font = QFont("Segoe UI Emoji", int(size * 0.44), QFont.Bold)
+    p.setBrush(Qt.BrushStyle.NoBrush)
+    font = QFont("Segoe UI Emoji", int(size * 0.44), QFont.Weight.Bold)
     p.setFont(font)
-    p.drawText(pix.rect(), Qt.AlignCenter | Qt.AlignVCenter,  # type: ignore[attr-defined]
+    p.drawText(pix.rect(), Qt.AlignmentFlag.AlignCenter | Qt.AlignmentFlag.AlignVCenter,
                symbol)
     p.end()
 
@@ -169,11 +169,43 @@ class LogLevel(StrEnum):
         }
 
 
+def resolve_display_name(value: str | None, fallback: str) -> str:
+    """解析面向用户的显示名，未声明时回退到稳定标识。
+
+    ``value`` 可以是 :class:`utils.plugin_i18n.PluginText`（保留上下文与源文本，
+    语言切换后重新解析），也可以是普通字符串。本函数只做鸭子类型解析，
+    避免 SDK 依赖宿主 ``utils`` 包。
+
+    Args:
+        value: 插件声明的显示名；``None`` 表示未声明。
+        fallback: 回退值，通常是 ``PluginInfo.name``。
+
+    Returns:
+        当前语言下的显示名；无法解析时返回 ``fallback``。
+    """
+    if value is None or not isinstance(value, str):
+        return fallback
+    resolver = getattr(value, "translated", None)
+    if callable(resolver):
+        try:
+            value = resolver()
+        except Exception:  # 翻译器异常不得影响管理器的展示逻辑
+            value = str(value)
+    text = str(value)
+    return text if text.strip() else fallback
+
+
 @dataclass
 class PluginInfo(Generic[ConfigT]):
-    """插件元信息"""
+    """插件元信息
 
-    name: str  # 插件名称
+    ``name`` 是稳定标识：用于插件字典索引、配置目录、日志文件名、
+    状态键、控制授权记录、标签页/窗口查找，**不得随语言变化**。
+    面向用户的名称请使用 ``display_name``（可传入插件 ``PluginTranslate``
+    产生的 ``PluginText``，语言切换后重新解析）；未声明时展示回退到 ``name``。
+    """
+
+    name: str  # 插件稳定标识（不可随语言变化）
     version: str = "1.0.0"  # 版本号
     author: str = ""  # 作者
     description: str = ""  # 描述
@@ -182,12 +214,47 @@ class PluginInfo(Generic[ConfigT]):
     show_window: bool = True  # 初始化时是否显示窗口
     window_mode: WindowMode = WindowMode.TAB  # 窗口加载方式
     log_level: LogLevel = LogLevel.INFO  # 默认日志级别
-    icon: QIcon | None = None  # 插件图标，None 使用默认蓝色问号
+    icon: QIcon | None = None  # icon.svg 不可用时的备用图标
     log_config: "LogConfig | None" = None  # 日志轮转配置，None 使用全局默认值
     # 插件自定义配置类（继承自 OtherInfoBase）
     other_info: Type[ConfigT] = cast(Any, OtherInfoBase)
     # 声明需要的控制权限（命令类型列表）
     required_controls: list[type] = field(default_factory=list)
+    # 面向用户的显示名（可传 PluginText 以便语言切换后重新解析）；
+    # None 时回退到 name。不得用于任何索引、路径或持久化键。
+    display_name: str | None = None
+
+    def __post_init__(self) -> None:
+        """拒绝会被当作路径片段解释的名称，同时保留中文等 Unicode 展示名。"""
+        import logging
+        import unicodedata
+        from pathlib import PurePosixPath, PureWindowsPath
+
+        def reject(reason: str) -> None:
+            message = f"Invalid plugin name {self.name!r}: {reason}"
+            logging.getLogger(__name__).error(message)
+            raise ValueError(message)
+
+        name = self.name
+        if not isinstance(name, str):
+            reject("must be a string")
+        if not name:
+            reject("must not be empty")
+        if len(name) > 64:
+            reject("must not exceed 64 characters")
+        if name in {".", ".."}:
+            reject("must not be a relative path segment")
+        if "/" in name or "\\" in name:
+            reject("must not contain path separators")
+        if any(unicodedata.category(char).startswith("C") for char in name):
+            reject("must not contain control or invisible characters")
+        windows_path = PureWindowsPath(name)
+        if (
+            PurePosixPath(name).is_absolute()
+            or windows_path.is_absolute()
+            or windows_path.drive
+        ):
+            reject("must not be an absolute or drive-qualified path")
 
 
 class _GuiCallHandler(QObject):
@@ -229,6 +296,7 @@ class BasePlugin(QObject, Generic[ConfigT]):
     # ── GUI 跨线程信号（类级别，所有实例共享连接到各自 slot）──
     gui_call = Signal(object, object, object)
     ready = Signal(object)  # 插件就绪信号（参数：插件实例）
+    stopped = Signal(object)  # 停止完成（包括初始化失败后的回滚）
     config_changed = Signal(str, object)  # 配置变化信号（参数：字段名, 新值）
 
     # ── 事件投递信号（替代 deque 队列，QueuedConnection 天然串行）──
@@ -268,9 +336,14 @@ class BasePlugin(QObject, Generic[ConfigT]):
         self._event_dispatcher: EventDispatcher | None = None
         self._widget: QWidget | None = None
         self._lifecycle = PluginLifecycle.NEW
+        self.initialization_error: str | None = None
 
         # ── 线程安全基础设施 ──
         self._resource_lock = threading.RLock()  # 保护内部共享状态
+        self._auth_changed_callback = None
+        self._generation = 0
+        self._thread.finished.connect(
+            lambda: self.run_on_gui(self._finish_shutdown))
 
         # 连接事件投递信号（QueuedConnection 保证跨线程安全、串行执行）
         self._event_dispatch.connect(
@@ -329,7 +402,16 @@ class BasePlugin(QObject, Generic[ConfigT]):
 
     @property
     def name(self) -> str:
+        """稳定标识：用于索引、配置目录、日志、状态键与查找，不随语言变化。"""
         return self._info.name
+
+    @property
+    def display_name(self) -> str:
+        """当前语言下面向用户的名称；未声明 ``display_name`` 时回退到 ``name``。
+
+        每次访问都重新解析，因此语言切换后无需重建插件即可得到新文本。
+        """
+        return resolve_display_name(self._info.display_name, self._info.name)
 
     @property
     def plugin_dir(self) -> Path:
@@ -447,8 +529,15 @@ class BasePlugin(QObject, Generic[ConfigT]):
 
     @property
     def plugin_icon(self) -> QIcon:
-        """返回插件图标（使用 PluginInfo.icon，未设置则生成默认图标）"""
-        if self._info.icon:
+        """优先加载插件目录的 icon.svg，再使用声明图标或默认图标。"""
+        from PySide6.QtSvg import QSvgRenderer
+
+        path = self.plugin_dir / "icon.svg"
+        if path.is_file() and QSvgRenderer(str(path)).isValid():
+            icon = QIcon(str(path))
+            if not icon.isNull():
+                return icon
+        if self._info.icon and not self._info.icon.isNull():
             return self._info.icon
         return make_plugin_icon()
 
@@ -490,6 +579,89 @@ class BasePlugin(QObject, Generic[ConfigT]):
         """
         self.gui_call.emit(func, args, kwargs)
 
+    def call_in_plugin_thread(self, func: Callable[..., _T], *args,
+                              timeout: float = 60.0, **kwargs) -> _T:
+        """Synchronously call a hook on the plugin's worker thread.
+
+        The plugin manager uses this for data transfer hooks so custom
+        implementations can safely access resources owned by the plugin.
+        Calls made from the worker thread execute immediately.
+        """
+        if QThread.currentThread() == self._thread or not self._thread.isRunning():
+            return func(*args, **kwargs)
+        future: Future[_T] = Future()
+
+        def execute(_: Any) -> None:
+            try:
+                future.set_result(func(*args, **kwargs))
+            except Exception as exc:
+                future.set_exception(exc)
+
+        if not self._enqueue_event(execute, None):
+            raise RuntimeError(f"Plugin is not available: {self.name}")
+        return future.result(timeout=timeout)
+
+    def export_data(self) -> bytes:
+        """Export this plugin's data directory as a ZIP byte string.
+
+        Override this method when a plugin needs to flush or transform data
+        before backup. The manager invokes the hook on the plugin thread.
+        """
+        from .data_archive import export_directory
+        return export_directory(self.data_dir)
+
+    def import_data(self, archive_data: bytes) -> None:
+        """Restore a ZIP produced by :meth:`export_data`.
+
+        Override this method when a plugin needs custom migration or cleanup.
+        """
+        from .data_archive import import_directory
+        import_directory(self.data_dir, archive_data)
+
+    def run_on_widget(
+        self, func: Callable[..., None], *args, **kwargs
+    ) -> None:
+        """在 GUI 线程对当前窗口执行回调；窗口已关闭或重建则跳过旧回调。"""
+        widget = self._widget
+        if widget is None:
+            return
+
+        def _call_on_current() -> None:
+            if self._widget is not widget:
+                return
+            try:
+                func(widget, *args, **kwargs)
+            except RuntimeError:
+                # 窗口可能刚被 Qt 销毁，此时丢弃旧界面回调。
+                return
+
+        self.run_on_gui(_call_on_current)
+
+    def ensure_widget(self) -> QWidget | None:
+        """在 GUI 线程重建已关闭的窗口；不重启后台插件线程。"""
+        if self._widget is not None:
+            return self._widget
+        widget = self._create_widget()
+        self._widget = widget
+        if widget is not None:
+            self.on_widget_created(widget)
+        return widget
+
+    def close_widget(self) -> None:
+        """在 GUI 线程销毁窗口并保留后台插件；由关闭 Tab/独立窗口调用。"""
+        widget = self._widget
+        if widget is None:
+            return
+        self._widget = None
+        self.on_widget_closed(widget)
+        widget.deleteLater()
+
+    def on_widget_created(self, widget: QWidget) -> None:
+        """窗口重建后的可选钩子；子类可补发当前后台状态。"""
+
+    def on_widget_closed(self, widget: QWidget) -> None:
+        """窗口销毁前的可选钩子；子类应清除额外的窗口引用。"""
+
     # ═══════════════════════════════════════════════════════════════════
     # 线程入口（Qt 事件循环驱动，子类不应覆写）
     # ═══════════════════════════════════════════════════════════════════
@@ -508,13 +680,24 @@ class BasePlugin(QObject, Generic[ConfigT]):
 
         try:
             self.on_initialized()
-            self._lifecycle = PluginLifecycle.READY
+            with self._resource_lock:
+                if self._lifecycle != PluginLifecycle.INITIALIZING:
+                    return
+                self._lifecycle = PluginLifecycle.READY
             self.ready.emit(self)  # 通知 UI 刷新
         except Exception as e:
             self.logger.error(
                 f"on_initialized error in '{self.name}': {e}",
                 exc_info=True,
             )
+            self.initialization_error = f"{type(e).__name__}: {e}"
+            self._info.enabled = False
+            with self._resource_lock:
+                already_stopping = self._lifecycle == PluginLifecycle.SHUTTING_DOWN
+                self._lifecycle = PluginLifecycle.SHUTTING_DOWN
+            self._unsubscribe_resources()
+            if not already_stopping:
+                self._do_shutdown()
 
     @Slot(object, object)
     def _handle_event(self, handler: Callable[[Any], None], event: Any) -> None:
@@ -524,7 +707,9 @@ class BasePlugin(QObject, Generic[ConfigT]):
         由 _event_dispatch 信号触发，QueuedConnection 保证跨线程安全。
         """
         try:
-            handler(event)
+            if ((self.is_ready and self.is_enabled)
+                    or self._lifecycle == PluginLifecycle.SHUTTING_DOWN):
+                handler(event)
         except Exception as e:
             self.logger.error(
                 f"Handler error in '{self.name}': {e}",
@@ -546,21 +731,30 @@ class BasePlugin(QObject, Generic[ConfigT]):
         if self._lifecycle not in (PluginLifecycle.NEW, PluginLifecycle.STOPPED):
             return
 
-        self._setup_subscriptions()
-        self._widget = self._create_widget()
+        if self._thread.isRunning():
+            return
+        self._generation += 1
+        self.initialization_error = None
         self._lifecycle = PluginLifecycle.INITIALIZING
-
-        # 连接控制授权变更信号
-        self._connect_control_auth_signal()
-
-        # 启动插件的事件处理线程（Qt 事件循环自动运行）
-        self._thread.start()
+        try:
+            self._setup_subscriptions()
+            # 首次创建不走重建钩子；此时后台数据可能尚未初始化。
+            self._widget = self._create_widget()
+            self._connect_control_auth_signal()
+            self._thread.start()
+        except Exception as exc:
+            self.initialization_error = f"{type(exc).__name__}: {exc}"
+            self._info.enabled = False
+            self.shutdown()
+            raise
         self.logger.debug(f"Plugin thread launched: {self.name}")
 
     def _connect_control_auth_signal(self) -> None:
         """连接控制授权变更信号"""
         from .control_auth import ControlAuthorizationManager
 
+        if self._auth_changed_callback is not None:
+            return
         auth_manager = ControlAuthorizationManager.instance()
 
         def on_auth_changed(tag: str, plugin_name: str, granted: bool) -> None:
@@ -581,37 +775,33 @@ class BasePlugin(QObject, Generic[ConfigT]):
                 except ValueError:
                     continue
 
+        self._auth_changed_callback = on_auth_changed
         auth_manager.authorization_changed.connect(on_auth_changed)
 
     def shutdown(self) -> None:
-        """关闭插件并停止事件处理线程"""
-        if self._lifecycle == PluginLifecycle.STOPPED:
-            return
-
+        """请求工作线程清理，最多等待两秒；超时后在线程结束时完成释放。"""
         with self._resource_lock:
+            if self._lifecycle in (PluginLifecycle.STOPPED, PluginLifecycle.SHUTTING_DOWN):
+                return
             self._lifecycle = PluginLifecycle.SHUTTING_DOWN
 
-        # 在插件线程中执行清理回调
-        # 使用 QMetaObject.invokeMethod 确保在插件线程执行
-        try:
-            if self._thread.isRunning() and QThread.currentThread() != self._thread:
-                QMetaObject.invokeMethod(
-                    self, "_do_shutdown", Qt.ConnectionType.BlockingQueuedConnection)
-            else:
-                self._do_shutdown()
-        except Exception as e:
-            # 如果线程已停止，BlockingQueuedConnection 会失败，直接调用
-            self.logger.debug(f"Fallback to direct shutdown: {e}")
+        self._unsubscribe_resources()
+        if self._thread.isRunning():
+            # 即使由插件线程发起，也必须排在已接收的事件之后。
+            QMetaObject.invokeMethod(
+                self, "_do_shutdown", Qt.ConnectionType.QueuedConnection)
+            if QThread.currentThread() == self._thread:
+                return
+            if not self._thread.wait(2000):
+                self.logger.warning(
+                    f"Plugin is still stopping: {self.name}")
+                return
+        else:
             self._do_shutdown()
+        self._finish_shutdown()
 
-        # 退出线程事件循环
-        self._thread.quit()
-
-        # 等待线程结束（最多 2 秒）
-        if not self._thread.wait(2000):
-            self.logger.debug(
-                f"Plugin thread did not stop in time: {self.name}")
-
+    def _unsubscribe_resources(self) -> None:
+        """停止新事件和服务发现；也可用于异步初始化失败。"""
         if self._event_dispatcher:
             self._event_dispatcher.unsubscribe_all(self)
 
@@ -626,25 +816,26 @@ class BasePlugin(QObject, Generic[ConfigT]):
                         f"Failed to unregister service {protocol.__name__}: {e}")
             self._registered_protocols.clear()
 
-        if self._widget:
-            try:
-                self._widget.deleteLater()
-            except RuntimeError:
-                pass
-            self._widget = None
+    def _finish_shutdown(self) -> None:
+        """在线程停止后由 GUI 线程释放窗口；可重复投递。"""
+        if (self._lifecycle != PluginLifecycle.SHUTTING_DOWN
+                or self._thread.isRunning()):
+            return
+        self._unsubscribe_resources()
+        if self._auth_changed_callback is not None:
+            from .control_auth import ControlAuthorizationManager
+            ControlAuthorizationManager.instance().authorization_changed.disconnect(
+                self._auth_changed_callback)
+            self._auth_changed_callback = None
 
-        if self._gui_handler:
-            try:
-                self._gui_handler.deleteLater()
-            except RuntimeError:
-                pass
-            self._gui_handler = None
-
-        # 保存插件配置
-        self.save_config()
+        self.close_widget()
 
         with self._resource_lock:
             self._lifecycle = PluginLifecycle.STOPPED
+        try:
+            self.save_config()
+        finally:
+            self.stopped.emit(self)
 
     @Slot()
     def _do_shutdown(self) -> None:
@@ -657,6 +848,7 @@ class BasePlugin(QObject, Generic[ConfigT]):
                 exc_info=True,
             )
         self.logger.debug(f"Plugin thread stopping: {self.name}")
+        self._thread.quit()
 
     # ═══════════════════════════════════════════════════════════════════
     # 内部事件投递（由 EventDispatcher 调用）
@@ -672,10 +864,20 @@ class BasePlugin(QObject, Generic[ConfigT]):
         - 非阻塞，立即返回
 
         Returns:
-            True（始终成功，Qt 信号无内置背压）
+            已接收返回 True；插件正在关闭或已停止返回 False。
         """
-        self._event_dispatch.emit(handler, event)
-        return True
+        with self._resource_lock:
+            if self._lifecycle in (PluginLifecycle.SHUTTING_DOWN, PluginLifecycle.STOPPED):
+                return False
+            generation = self._generation
+
+            def deliver(current_event):
+                if generation == self._generation:
+                    handler(current_event)
+
+            # 与 shutdown 的状态切换互斥，保证已接收事件先于清理回调入队。
+            self._event_dispatch.emit(deliver, event)
+            return True
 
     # ═══════════════════════════════════════════════════════════════════
     # 抽象方法
@@ -738,7 +940,8 @@ class BasePlugin(QObject, Generic[ConfigT]):
             except Exception as e:
                 future.set_exception(e)
 
-        self._enqueue_event(_run, None)
+        if self._enqueue_event(_run, None) is False:
+            return {"_plugin": f"Plugin is stopping: {self.name}"}
         try:
             return future.result(timeout=timeout)
         except Exception as e:
@@ -1079,7 +1282,8 @@ class BasePlugin(QObject, Generic[ConfigT]):
                 future.set_exception(e)
 
         # 投递到服务提供者的线程
-        provider._enqueue_event(_execute_in_provider_thread, None)
+        if provider._enqueue_event(_execute_in_provider_thread, None) is False:
+            raise RuntimeError(f"Service provider is stopping: {protocol.__name__}")
 
         # 等待结果
         return future.result(timeout=timeout)
@@ -1128,7 +1332,10 @@ class BasePlugin(QObject, Generic[ConfigT]):
             except Exception as e:
                 future.set_exception(e)
 
-        provider._enqueue_event(_execute_in_provider_thread, None)
+        if provider._enqueue_event(_execute_in_provider_thread, None) is False:
+            future.set_exception(
+                RuntimeError(f"Service provider is stopping: {protocol.__name__}")
+            )
 
         return future
 
@@ -1166,15 +1373,17 @@ class BasePlugin(QObject, Generic[ConfigT]):
 
     def enable(self) -> None:
         """启用插件"""
+        if self._lifecycle == PluginLifecycle.SHUTTING_DOWN:
+            return
         self._info.enabled = True
         if self._lifecycle == PluginLifecycle.STOPPED or not self._thread.isRunning():
             self.initialize()
 
     def disable(self) -> None:
         """禁用插件"""
-        self._info.enabled = False
         if self._lifecycle != PluginLifecycle.STOPPED:
             self.shutdown()
+        self._info.enabled = False
 
     def __repr__(self) -> str:
         return f"<Plugin {self._info.name} v{self._info.version} [{self._lifecycle.value}]>"

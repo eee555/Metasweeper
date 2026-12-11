@@ -2,24 +2,117 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ja_JP" sourcelanguage="zh_CN">
 <context>
+    <name>CheckUpdateGui</name>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="243"/>
+        <location filename="../dialogs/CheckUpdateGui.py" line="250"/>
+        <source>检查更新</source>
+        <translation>更新を確認</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="354"/>
+        <source>错误</source>
+        <translation>エラー</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="365"/>
+        <source>{name} 下载中…</source>
+        <translation>{name} をダウンロード中…</translation>
+    </message>
+</context>
+<context>
+    <name>Commands</name>
+    <message>
+        <location filename="../shared_types/commands.py" line="217"/>
+        <source>重开新局</source>
+        <translation>新規ゲーム</translation>
+    </message>
+    <message>
+        <location filename="../shared_types/commands.py" line="218"/>
+        <source>预设局面</source>
+        <translation>プリセット盤面</translation>
+    </message>
+    <message>
+        <location filename="../shared_types/commands.py" line="219"/>
+        <source>鼠标点击</source>
+        <translation>マウスクリック</translation>
+    </message>
+    <message>
+        <location filename="../shared_types/commands.py" line="220"/>
+        <source>初始化翻开</source>
+        <translation>初期開示</translation>
+    </message>
+    <message>
+        <location filename="../shared_types/commands.py" line="221"/>
+        <source>更换皮肤</source>
+        <translation>スキン変更</translation>
+    </message>
+    <message>
+        <location filename="../shared_types/commands.py" line="222"/>
+        <source>旧版音效命令</source>
+        <translation>旧バージョンの効果音コマンド</translation>
+    </message>
+    <message>
+        <location filename="../shared_types/commands.py" line="253"/>
+        <source>设置比赛标识</source>
+        <translation>大会識別子を設定</translation>
+    </message>
+    <message>
+        <location filename="../shared_types/commands.py" line="267"/>
+        <source>待开局时设置并保存比赛标识（空字符串清除，独立授权）</source>
+        <translation>開始待機中に大会識別子を設定して保存（空文字列でクリア、独立した権限）</translation>
+    </message>
+    <message>
+        <location filename="../shared_types/commands.py" line="223"/>
+        <source>插件重开新局（等价于按 F2，不影响成绩）</source>
+        <translation>プラグインが新局を開始します（F2 キーと同等、成績に影響しません）</translation>
+    </message>
+    <message>
+        <location filename="../shared_types/commands.py" line="225"/>
+        <source>按指定棋盘开局（模式为 UPK，可含官方记录）</source>
+        <translation>指定した盤面で開始します（UPK モード、公式記録になる場合があります）</translation>
+    </message>
+    <message>
+        <location filename="../shared_types/commands.py" line="227"/>
+        <source>对指定格子或坐标列表模拟左 / 中 / 右键点击</source>
+        <translation>指定したマスまたは座標一覧に左／中／右クリックをシミュレートします</translation>
+    </message>
+    <message>
+        <location filename="../shared_types/commands.py" line="229"/>
+        <source>预设局面初始化时翻开指定格子</source>
+        <translation>プリセット盤面の初期化時に指定したマスを開示します</translation>
+    </message>
+    <message>
+        <location filename="../shared_types/commands.py" line="231"/>
+        <source>热替换主窗口图片皮肤（纯内存、不重启、独立授权）</source>
+        <translation>メインウィンドウの画像スキンをランタイムで差し替えます（メモリのみ、再起動なし、独立した権限）</translation>
+    </message>
+    <message>
+        <location filename="../shared_types/commands.py" line="233"/>
+        <source>兼容旧版插件，主程序会忽略此命令</source>
+        <translation>旧バージョンのプラグインとの互換性用です。このコマンドは無視されます。</translation>
+    </message>
+</context>
+<context>
     <name>ConnectionStatusWidget</name>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="381"/>
+        <location filename="../plugin_manager/main_window.py" line="469"/>
+        <location filename="../plugin_manager/main_window.py" line="505"/>
         <source>● 未连接</source>
         <translation>● 未接続</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="370"/>
+        <location filename="../plugin_manager/main_window.py" line="494"/>
         <source>● 已连接</source>
         <translation>● 接続済</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="374"/>
-        <source>(重连 {n} 次</source>
-        <translation>(再接続 {n})</translation>
+        <location filename="../plugin_manager/main_window.py" line="499"/>
+        <source>(重连 {n} 次)</source>
+        <translation>（{n} 回再接続）</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="384"/>
+        <location filename="../plugin_manager/main_window.py" line="509"/>
         <source>(断开, 重连 {n} 次)</source>
         <translation>(切断、再接続 {n})</translation>
     </message>
@@ -27,12 +120,12 @@
 <context>
     <name>ControlAuthorizationDialog</name>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="893"/>
+        <location filename="../plugin_manager/main_window.py" line="1631"/>
         <source>控制授权配置</source>
         <translation>制御認可設定</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="904"/>
+        <location filename="../plugin_manager/main_window.py" line="1644"/>
         <source>每个控制命令只能授权给一个插件。
 未授权的控制命令，所有插件都不能使用。
 下拉列表仅显示声明了该权限的插件。</source>
@@ -41,53 +134,106 @@
 ドロップダウンは権限を宣言したプラグインのみ表示します。</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="915"/>
+        <location filename="../plugin_manager/main_window.py" line="1655"/>
         <source>控制命令</source>
         <translation>コマンド</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="915"/>
+        <location filename="../plugin_manager/main_window.py" line="1656"/>
         <source>授权插件</source>
         <translation>認可プラグイン</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="915"/>
+        <location filename="../plugin_manager/main_window.py" line="1657"/>
         <source>状态</source>
         <translation>状態</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="967"/>
+        <location filename="../plugin_manager/main_window.py" line="1715"/>
         <source>未授权</source>
         <translation>未認可</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1010"/>
+        <location filename="../plugin_manager/main_window.py" line="1762"/>
         <source>无申请</source>
         <translation>申请なし</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1013"/>
+        <location filename="../plugin_manager/main_window.py" line="1765"/>
         <source>● 已授权</source>
         <translation>● 認可済</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1016"/>
+        <location filename="../plugin_manager/main_window.py" line="1768"/>
         <source>○ 未授权</source>
         <translation>○ 未認可</translation>
     </message>
+    <message>
+                <source>类名:</source>
+                <translation>クラス名:</translation>
+            </message>
+
 </context>
 <context>
-    <name>DetachedPluginWindow</name>
+    <name>CsvExportProgressDialog</name>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="93"/>
-        <source>📎  关闭此窗口可自动嵌回到标签页</source>
-        <translation>📎  閉じるとタブに戻ります</translation>
+        <location filename="../utils/csv_export.py" line="400"/>
+        <source>导出 CSV</source>
+        <translation>CSVをエクスポート</translation>
+    </message>
+    <message>
+        <location filename="../utils/csv_export.py" line="401"/>
+        <source>正在读取 stats.dat...</source>
+        <translation>stats.dat を読み込み中...</translation>
+    </message>
+    <message>
+        <location filename="../utils/csv_export.py" line="419"/>
+        <source>正在读取并解密记录... {n}%</source>
+        <translation>記録を読み込み・復号中... {n}%</translation>
+    </message>
+    <message>
+        <location filename="../utils/csv_export.py" line="423"/>
+        <source>正在计算并导出记录... {cur}/{total}</source>
+        <translation>記録を計算・エクスポート中... {cur}/{total}</translation>
+    </message>
+    <message>
+        <location filename="../utils/csv_export.py" line="436"/>
+        <source>正在导出 {name}（{stage}/2）... {percent}%</source>
+        <translation>{name} をエクスポート中（{stage}/2）... {percent}%</translation>
+    </message>
+</context>
+<context>
+    <name>DetachableTabWidget</name>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="290"/>
+        <source>关闭当前标签页</source>
+        <translation>このタブを閉じる</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="291"/>
+        <source>关闭左侧标签页</source>
+        <translation>左側のタブを閉じる</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="292"/>
+        <source>关闭右侧标签页</source>
+        <translation>右側のタブを閉じる</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="293"/>
+        <source>关闭其他标签页</source>
+        <translation>他のタブを閉じる</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="294"/>
+        <source>关闭所有标签页</source>
+        <translation>すべてのタブを閉じる</translation>
     </message>
 </context>
 <context>
     <name>Dialog</name>
     <message>
-        <location filename="../shared_types/widgets/confirm_dialog.py" line="54"/>
+        <location filename="../shared_types/widgets/confirm_dialog.py" line="56"/>
         <source>对话框</source>
         <translation>ダイアログ</translation>
     </message>
@@ -105,2173 +251,613 @@
         <translation>勝利または敗北後、盤面をマウスの左ボタンでダブルクリックすると、新しいゲームを開始します。</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="444"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="83"/>
         <source>游戏模式：</source>
         <translation>ゲームモード：</translation>
     </message>
     <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="301"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="124"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="148"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="573"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1047"/>
+        <location filename="../mineSweeperGUI.py" line="926"/>
+        <location filename="../mineSweeperGUI.py" line="930"/>
+        <location filename="../shared_types/enums.py" line="170"/>
+        <location filename="../utils/helpers.py" line="25"/>
         <source>标准</source>
         <translation>標準</translation>
     </message>
     <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="302"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="129"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="153"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="578"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1052"/>
+        <location filename="../mineSweeperGUI.py" line="933"/>
         <source>Win7</source>
         <translation>Win7</translation>
     </message>
     <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="304"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="134"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="158"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="583"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1057"/>
+        <location filename="../mineSweeperGUI.py" line="939"/>
+        <location filename="../shared_types/enums.py" line="178"/>
+        <location filename="../utils/helpers.py" line="37"/>
         <source>强无猜</source>
         <translation>強ノー推測</translation>
     </message>
     <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="305"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="139"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="163"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="588"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1062"/>
+        <location filename="../mineSweeperGUI.py" line="942"/>
+        <location filename="../shared_types/enums.py" line="180"/>
+        <location filename="../utils/helpers.py" line="39"/>
         <source>弱无猜</source>
         <translation>弱ノー推測</translation>
     </message>
     <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="303"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="144"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="168"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="593"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1067"/>
+        <location filename="../mineSweeperGUI.py" line="936"/>
+        <location filename="../shared_types/enums.py" line="176"/>
+        <location filename="../utils/helpers.py" line="35"/>
         <source>经典无猜</source>
         <translation>クラシックノー推測</translation>
     </message>
     <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="306"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="149"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="173"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="598"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1072"/>
+        <location filename="../mineSweeperGUI.py" line="945"/>
+        <location filename="../shared_types/enums.py" line="182"/>
+        <location filename="../utils/helpers.py" line="41"/>
         <source>准无猜</source>
         <translation>準ノー推測</translation>
     </message>
     <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="307"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="154"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="178"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="603"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1077"/>
+        <location filename="../mineSweeperGUI.py" line="948"/>
+        <location filename="../shared_types/enums.py" line="184"/>
+        <location filename="../utils/helpers.py" line="43"/>
         <source>强可猜</source>
         <translation>強推測可</translation>
     </message>
     <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="308"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="159"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="183"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="608"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1082"/>
+        <location filename="../mineSweeperGUI.py" line="951"/>
+        <location filename="../shared_types/enums.py" line="186"/>
+        <location filename="../utils/helpers.py" line="45"/>
         <source>弱可猜</source>
         <translation>弱推測可</translation>
     </message>
     <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="164"/>
+        <location filename="../mineSweeperGUI.py" line="954"/>
+        <location filename="../shared_types/enums.py" line="188"/>
+        <location filename="../utils/helpers.py" line="47"/>
         <source>双击递归</source>
         <translation>ダブルクリック再帰</translation>
     </message>
     <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="169"/>
+        <location filename="../mineSweeperGUI.py" line="957"/>
+        <location filename="../shared_types/enums.py" line="190"/>
+        <location filename="../utils/helpers.py" line="49"/>
         <source>标雷递归</source>
         <translation>旗立て再帰</translation>
     </message>
     <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="174"/>
+        <location filename="../mineSweeperGUI.py" line="960"/>
+        <location filename="../shared_types/enums.py" line="192"/>
+        <location filename="../utils/helpers.py" line="51"/>
         <source>双击标雷递归</source>
         <translation>ダブルクリック旗立て再帰</translation>
     </message>
     <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="179"/>
+        <location filename="../mineSweeperGUI.py" line="963"/>
+        <location filename="../shared_types/enums.py" line="194"/>
+        <location filename="../utils/helpers.py" line="53"/>
         <source>无猜双击递归</source>
         <translation>ノーゲス・ダブルクリック再帰</translation>
     </message>
     <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="184"/>
+        <location filename="../mineSweeperGUI.py" line="966"/>
+        <location filename="../shared_types/enums.py" line="196"/>
+        <location filename="../utils/helpers.py" line="55"/>
         <source>无猜标雷递归</source>
         <translation>ノーゲス旗立て再帰</translation>
     </message>
     <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="189"/>
+        <location filename="../mineSweeperGUI.py" line="969"/>
+        <location filename="../shared_types/enums.py" line="198"/>
+        <location filename="../utils/helpers.py" line="57"/>
         <source>无猜双击标雷递归</source>
         <translation>ノーゲス・ダブルクリック旗立て再帰</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="453"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="222"/>
         <source>方格边长：</source>
         <translation>セルサイズ：</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="454"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="360"/>
         <source>标识：</source>
         <translation>ID：</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="455"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="385"/>
         <source>用于与其他人相区分，但不希望排名网站和软件展示出来</source>
         <translation>他者と区別するID（ランキング非表示）</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="456"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="388"/>
         <source>个性标识：</source>
         <translation>個人ID：</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="457"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="413"/>
         <source>用于参加比赛</source>
         <translation>大会参加用</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="458"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="416"/>
         <source>比赛标识：</source>
         <translation>大会ID：</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="459"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="441"/>
         <source>国家或地区：</source>
         <translation>国／地域：</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="460"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="729"/>
         <source>完成后自动将录像保存到replay文件夹下</source>
         <translation>終了後リプレイを自動保存</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="461"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="735"/>
         <source>自动保存录像（推荐）</source>
         <translation>リプレイ自動保存（推奨）</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="462"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="754"/>
         <source>自动保存录像集</source>
         <translation>リプレイ集自動保存</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="463"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="773"/>
         <source>结束后标雷</source>
         <translation>終了後に地雷表示</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="464"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="808"/>
         <source>光标不能超出边框</source>
         <translation>カーソル枠外禁止</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="465"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="821"/>
+        <source>开出格子与踩雷时，棋盘短促震动</source>
+        <translation>マスを開ける／地雷を踏むときに盤面を短く揺らす&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="827"/>
+        <source>开格震动特效</source>
+        <translation>開格シェイク演出&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="933"/>
         <source>自动重开：</source>
         <translation>自動再開：</translation>
     </message>
     <message>
-        <location filename="ui_gameSettings.py" line="466"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1045"/>
         <source>允许纪录弹窗（推荐）</source>
         <translation>記録ポップアップ許可（推奨）</translation>
     </message>
     <message>
-        <location filename="ui_gameSettingShortcuts.py" line="555"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1085"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="453"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="878"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1386"/>
         <source>局面约束：</source>
         <translation>盤面制約：</translation>
     </message>
     <message>
-        <location filename="ui_gameSettingShortcuts.py" line="551"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1156"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="504"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="929"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1165"/>
         <source>尝试次数：</source>
         <translation>試行回数：</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameScores.py" line="121"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1283"/>
+        <location filename="../../uiFiles/ui_about.ui" line="584"/>
+        <location filename="../../uiFiles/ui_defined_parameter.ui" line="70"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="73"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="1077"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="143"/>
         <source>确定</source>
         <translation>確定</translation>
     </message>
     <message>
-        <location filename="ui_import.py" line="178"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1286"/>
+        <location filename="../../uiFiles/ui_about.ui" line="587"/>
+        <location filename="../../uiFiles/ui_defined_parameter.ui" line="73"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="76"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="1080"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="146"/>
         <source>Return</source>
         <translation>Return</translation>
     </message>
     <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="135"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1320"/>
+        <location filename="../../uiFiles/ui_defined_parameter.ui" line="54"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="54"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="174"/>
         <source>取消</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="ui_about.py" line="240"/>
+        <location filename="../../uiFiles/ui_about.ui" line="76"/>
         <source>元扫雷是由资深扫雷玩家与软件工程师共同打造的一款现代化复刻。</source>
         <translation>Metasweeperは経験豊富なプレイヤーとエンジニアが開発した現代的リメイクです。</translation>
     </message>
     <message>
-        <location filename="ui_about.py" line="241"/>
+        <location filename="../../uiFiles/ui_about.ui" line="86"/>
         <source>Copyright © 2020-2025 元扫雷开发团队, 版权所有</source>
         <translation>Copyright © 2020-2025 Metasweeper Dev Team</translation>
     </message>
     <message>
-        <location filename="ui_record_pop.py" line="339"/>
+        <location filename="../../uiFiles/ui_about.ui" line="70"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="32"/>
         <source>关于</source>
         <translation>バージョン情報</translation>
     </message>
     <message>
-        <location filename="ui_about.py" line="243"/>
+        <location filename="../../uiFiles/ui_about.ui" line="147"/>
         <source>教程</source>
         <translation>チュートリアル</translation>
     </message>
     <message>
-        <location filename="ui_about.py" line="244"/>
+        <location filename="../../uiFiles/ui_about.ui" line="177"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://openms.top/docs/guide/minesweeper/metasweeper&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;https://openms.top/docs/guide/minesweeper/metasweeper&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://openms.top/docs/guide/minesweeper/metasweeper&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;https://openms.top/docs/guide/minesweeper/metasweeper&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_about.ui" line="217"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://openms.top/docs/guide/minesweeper/terminology&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;https://openms.top/docs/guide/minesweeper/terminology&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://openms.top/docs/guide/minesweeper/terminology&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;https://openms.top/docs/guide/minesweeper/terminology&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_about.ui" line="253"/>
         <source>开发：王嘉宁、李京志</source>
         <translation>開発：王嘉寧、李京志</translation>
     </message>
     <message>
-        <location filename="ui_about.py" line="245"/>
+        <location filename="../../uiFiles/ui_about.ui" line="263"/>
         <source>致谢：濮天羿、向飞宇、钟言、翁逸杰、张砷镓、Thomas Kolar</source>
         <translation>謝辞：濮天羿、向飛宇、鐘言、翁逸杰、張砷鎵、Thomas Kolar</translation>
     </message>
     <message>
-        <location filename="ui_about.py" line="246"/>
+        <location filename="../../uiFiles/ui_about.ui" line="273"/>
         <source>元扫雷接受有益的贡献，包括新的玩法、规则、插件等。</source>
         <translation>新たな遊び方やルール、プラグインの貢献を歓迎します。</translation>
     </message>
     <message>
-        <location filename="ui_about.py" line="247"/>
+        <location filename="../../uiFiles/ui_about.ui" line="247"/>
         <source>作者</source>
         <translation>作者</translation>
     </message>
     <message>
-        <location filename="ui_about.py" line="248"/>
+        <location filename="../../uiFiles/ui_about.ui" line="297"/>
         <source>反馈</source>
         <translation>フィードバック</translation>
     </message>
     <message>
-        <location filename="ui_about.py" line="249"/>
+        <location filename="../../uiFiles/ui_about.ui" line="363"/>
         <source>感谢您考虑支持我们的开源项目，赞助时请备注项目名称+您的称呼+其他要求，例如元扫雷+张先生+建议添加**功能。您的赞助将有助于项目的持续发展和改进，使我们能够继续提高软件的质量。</source>
         <translation>スポンサーにはプロジェクト名＋お名前＋要望をご記入ください（例：Metasweeper＋鈴木＋XX機能追加希望）。ご支援がプロジェクトの発展に役立ちます。</translation>
     </message>
     <message>
-        <location filename="ui_about.py" line="250"/>
+        <location filename="../../uiFiles/ui_about.ui" line="357"/>
         <source>赞助</source>
         <translation>スポンサー</translation>
     </message>
     <message>
-        <location filename="ui_about.py" line="251"/>
+        <location filename="../../uiFiles/ui_about.ui" line="502"/>
         <source>1. 在非商业用途前提下，用户有权不受任何限制地对“元扫雷”软件进行复制、存储及传播。</source>
         <translation>1. 非営利目的の場合、ユーザーはMetasweeperを無制限に複製、保存、配布できます。</translation>
     </message>
     <message>
-        <location filename="ui_about.py" line="252"/>
+        <location filename="../../uiFiles/ui_about.ui" line="512"/>
         <source>2. 由“元扫雷”软件生成的录像文件，其全部所有权归对应玩家本人所有。</source>
         <translation>2. 本ソフトで生成したリプレイファイルの所有権は該当プレイヤーに帰属します。</translation>
     </message>
     <message>
-        <location filename="ui_about.py" line="253"/>
+        <location filename="../../uiFiles/ui_about.ui" line="522"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;3. 本项目源代码遵循GPLv3并附加额外条款发布。该额外条款特别禁止任何未经开发团队授权的商业使用行为，并对项目相关收益的分配方式作出明确约定。具体内容详见&lt;a href=&quot;https://github.com/eee555/Metasweeper/blob/master/LICENSE&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;LICENSE&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;3. 本プロジェクトのソースコードはGPLv3及び追加条項に従って公開されています。追加条項は、開発チームの許可なき商業利用を禁止し、プロジェクト収益の分配方法を明示します。詳細は&lt;a href=&quot;https://github.com/eee555/Metasweeper/blob/master/LICENSE&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;LICENSE&lt;/span&gt;&lt;/a&gt;を参照してください。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="ui_about.py" line="254"/>
+        <location filename="../../uiFiles/ui_about.ui" line="481"/>
         <source>协议</source>
         <translation>ライセンス</translation>
     </message>
     <message>
-        <location filename="ui_defined_parameter.py" line="134"/>
+        <location filename="../../uiFiles/ui_defined_parameter.ui" line="32"/>
         <source>自定义设置</source>
         <translation>カスタム設定</translation>
     </message>
     <message>
-        <location filename="ui_defined_parameter.py" line="138"/>
+        <location filename="../../uiFiles/ui_defined_parameter.ui" line="114"/>
         <source>行数(row)</source>
         <translation>行数(row)</translation>
     </message>
     <message>
-        <location filename="ui_defined_parameter.py" line="139"/>
+        <location filename="../../uiFiles/ui_defined_parameter.ui" line="163"/>
         <source>列数(column)</source>
         <translation>列数(column)</translation>
     </message>
     <message>
-        <location filename="ui_defined_parameter.py" line="140"/>
+        <location filename="../../uiFiles/ui_defined_parameter.ui" line="212"/>
         <source>雷数(number)</source>
         <translation>地雷数(number)</translation>
     </message>
     <message>
-        <location filename="ui_record_pop.py" line="341"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="434"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="859"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1243"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="87"/>
         <source>模式：</source>
         <translation>モード：</translation>
     </message>
     <message>
-        <location filename="ui_gameSettingShortcuts.py" line="554"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="472"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="897"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1367"/>
         <source>雷数：</source>
         <translation>地雷数：</translation>
     </message>
     <message>
-        <location filename="ui_gameSettingShortcuts.py" line="549"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="485"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="910"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1096"/>
         <source>高度：</source>
         <translation>高さ：</translation>
     </message>
     <message>
-        <location filename="ui_gameSettingShortcuts.py" line="550"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="523"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="948"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1109"/>
         <source>宽度：</source>
         <translation>幅：</translation>
     </message>
     <message>
-        <location filename="ui_gameSettingShortcuts.py" line="552"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="542"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="967"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1190"/>
         <source>边长：</source>
         <translation>辺長：</translation>
     </message>
     <message>
-        <location filename="ui_gameSettingShortcuts.py" line="524"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="123"/>
         <source>快捷键[4]</source>
         <translation>ショートカット[4]</translation>
     </message>
     <message>
-        <location filename="ui_gameSettingShortcuts.py" line="540"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="548"/>
         <source>快捷键[5]</source>
         <translation>ショートカット[5]</translation>
     </message>
     <message>
-        <location filename="ui_gameSettingShortcuts.py" line="556"/>
+        <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="973"/>
         <source>快捷键[6]</source>
         <translation>ショートカット[6]</translation>
     </message>
     <message>
-        <location filename="ui_score_board.py" line="122"/>
+        <location filename="../../uiFiles/ui_score_board.ui" line="84"/>
         <source>计数器</source>
         <translation>カウンター</translation>
     </message>
     <message>
-        <location filename="ui_record_pop.py" line="340"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="56"/>
         <source>恭喜打破：</source>
         <translation>記録更新おめでとう：</translation>
     </message>
     <message>
-        <location filename="ui_record_pop.py" line="342"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="97"/>
         <source>未标雷（标准）</source>
         <translation>ノーフラッグ（標準）</translation>
     </message>
     <message>
-        <location filename="ui_record_pop.py" line="343"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="181"/>
         <source>Time成绩！</source>
         <translation>Time記録！</translation>
     </message>
     <message>
-        <location filename="ui_record_pop.py" line="344"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="272"/>
         <source>3BV/s成绩！</source>
         <translation>3BV/s記録！</translation>
     </message>
     <message>
-        <location filename="ui_record_pop.py" line="345"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="363"/>
         <source>STNB成绩！</source>
         <translation>STNB記録！</translation>
     </message>
     <message>
-        <location filename="ui_record_pop.py" line="346"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="454"/>
         <source>IOE成绩！</source>
         <translation>IOE記録！</translation>
     </message>
     <message>
-        <location filename="ui_record_pop.py" line="347"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="545"/>
         <source>Path成绩！</source>
         <translation>Path記録！</translation>
     </message>
     <message>
-        <location filename="ui_record_pop.py" line="348"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="636"/>
         <source>RQP成绩！</source>
         <translation>RQP記録！</translation>
     </message>
     <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="297"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="727"/>
+        <location filename="../shared_types/enums.py" line="218"/>
         <source>初级</source>
         <translation>初級</translation>
     </message>
     <message>
-        <location filename="ui_record_pop.py" line="354"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="759"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="882"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="1005"/>
         <source>个人最佳！</source>
         <translation>自己ベスト！</translation>
     </message>
     <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="298"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="850"/>
+        <location filename="../shared_types/enums.py" line="220"/>
         <source>中级</source>
         <translation>中級</translation>
     </message>
     <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="299"/>
+        <location filename="../../uiFiles/ui_record_pop.ui" line="973"/>
+        <location filename="../shared_types/enums.py" line="222"/>
         <source>高级</source>
         <translation>上級</translation>
     </message>
     <message>
-        <location filename="ui_advanced.py" line="87"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="14"/>
         <source>高级设置</source>
         <translation>詳細設定</translation>
     </message>
     <message>
-        <location filename="ui_advanced.py" line="88"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="32"/>
         <source>插件类</source>
         <translation>プラグイン操作</translation>
     </message>
     <message>
-        <location filename="ui_advanced.py" line="89"/>
-        <source>允许插件的控制类命令后（如点击格子、重开新局等），当前局面的录像将自动标记为&quot;非正式&quot;，不计入任何排名与统计数据。各命令需要在&lt;a href=&quot;plugin:manager&quot; style=&quot;color:#00A2E8; text-decoration:underline;&quot;&gt;插件管理器&lt;/a&gt;中完成授权后才生效。</source>
-        <translation>プラグインによる制御命令（セルクリック、新規ゲーム等）を許可すると、当該リプレイは自動的に「非公式」とマークされ、ランキングや統計に反映されません。各命令の権限は&lt;a href=&quot;plugin:manager&quot; style=&quot;color:#00A2E8; text-decoration:underline;&quot;&gt;プラグイン管理器&lt;/a&gt;で設定してください。</translation>
+        <location filename="../../uiFiles/ui_advanced.ui" line="38"/>
+        <source>允许插件读取局面或代操作的控制项后（如局面更新、点击格子、预设局面等），当前局面的录像将自动标记为&quot;非正式&quot;，不计入任何排名与统计数据。各命令需要在&lt;a href=&quot;plugin:manager&quot; style=&quot;color:#00A2E8; text-decoration:underline;&quot;&gt;插件管理器&lt;/a&gt;中完成授权后才生效。换肤、音效与重开新局不影响成绩。</source>
+        <translation>盤面の読み取りや操作を代行する制御（盤面更新、セルクリック、プリセット盤面など）を許可すると、当該リプレイは自動的に「非公式」とマークされ、ランキングや統計に反映されません。各命令の権限は&lt;a href=&quot;plugin:manager&quot; style=&quot;color:#00A2E8; text-decoration:underline;&quot;&gt;プラグイン管理器&lt;/a&gt;で設定してください。スキン、効果音、新局開始は成績に影響しません。</translation>
     </message>
     <message>
-        <location filename="ui_advanced.py" line="90"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="72"/>
         <source>算法类</source>
         <translation>アルゴリズム</translation>
     </message>
     <message>
-        <location filename="ui_advanced.py" line="91"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="84"/>
         <source>勾选后永远使用筛选法埋雷，否则会适时改用调整法</source>
         <translation>ONで常にふるい法、OFFで状況に応じ調整法</translation>
     </message>
     <message>
-        <location filename="ui_advanced.py" line="92"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="87"/>
         <source>永远使用筛选法埋雷（不推荐）</source>
         <translation>常にふるい法で配置（非推奨）</translation>
     </message>
     <message>
-        <location filename="ui_video_control.py" line="204"/>
+        <location filename="../../uiFiles/ui_video_control.ui" line="159"/>
         <source>重播</source>
         <translation>再生</translation>
     </message>
     <message>
-        <location filename="ui_video_control.py" line="205"/>
+        <location filename="../../uiFiles/ui_video_control.ui" line="191"/>
         <source>播放/暂停</source>
         <translation>再生／一時停止</translation>
     </message>
     <message>
-        <location filename="ui_video_control.py" line="206"/>
+        <location filename="../../uiFiles/ui_video_control.ui" line="232"/>
         <source>滑动滚轮修改播放速度</source>
         <translation>ホイールで速度変更</translation>
     </message>
     <message>
-        <location filename="../plugins/History/columns_dialog.py" line="67"/>
+        <location filename="../dialogs/videoControl.py" line="187"/>
         <source>全选</source>
         <translation>すべて選択</translation>
     </message>
     <message>
-        <location filename="../plugins/History/plugin.py" line="76"/>
-        <source>小数位数</source>
-        <translation>小数点桁数</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/plugin.py" line="76"/>
-        <source>查询窗口中浮点数显示的小数位数</source>
-        <translation>照会画面の小数点表示桁数</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/plugin.py" line="147"/>
-        <source>每页条数</source>
-        <translation>1ページの件数</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="142"/>
-        <source>历史记录</source>
-        <translation>履歴</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/plugin.py" line="175"/>
-        <source>游戏历史记录（SQLite 持久化）</source>
-        <translation>ゲーム履歴（SQLite保存）</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="143"/>
-        <source>查询</source>
-        <translation>照会</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="144"/>
-        <source>过滤</source>
-        <translation>フィルター</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="145"/>
-        <source>排序</source>
-        <translation>並び替え</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="146"/>
-        <source>列设置</source>
-        <translation>列設定</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="148"/>
-        <source>上一页</source>
-        <translation>前へ</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="149"/>
-        <source>下一页</source>
-        <translation>次へ</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/filter_dialog.py" line="395"/>
-        <source>错误</source>
-        <translation>エラー</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="305"/>
-        <source>共0行,0页</source>
-        <translation>0行,0ページ</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="311"/>
-        <source>共%1行,%2页</source>
-        <translation>合計%1行,%2ページ</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="316"/>
-        <source>加载历史记录失败: %1</source>
-        <translation>履歴読込失敗: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="426"/>
-        <source>第%1行 右括号数量大于左括号数量，请检查</source>
-        <translation>%1行目 右括弧＞左括弧です</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="537"/>
-        <source>第%1行 %2 不是数字</source>
-        <translation>%1行目 %2 は数字ではありません</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="527"/>
-        <source>第%1行 %2 不是合法的日期时间</source>
-        <translation>%1行目 %2 は有効な日時ではありません</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="495"/>
-        <source>第%1行 %2 不是合法的枚举选项</source>
-        <translation>%1行目 %2 は無効な選択肢です</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/filter_dialog.py" line="395"/>
-        <source>左括号数量和右括号数量不匹配，请检查</source>
-        <translation>括弧の数が一致しません</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/sort_dialog.py" line="135"/>
-        <source>升序</source>
-        <translation>昇順</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="589"/>
-        <source>过滤: %1</source>
-        <translation>フィルター: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="592"/>
-        <source>过滤: 无</source>
-        <translation>フィルター: なし</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="597"/>
-        <source>排序: %1</source>
-        <translation>並び替え: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/main_widget.py" line="600"/>
-        <source>排序: 无</source>
-        <translation>並び替え: なし</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/history_table.py" line="158"/>
-        <source>播放</source>
-        <translation>再生</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/history_table.py" line="161"/>
-        <source>刷新</source>
-        <translation>更新</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/history_table.py" line="217"/>
-        <source>导出evf文件</source>
-        <translation>evfをエクスポート</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/table_views.py" line="141"/>
-        <source>左括号</source>
-        <translation>左括弧</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/table_views.py" line="141"/>
-        <source>字段</source>
-        <translation>フィールド</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/table_views.py" line="141"/>
-        <source>比较符</source>
-        <translation>比較演算子</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/table_views.py" line="141"/>
-        <source>值</source>
-        <translation>値</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/table_views.py" line="141"/>
-        <source>右括号</source>
-        <translation>右括弧</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/table_views.py" line="141"/>
-        <source>逻辑符</source>
-        <translation>論理演算子</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/table_views.py" line="222"/>
-        <source>排序字段</source>
-        <translation>並び替えフィールド</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/table_views.py" line="222"/>
-        <source>升序/降序</source>
-        <translation>昇順／降順</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/models.py" line="24"/>
-        <source>与</source>
-        <translation>かつ</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/models.py" line="24"/>
-        <source>或</source>
-        <translation>または</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/models.py" line="63"/>
-        <source>等于</source>
-        <translation>等しい</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/models.py" line="64"/>
-        <source>不等于</source>
-        <translation>等しくない</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/models.py" line="65"/>
-        <source>大于</source>
-        <translation>より大</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/models.py" line="66"/>
-        <source>小于</source>
-        <translation>より小</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/models.py" line="67"/>
-        <source>大于等于</source>
-        <translation>以上</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/models.py" line="68"/>
-        <source>小于等于</source>
-        <translation>以下</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/models.py" line="69"/>
-        <source>包含</source>
-        <translation>含む</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/models.py" line="70"/>
-        <source>不包含</source>
-        <translation>含まない</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/filter_dialog.py" line="35"/>
-        <source>过滤条件</source>
-        <translation>フィルター条件</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/sort_dialog.py" line="79"/>
-        <source>添加</source>
-        <translation>追加</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/sort_dialog.py" line="80"/>
-        <source>插入</source>
-        <translation>挿入</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/sort_dialog.py" line="81"/>
-        <source>删除</source>
-        <translation>削除</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/sort_dialog.py" line="30"/>
-        <source>排序条件</source>
-        <translation>並び替え条件</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/sort_dialog.py" line="69"/>
-        <source>降序</source>
-        <translation>降順</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/columns_dialog.py" line="55"/>
-        <source>列设置（右键/Ctrl+Shift+↑↓ 排序）</source>
-        <translation>列設定（右クリ/Ctrl+Shift+↑↓）</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/columns_dialog.py" line="68"/>
-        <source>取消全选</source>
-        <translation>全解除</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/columns_dialog.py" line="124"/>
-        <source>上移 (Ctrl+Shift+↑)</source>
-        <translation>上へ (Ctrl+Shift+↑)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/columns_dialog.py" line="125"/>
-        <source>下移 (Ctrl+Shift+↓)</source>
-        <translation>下へ (Ctrl+Shift+↓)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="16"/>
-        <source>API密钥</source>
-        <translation>APIキー</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="21"/>
-        <source>API基础URL</source>
-        <translation>APIベースURL</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="26"/>
-        <source>模型名称</source>
-        <translation>モデル名</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="31"/>
-        <source>请求超时(秒)</source>
-        <translation>タイムアウト(秒)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="37"/>
-        <source>默认游戏难度</source>
-        <translation>デフォルト難易度</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="37"/>
-        <source>初级 (8x8, 10雷)</source>
-        <translation>初級 (8x8, 10地雷)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="37"/>
-        <source>中级 (16x16, 40雷)</source>
-        <translation>中級 (16x16, 40地雷)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="37"/>
-        <source>高级 (16x30, 99雷)</source>
-        <translation>上級 (16x30, 99地雷)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="48"/>
-        <source>自动执行LLM操作(否则需确认)</source>
-        <translation>LLM操作を自動実行</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="53"/>
-        <source>温度参数(0-100)</source>
-        <translation>温度(0-100)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="58"/>
-        <source>上下文上限</source>
-        <translation>コンテキスト上限</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="58"/>
-        <source>超过此值时触发压缩</source>
-        <translation>この値を超えると圧縮</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="64"/>
-        <source>上下文下限</source>
-        <translation>コンテキスト下限</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="64"/>
-        <source>压缩后保留的最少消息数</source>
-        <translation>圧縮後の最小保持数</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="70"/>
-        <source>深度思考</source>
-        <translation>Deep Thinking</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="70"/>
-        <source>关闭</source>
-        <translation>オフ</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="70"/>
-        <source>低</source>
-        <translation>低</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="179"/>
-        <source>中</source>
-        <translation>中</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/config.py" line="70"/>
-        <source>高</source>
-        <translation>高</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/widgets.py" line="21"/>
-        <source>使用教程</source>
-        <translation>使い方</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/widgets.py" line="40"/>
-        <source>&lt;style&gt;
-h3 { color: #4CAF50; border-bottom: 2px solid #A5D6A7; padding-bottom: 4px; }
-b { color: #2E7D32; }
-code { background: #E8F5E9; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
-ol { margin: 4px 0; padding-left: 22px; }
-ul { margin: 4px 0; }
-li { margin: 6px 0; }
-&lt;/style&gt;
-
-&lt;h3&gt;🔧 手把手配置教程&lt;/h3&gt;
-&lt;ol&gt;
-&lt;li&gt;&lt;b&gt;搞到 API Key&lt;/b&gt;&lt;br&gt;
-打开 &lt;a href='https://open.bigmodel.cn'&gt;open.bigmodel.cn&lt;/a&gt;（此处以智谱 AI 的免费小模型为例，你也可以用其他任意兼容 OpenAI 的 API）→ 点右上角「注册」→ 手机号或邮箱注册 → 登录后进控制台 → 左侧点「API Keys」→ 点「创建 API Key」→ 复制那串乱码&lt;/li&gt;
-
-&lt;li&gt;&lt;b&gt;填进插件（通过界面修改，无需改文件）&lt;/b&gt;&lt;br&gt;
-游戏菜单 →「插件管理器」→「插件列表」→ 找到「llm_minesweeper_controller」→ 右键点击 →「设置...」→ 在弹窗的「插件配置」区域填写：
-&lt;ul&gt;
-&lt;li&gt;&lt;b&gt;API 密钥&lt;/b&gt;：粘贴刚才复制的那串乱码&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;API 基础 URL&lt;/b&gt;：&lt;code&gt;https://open.bigmodel.cn/api/paas/v4/&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;模型名称&lt;/b&gt;：&lt;code&gt;glm-4-flash&lt;/code&gt;（这里只是拿智谱举例，你可以换成其他任何模型）&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;深度思考&lt;/b&gt;：选「关闭」（小模型不支持，否则会报错）&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-
-&lt;li&gt;&lt;b&gt;测试能不能用&lt;/b&gt;&lt;br&gt;
-回到本插件界面，点「🔗 测试连接」，日志区显示「连接成功」就说明配置对了&lt;/li&gt;
-
-&lt;li&gt;&lt;b&gt;授权给插件&lt;/b&gt;&lt;br&gt;
-插件管理器 →「控制授权」→ 把「新游戏」和「鼠标点击」都选上本插件 → 保存&lt;/li&gt;
-
-&lt;li&gt;&lt;b&gt;勾选允许反控&lt;/b&gt;&lt;br&gt;
-游戏菜单 →「高级设置」→ 把「允许鼠标点击」和「允许重新开局」勾上（不勾的话插件点不动格子）&lt;/li&gt;
-
-&lt;li&gt;&lt;b&gt;开玩&lt;/b&gt;&lt;br&gt;
-回到本插件界面，点「🤖 分析并操作」就开始自动扫雷了&lt;/li&gt;
-&lt;/ol&gt;
-
-&lt;p style='color:#999; margin-top:16px;'&gt;💡 &lt;code&gt;glm-4-flash&lt;/code&gt; 是智谱 AI 的永久免费模型，128K 上下文，支持自动调用工具。用完赠送额度后仍然免费，只是速度会慢一些。&lt;/p&gt;
-</source>
-        <translation>&lt;style&gt;
-h3 { color: #4CAF50; border-bottom: 2px solid #A5D6A7; padding-bottom: 4px; }
-b { color: #2E7D32; }
-code { background: #E8F5E9; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
-ol { margin: 4px 0; padding-left: 22px; }
-ul { margin: 4px 0; }
-li { margin: 6px 0; }
-&lt;/style&gt;
-
-&lt;h3&gt;🔧 手把手配置教程&lt;/h3&gt;
-&lt;ol&gt;
-&lt;li&gt;&lt;b&gt;搞到 API Key&lt;/b&gt;&lt;br&gt;
-打开 &lt;a href='https://open.bigmodel.cn'&gt;open.bigmodel.cn&lt;/a&gt;（此处以智谱 AI 的免费小模型为例，你也可以用其他任意兼容 OpenAI 的 API）→ 点右上角「注册」→ 手机号或邮箱注册 → 登录后进控制台 → 左侧点「API Keys」→ 点「创建 API Key」→ 复制那串乱码&lt;/li&gt;
-
-&lt;li&gt;&lt;b&gt;填进插件（通过界面修改，无需改文件）&lt;/b&gt;&lt;br&gt;
-游戏菜单 →「插件管理器」→「插件列表」→ 找到「llm_minesweeper_controller」→ 右键点击 →「设置...」→ 在弹窗的「插件配置」区域填写：
-&lt;ul&gt;
-&lt;li&gt;&lt;b&gt;API 密钥&lt;/b&gt;：粘贴刚才复制的那串乱码&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;API 基础 URL&lt;/b&gt;：&lt;code&gt;https://open.bigmodel.cn/api/paas/v4/&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;模型名称&lt;/b&gt;：&lt;code&gt;glm-4-flash&lt;/code&gt;（这里只是拿智谱举例，你可以换成其他任何模型）&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;深度思考&lt;/b&gt;：选「关闭」（小模型不支持，否则会报错）&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-
-&lt;li&gt;&lt;b&gt;测试能不能用&lt;/b&gt;&lt;br&gt;
-回到本插件界面，点「🔗 测试连接」，日志区显示「连接成功」就说明配置对了&lt;/li&gt;
-
-&lt;li&gt;&lt;b&gt;授权给插件&lt;/b&gt;&lt;br&gt;
-插件管理器 →「控制授权」→ 把「新游戏」和「鼠标点击」都选上本插件 → 保存&lt;/li&gt;
-
-&lt;li&gt;&lt;b&gt;勾选允许反控&lt;/b&gt;&lt;br&gt;
-游戏菜单 →「高级设置」→ 把「允许鼠标点击」和「允许重新开局」勾上（不勾的话插件点不动格子）&lt;/li&gt;
-
-&lt;li&gt;&lt;b&gt;开玩&lt;/b&gt;&lt;br&gt;
-回到本插件界面，点「🤖 分析并操作」就开始自动扫雷了&lt;/li&gt;
-&lt;/ol&gt;
-
-&lt;p style='color:#999; margin-top:16px;'&gt;💡 &lt;code&gt;glm-4-flash&lt;/code&gt; 是智谱 AI 的永久免费模型，128K 上下文，支持自动调用工具。用完赠送额度后仍然免费，只是速度会慢一些。&lt;/p&gt;
-</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/widgets.py" line="195"/>
-        <source>状态</source>
-        <translation>状態</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/widgets.py" line="197"/>
-        <source>就绪</source>
-        <translation>準備完了</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/widgets.py" line="196"/>
-        <source>日志</source>
-        <translation>ログ</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/widgets.py" line="198"/>
-        <source>🤖 分析并操作</source>
-        <translation>🤖 分析して操作</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/widgets.py" line="199"/>
-        <source>⏹ 停止</source>
-        <translation>⏹ 停止</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/widgets.py" line="200"/>
-        <source>🔗 测试</source>
-        <translation>🔗 テスト</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/widgets.py" line="201"/>
-        <source>📖 教程</source>
-        <translation>📖 使い方</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/widgets.py" line="202"/>
-        <source>🗑 清除对话</source>
-        <translation>🗑 会話クリア</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/widgets.py" line="203"/>
-        <source>🗑 清除日志</source>
-        <translation>🗑 ログクリア</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="148"/>
-        <source>[历史执行摘要]</source>
-        <translation>[実行履歴サマリー]</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="153"/>
-        <source>左键%1次</source>
-        <translation>左%1回</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="155"/>
-        <source>标旗%1次</source>
-        <translation>フラグ%1回</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="157"/>
-        <source>取消标旗%1次</source>
-        <translation>解除%1回</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="159"/>
-        <source>中键%1次</source>
-        <translation>中%1回</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="161"/>
-        <source>查询%1次</source>
-        <translation>照会%1回</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="163"/>
-        <source>新游戏%1次</source>
-        <translation>新規%1回</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="166"/>
-        <source>执行统计: %1</source>
-        <translation>実行統計: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="173"/>
-        <source>最近操作(%1个点击):</source>
-        <translation>最近の操作(%1クリック):</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="178"/>
-        <source>左</source>
-        <translation>左</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="178"/>
-        <source>右</source>
-        <translation>右</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="180"/>
-        <source>  - %1键(%2,%3)</source>
-        <translation>  - %1(%2,%3)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="183"/>
-        <source>最后游戏: %1</source>
-        <translation>最終: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="377"/>
-        <source>[上下文压缩] 以下是之前的执行摘要:
-%1</source>
-        <translation>[圧縮] 実行サマリー:
-%1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="368"/>
-        <source>📦 上下文压缩: 合并了 %1 条旧消息</source>
-        <translation>📦 %1件の古いメッセージを統合</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="400"/>
-        <source>用户请求停止</source>
-        <translation>ユーザーが停止要求</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="409"/>
-        <source>📦 上下文压缩: %1 -&gt; %2 条 (上限: %3, 下限: %4)</source>
-        <translation>📦 %1→%2件 (上限%3, 下限%4)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="416"/>
-        <source>当前历史消息数: %1 (上限: %2, 下限: %3)</source>
-        <translation>履歴: %1件 (上限%2, 下限%3)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="423"/>
-        <source>=== 第 %1 轮对话 ===</source>
-        <translation>=== 第%1ラウンド ===</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="427"/>
-        <source>[系统] 你已连续查询棋盘 %1 次但未执行任何操作！现在必须基于已有信息做出决策：要么执行 click_cell 操作，要么调用 start_new_game。不要继续查询棋盘状态！</source>
-        <translation>[システム] %1回連続照会、未操作。click_cellかstart_new_gameを実行。</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="434"/>
-        <source>⚠️ 强制决策：连续查询次数过多，要求AI必须执行操作</source>
-        <translation>⚠️ 強制判断：連続照会超過、AIは操作を実行</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="439"/>
-        <source>[系统] 警告！你已连续 %1 次执行点击操作，但棋盘状态没有变化！可能的原因：1) 点击了已揭开的格子 2) 点击了边界外 3) 游戏已结束。请先调用 get_board_state 检查当前状态，再决定下一步操作。如果游戏已结束（win/fail），必须调用 start_new_game 开始新游戏！</source>
-        <translation>[システム] %1回連続クリック効果なし。get_board_stateで確認後、終了ならstart_new_gameを実行。</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="447"/>
-        <source>⚠️ 强制检查：连续%1次点击无效果，要求检查棋盘状态</source>
-        <translation>⚠️ %1回連続効果なし、盤面確認が必要</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="467"/>
-        <source>API 调用失败: %1</source>
-        <translation>API呼出失敗: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="499"/>
-        <source>调用函数: %1(%2)</source>
-        <translation>関数: %1(%2)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="507"/>
-        <source>执行结果: %1</source>
-        <translation>結果: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="538"/>
-        <source>⚠️ 棋盘无变化! 连续无变化次数: %1/%2</source>
-        <translation>⚠️ 盤面変化なし %1/%2回</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="545"/>
-        <source>✓ 棋盘已更新</source>
-        <translation>✓ 盤面更新済</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="550"/>
-        <source>✓ 检测到实际操作，重置查询计数</source>
-        <translation>✓ 操作検出、照会カウントリセット</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="553"/>
-        <source>⚠️ 无实际操作，连续查询计数: %1/%2</source>
-        <translation>⚠️ 操作なし 照会%1/%2回</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="562"/>
-        <source>LLM 分析完成</source>
-        <translation>LLM分析完了</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="566"/>
-        <source>执行异常: %1</source>
-        <translation>実行異常: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="631"/>
-        <source>权限: NewGame=%1, MouseClick=%2</source>
-        <translation>権限: NewGame=%1, MouseClick=%2</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="651"/>
-        <source>LLM 客户端已初始化 (model: %1)</source>
-        <translation>LLM初期化完了 (model: %1)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="655"/>
-        <source>未配置 API 密钥，LLM 功能不可用</source>
-        <translation>APIキー未設定。LLM機能利用不可</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="706"/>
-        <source>NewGameCommand 权限: %1</source>
-        <translation>NewGame権限: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="709"/>
-        <source>已授权</source>
-        <translation>許可済</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="709"/>
-        <source>未授权</source>
-        <translation>未許可</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="709"/>
-        <source>MouseClickCommand 权限: %1</source>
-        <translation>MouseClick権限: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="715"/>
-        <source>配置更新: %1</source>
-        <translation>設定更新: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="723"/>
-        <source>收到棋盘更新事件</source>
-        <translation>盤面更新受信</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="741"/>
+        <location filename="../shared_types/enums.py" line="77"/>
         <source>准备</source>
         <translation>準備</translation>
     </message>
     <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="742"/>
+        <location filename="../shared_types/enums.py" line="83"/>
         <source>游戏中</source>
         <translation>ゲーム中</translation>
     </message>
     <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="743"/>
+        <location filename="../shared_types/enums.py" line="89"/>
         <source>胜利</source>
         <translation>勝利</translation>
     </message>
     <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="744"/>
+        <location filename="../shared_types/enums.py" line="87"/>
         <source>失败</source>
         <translation>敗北</translation>
     </message>
     <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="745"/>
+        <location filename="../shared_types/enums.py" line="81"/>
         <source>显示概率</source>
         <translation>確率表示</translation>
     </message>
     <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="746"/>
+        <location filename="../shared_types/enums.py" line="79"/>
         <source>研究模式</source>
         <translation>研究モード</translation>
     </message>
     <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="747"/>
-        <source>播放录像</source>
-        <translation>リプレイ</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="748"/>
-        <source>播放概率</source>
-        <translation>確率再生</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="753"/>
-        <source>未知(%1)</source>
-        <translation>不明(%1)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="756"/>
-        <source>游戏状态变化: %1 -&gt; %2</source>
-        <translation>状態: %1→%2</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="771"/>
-        <source>已清空历史上下文</source>
-        <translation>履歴コンテキストクリア</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="775"/>
-        <source>游戏胜利!</source>
-        <translation>勝利！</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="777"/>
-        <source>游戏失败!</source>
-        <translation>敗北！</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="779"/>
-        <source>游戏中...</source>
-        <translation>ゲーム中…</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="823"/>
-        <source>请先配置 API 密钥</source>
-        <translation>APIキーを設定してください</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="794"/>
-        <source>正在测试连接...</source>
-        <translation>接続テスト中…</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="800"/>
-        <source>连接成功</source>
-        <translation>接続成功</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="801"/>
-        <source>连接成功! 模型: %1</source>
-        <translation>接続成功！モデル: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="803"/>
-        <source>连接失败</source>
-        <translation>接続失敗</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="804"/>
-        <source>连接失败: %1</source>
-        <translation>接続失敗: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="811"/>
-        <source>游戏已结束，不再继续分析</source>
-        <translation>終了、分析停止</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="817"/>
-        <source>自动继续分析...</source>
-        <translation>自動継続…</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="827"/>
-        <source>已有分析任务在运行</source>
-        <translation>既に分析中</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="861"/>
-        <source>正在停止分析...</source>
-        <translation>停止中…</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="865"/>
-        <source>没有正在运行的分析任务</source>
-        <translation>実行中の分析なし</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="874"/>
-        <source>分析完成</source>
-        <translation>分析完了</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="876"/>
-        <source>分析中断</source>
-        <translation>分析中断</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="881"/>
-        <source>用户已停止，不再自动继续</source>
-        <translation>ユーザー停止、自動継続なし</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="887"/>
-        <source>游戏进行中，1秒后继续分析...</source>
-        <translation>ゲーム中、1秒後に継続…</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="902"/>
-        <source>当前棋盘状态:
-- 行数: %1
-- 列数: %2
-- 剩余地雷: %3
-- 游戏时间: %4秒
-- 游戏状态: %5
-- 棋盘数据 (cells[row][col], -1=未揭开, 0-8=周围地雷数, F=标旗, M=踩到的地雷):
-%6
-
-请分析当前局面并选择最佳操作。</source>
-        <translation>現在の盤面:
-- 行数: %1
-- 列数: %2
-- 残り地雷: %3
-- 経過時間: %4秒
-- 状態: %5
-- 盤面データ (cells[row][col], -1=未オープン, 0-8=周辺地雷数, F=フラグ, M=踏んだ地雷):
-%6
-
-現在の局面を分析し最適な操作を選択してください。</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="927"/>
-        <source>无权限执行鼠标点击命令</source>
-        <translation>マウスクリック権限なし</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="942"/>
-        <source>已点击格子: 行%1, 列%2, 按钮: %3</source>
-        <translation>クリック: %1行%2列 %3</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="945"/>
-        <source>格子点击已执行: 行%1, 列%2, %3</source>
-        <translation>実行済: %1行%2列 %3</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="951"/>
-        <source>执行格子点击失败: %1</source>
-        <translation>クリック失敗: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="962"/>
-        <source>无权限执行新游戏命令</source>
-        <translation>新規ゲーム権限なし</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="994"/>
-        <source>已开始新游戏，难度: %1 (%2x%3, %4雷)</source>
-        <translation>新規: %1 (%2x%3, %4地雷)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="998"/>
-        <source>新游戏已开始，难度: %1</source>
-        <translation>新規開始: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="1007"/>
-        <source>开始新游戏失败: %1</source>
-        <translation>新規失敗: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="1063"/>
-        <source>棋盘数据不可用</source>
-        <translation>盤面データなし</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/plugin.py" line="1077"/>
-        <source>棋盘为空</source>
-        <translation>盤面空</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/api_client.py" line="135"/>
-        <source>请求超时 (%1秒)</source>
-        <translation>タイムアウト (%1秒)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/api_client.py" line="137"/>
-        <source>连接失败，请检查网络和API地址</source>
-        <translation>接続失敗。ネットワークを確認</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/api_client.py" line="139"/>
-        <source>请求异常: %1</source>
-        <translation>リクエスト異常: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/api_client.py" line="141"/>
-        <source>未知错误: %1</source>
-        <translation>不明エラー: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/api_client.py" line="170"/>
-        <source>解析响应失败: %1</source>
-        <translation>応答解析失敗: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/function_registry.py" line="163"/>
-        <source>函数 '%1' 未注册</source>
-        <translation>関数 %1 未登録</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/function_registry.py" line="195"/>
-        <source>函数执行失败: %1</source>
-        <translation>関数失敗: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/function_registry.py" line="225"/>
-        <source>LLM 调用: %1(%2)</source>
-        <translation>LLM呼出: %1(%2)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/function_registry.py" line="232"/>
-        <source>执行成功: %1</source>
-        <translation>成功: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/function_registry.py" line="234"/>
-        <source>执行失败: %1 - %2</source>
-        <translation>失敗: %1 - %2</translation>
-    </message>
-    <message>
-        <location filename="../plugins/llm_minesweeper_controller/function_registry.py" line="234"/>
-        <source>未知错误</source>
-        <translation>不明エラー</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/plugin.py" line="119"/>
-        <source>仙逆背景的修炼体系 - 每局扫雷胜利获得经验，从凡人修炼到一招摧毁108颗修正星的绝世强者</source>
-        <translation>仙逆世界観の修練 - 勝利で経験値獲得、凡人から絶世の強者へ</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/plugin.py" line="284"/>
-        <source>匿名玩家</source>
-        <translation>匿名プレイヤー</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="386"/>
-        <source>吸收灵气</source>
-        <translation>霊気吸収</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="93"/>
-        <source>选择验证法器...</source>
-        <translation>検証法器を選択…</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="118"/>
+        <location filename="../plugin_sdk/config_types/file_config.py" line="60"/>
+        <location filename="../plugin_sdk/config_types/path_config.py" line="53"/>
         <source>浏览</source>
         <translation>参照</translation>
     </message>
     <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="96"/>
-        <source>验证法器:</source>
-        <translation>検証法器:</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="103"/>
-        <source>选择灵箓目录...</source>
-        <translation>霊符フォルダを選択…</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="106"/>
-        <source>灵箓目录:</source>
-        <translation>霊符フォルダ:</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="133"/>
-        <source>确认</source>
-        <translation>確認</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="142"/>
-        <source>选择验证法器</source>
-        <translation>検証法器の選択</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="142"/>
-        <source>法器 (*.exe);;所有文件 (*)</source>
-        <translation>法器 (*.exe);;全ファイル (*)</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="147"/>
-        <source>选择灵箓目录</source>
-        <translation>霊符フォルダの選択</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="385"/>
-        <source>天地法则</source>
-        <translation>天地の法則</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="196"/>
-        <source>凡人</source>
-        <translation>凡人</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="330"/>
-        <source>修为: 0</source>
-        <translation>修行: 0</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="387"/>
-        <source>等待仙躯
-形象加载...</source>
-        <translation>仙体
-読込中…</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="394"/>
-        <source>暂无仙躯
-形象</source>
-        <translation>仙体
-未設定</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="400"/>
-        <source>修为: %1</source>
-        <translation>修行: %1</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="404"/>
-        <source>%1% | 还需 %2 道行</source>
-        <translation>%1% | あと %2</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="407"/>
-        <source>已圆满</source>
-        <translation>円満</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="466"/>
-        <source>修行日志</source>
-        <translation>修行記録</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="467"/>
-        <source>时刻</source>
-        <translation>時刻</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="467"/>
-        <source>境阶</source>
-        <translation>段階</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="467"/>
-        <source>法式</source>
-        <translation>様式</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="467"/>
-        <source>耗时</source>
-        <translation>時間</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="467"/>
-        <source>衍数</source>
-        <translation>衍数</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="467"/>
-        <source>道行</source>
-        <translation>道行</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="544"/>
-        <source>提示</source>
-        <translation>ヒント</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="503"/>
-        <source>插件未就绪</source>
-        <translation>未準備</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="546"/>
-        <source>吸收灵气完成</source>
-        <translation>吸収完了</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="197"/>
-        <source>凝气一层</source>
-        <translation>凝気一層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="198"/>
-        <source>凝气二层</source>
-        <translation>凝気二層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="199"/>
-        <source>凝气三层</source>
-        <translation>凝気三層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="200"/>
-        <source>凝气四层</source>
-        <translation>凝気四層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="201"/>
-        <source>凝气五层</source>
-        <translation>凝気五層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="202"/>
-        <source>凝气六层</source>
-        <translation>凝気六層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="203"/>
-        <source>凝气七层</source>
-        <translation>凝気七層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="204"/>
-        <source>凝气八层</source>
-        <translation>凝気八層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="205"/>
-        <source>凝气九层</source>
-        <translation>凝気九層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="206"/>
-        <source>凝气十层</source>
-        <translation>凝気十層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="207"/>
-        <source>凝气十一层</source>
-        <translation>凝気十一層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="208"/>
-        <source>凝气十二层</source>
-        <translation>凝気十二層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="209"/>
-        <source>凝气十三层</source>
-        <translation>凝気十三層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="210"/>
-        <source>凝气十四层</source>
-        <translation>凝気十四層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="211"/>
-        <source>凝气十五层</source>
-        <translation>凝気十五層</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="212"/>
-        <source>筑基初期</source>
-        <translation>筑基初期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="213"/>
-        <source>筑基中期</source>
-        <translation>筑基中期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="214"/>
-        <source>筑基后期</source>
-        <translation>筑基後期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="215"/>
-        <source>筑基大圆满</source>
-        <translation>筑基大円満</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="216"/>
-        <source>结丹初期</source>
-        <translation>結丹初期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="217"/>
-        <source>结丹中期</source>
-        <translation>結丹中期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="218"/>
-        <source>结丹后期</source>
-        <translation>結丹後期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="219"/>
-        <source>结丹大圆满</source>
-        <translation>結丹大円満</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="220"/>
-        <source>元婴初期</source>
-        <translation>元婴初期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="221"/>
-        <source>元婴中期</source>
-        <translation>元婴中期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="222"/>
-        <source>元婴后期</source>
-        <translation>元婴後期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="223"/>
-        <source>元婴大圆满</source>
-        <translation>元婴大円満</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="224"/>
-        <source>化神初期</source>
-        <translation>化神初期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="225"/>
-        <source>化神中期</source>
-        <translation>化神中期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="226"/>
-        <source>化神后期</source>
-        <translation>化神後期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="227"/>
-        <source>化神大圆满</source>
-        <translation>化神大円満</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="228"/>
-        <source>婴变初期</source>
-        <translation>嬰変初期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="229"/>
-        <source>婴变中期</source>
-        <translation>嬰変中期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="230"/>
-        <source>婴变后期</source>
-        <translation>嬰変後期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="231"/>
-        <source>婴变大圆满</source>
-        <translation>嬰変大円満</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="232"/>
-        <source>问鼎初期</source>
-        <translation>問鼎初期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="233"/>
-        <source>问鼎中期</source>
-        <translation>問鼎中期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="234"/>
-        <source>问鼎后期</source>
-        <translation>問鼎後期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="235"/>
-        <source>问鼎大圆满</source>
-        <translation>問鼎大円満</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="236"/>
-        <source>阴虚</source>
-        <translation>陰虚</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="237"/>
-        <source>阳实</source>
-        <translation>陽実</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="238"/>
-        <source>窥涅初期</source>
-        <translation>窺涅初期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="239"/>
-        <source>窥涅中期</source>
-        <translation>窺涅中期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="240"/>
-        <source>窥涅后期</source>
-        <translation>窺涅後期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="241"/>
-        <source>窥涅大圆满</source>
-        <translation>窺涅大円満</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="242"/>
-        <source>净涅初期</source>
-        <translation>浄涅初期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="243"/>
-        <source>净涅中期</source>
-        <translation>浄涅中期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="244"/>
-        <source>净涅后期</source>
-        <translation>浄涅後期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="245"/>
-        <source>净涅大圆满</source>
-        <translation>浄涅大円満</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="246"/>
-        <source>碎涅初期</source>
-        <translation>砕涅初期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="247"/>
-        <source>碎涅中期</source>
-        <translation>砕涅中期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="248"/>
-        <source>碎涅后期</source>
-        <translation>砕涅後期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="249"/>
-        <source>碎涅大圆满</source>
-        <translation>砕涅大円満</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="250"/>
-        <source>天人一衰</source>
-        <translation>天人一衰</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="251"/>
-        <source>天人二衰</source>
-        <translation>天人二衰</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="252"/>
-        <source>天人三衰</source>
-        <translation>天人三衰</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="253"/>
-        <source>天人四衰</source>
-        <translation>天人四衰</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="254"/>
-        <source>天人五衰</source>
-        <translation>天人五衰</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="255"/>
-        <source>空涅初期</source>
-        <translation>空涅初期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="256"/>
-        <source>空涅中期</source>
-        <translation>空涅中期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="257"/>
-        <source>空涅后期</source>
-        <translation>空涅後期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="258"/>
-        <source>空涅大圆满</source>
-        <translation>空涅大円満</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="259"/>
-        <source>空灵初期</source>
-        <translation>空霊初期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="260"/>
-        <source>空灵中期</source>
-        <translation>空霊中期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="261"/>
-        <source>空灵后期</source>
-        <translation>空霊後期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="262"/>
-        <source>空灵大圆满</source>
-        <translation>空霊大円満</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="263"/>
-        <source>空玄初期</source>
-        <translation>空玄初期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="264"/>
-        <source>空玄中期</source>
-        <translation>空玄中期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="265"/>
-        <source>空玄后期</source>
-        <translation>空玄後期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="266"/>
-        <source>空玄大圆满</source>
-        <translation>空玄大円満</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="267"/>
-        <source>空玄一劫</source>
-        <translation>空玄一劫</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="268"/>
-        <source>空玄二劫</source>
-        <translation>空玄二劫</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="269"/>
-        <source>空玄三劫</source>
-        <translation>空玄三劫</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="270"/>
-        <source>空玄四劫</source>
-        <translation>空玄四劫</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="271"/>
-        <source>空玄五劫</source>
-        <translation>空玄五劫</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="272"/>
-        <source>空玄六劫</source>
-        <translation>空玄六劫</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="273"/>
-        <source>空玄七劫</source>
-        <translation>空玄七劫</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="274"/>
-        <source>空玄八劫</source>
-        <translation>空玄八劫</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="275"/>
-        <source>空玄九劫</source>
-        <translation>空玄九劫</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="276"/>
-        <source>空劫初期</source>
-        <translation>空劫初期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="277"/>
-        <source>空劫中期</source>
-        <translation>空劫中期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="278"/>
-        <source>空劫后期</source>
-        <translation>空劫後期</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="279"/>
-        <source>空劫大圆满</source>
-        <translation>空劫大円満</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="280"/>
-        <source>大尊</source>
-        <translation>大尊</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="281"/>
-        <source>金尊</source>
-        <translation>金尊</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="282"/>
-        <source>天尊</source>
-        <translation>天尊</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="283"/>
-        <source>跃天尊</source>
-        <translation>躍天尊</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="284"/>
-        <source>大天尊</source>
-        <translation>大天尊</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="285"/>
-        <source>踏天一桥</source>
-        <translation>踏天一橋</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="286"/>
-        <source>踏天二桥</source>
-        <translation>踏天二橋</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="287"/>
-        <source>踏天三桥</source>
-        <translation>踏天三橋</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="288"/>
-        <source>踏天四桥</source>
-        <translation>踏天四橋</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="289"/>
-        <source>踏天五桥</source>
-        <translation>踏天五橋</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="290"/>
-        <source>踏天六桥</source>
-        <translation>踏天六橋</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="291"/>
-        <source>踏天七桥</source>
-        <translation>踏天七橋</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="292"/>
-        <source>踏天八桥</source>
-        <translation>踏天八橋</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="293"/>
-        <source>踏天九桥</source>
-        <translation>踏天九橋</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="294"/>
-        <source>踏天境</source>
-        <translation>踏天境</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="295"/>
-        <source>厚土境</source>
-        <translation>厚土境</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="296"/>
-        <source>煌天境</source>
-        <translation>煌天境</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/models.py" line="300"/>
+        <location filename="../shared_types/enums.py" line="224"/>
         <source>自定义</source>
         <translation>カスタム</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="171"/>
-        <source>正在验证程序...</source>
-        <translation>プログラムを検証中...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="187"/>
-        <source>正在验证录像...</source>
-        <translation>リプレイを検証中...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="193"/>
-        <source>正在解析录像 {cur}/{total}...</source>
-        <translation>リプレイ解析中 {cur}/{total}...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="214"/>
-        <source>正在写入 stats.dat  {cur}/{total}...</source>
-        <translation>stats.dat 書込中 {cur}/{total}...</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="220"/>
-        <source>完成！</source>
-        <translation>完了！</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="671"/>
-        <source>选择验证程序</source>
-        <translation>検証プログラム選択</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="671"/>
-        <source>程序 (*.exe);;所有文件 (*)</source>
-        <translation>プログラム (*.exe);;すべてのファイル (*)</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="678"/>
-        <source>选择录像</source>
-        <translation>リプレイ選択</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="678"/>
-        <source>录像文件 (*.evf *.evfs);;所有文件 (*)</source>
-        <translation>リプレイファイル (*.evf *.evfs);;すべてのファイル (*)</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="685"/>
-        <source>选择录像文件夹</source>
-        <translation>リプレイフォルダ選択</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="694"/>
-        <source>请选择验证程序和录像路径</source>
-        <translation>検証プログラムとリプレイパスを選択してください</translation>
-    </message>
-    <message>
-        <location filename="../mineSweeperGUI.py" line="866"/>
+        <location filename="../mineSweeperGUI.py" line="928"/>
         <source>标准（盲扫）</source>
         <translation>標準 (ブラインド)</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUIEvent.py" line="187"/>
+        <location filename="../mineSweeperGUIEvent.py" line="309"/>
+        <location filename="../mineSweeperGUIEvent.py" line="317"/>
         <source>(是雷的概率)</source>
         <translation>(地雷確率)</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="65"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="70"/>
         <source>打开文件</source>
         <translation>ファイルを開く</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="65"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="71"/>
         <source>All(*.avf *.evf *.rmv *.mvf *.evfs);;Arbiter video(*.avf);;Metasweeper video(*.evf);;Vienna MineSweeper video(*.rmv);;Minesweeper Clone 0.97(*.mvf);;Metasweeper video set(*.evfs)</source>
         <translation>All(*.avf *.evf *.rmv *.mvf *.evfs);;Arbiter video(*.avf);;Metasweeper video(*.evf);;Vienna MineSweeper video(*.rmv);;Minesweeper Clone 0.97(*.mvf);;Metasweeper video set(*.evfs)</translation>
     </message>
     <message>
-        <location filename="ui_import.py" line="175"/>
+        <location filename="../plugin_sdk/config_types/file_config.py" line="73"/>
+        <location filename="../plugin_sdk/config_types/file_config.py" line="78"/>
         <source>选择文件</source>
         <translation>ファイル選択</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/filter_dialog.py" line="277"/>
-        <source>第{n}行 右括号数量大于左括号数量，请检查</source>
-        <translation>{n}行目 右括弧が左括弧より多い、確認してください</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/filter_dialog.py" line="296"/>
-        <source>第{n}行 {val} 不是数字</source>
-        <translation>{n}行目 {val} は数字ではありません</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/filter_dialog.py" line="379"/>
-        <source>第{n}行 {val} 不是合法的日期时间</source>
-        <translation>{n}行目 {val} は有効な日時ではありません</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/filter_dialog.py" line="346"/>
-        <source>第{n}行 {val} 不是合法的枚举选项</source>
-        <translation>{n}行目 {val} は有効な列挙オプションではありません</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/history_table.py" line="160"/>
-        <source>复制JSON</source>
-        <translation>JSONをコピー</translation>
-    </message>
-    <message>
-        <location filename="../plugins/History/history_table.py" line="211"/>
-        <source>找不到主程序 (main.py 或 metaminesweeper.exe)</source>
-        <translation>メインプログラムが見つかりません (main.py または metaminesweeper.exe)</translation>
     </message>
     <message>
         <location filename="../shared_types/enums.py" line="85"/>
@@ -2339,434 +925,140 @@ li { margin: 6px 0; }
         <translation>未初期化</translation>
     </message>
     <message>
-        <location filename="../shared_types/enums.py" line="169"/>
+        <location filename="../shared_types/enums.py" line="174"/>
         <source>win7</source>
         <translation>win7</translation>
     </message>
     <message>
-        <location filename="ui_import.py" line="169"/>
-        <source>导入录像</source>
-        <translation>リプレイインポート</translation>
-    </message>
-    <message>
-        <location filename="ui_import.py" line="170"/>
-        <source>验证程序:</source>
-        <translation>検証プログラム:</translation>
-    </message>
-    <message>
-        <location filename="ui_import.py" line="171"/>
-        <source>选择验证程序...</source>
-        <translation>検証プログラム選択...</translation>
-    </message>
-    <message>
-        <location filename="ui_import.py" line="173"/>
-        <source>录像路径:</source>
-        <translation>リプレイパス:</translation>
-    </message>
-    <message>
-        <location filename="ui_import.py" line="174"/>
-        <source>选择录像文件或文件夹...</source>
-        <translation>リプレイファイルまたはフォルダ選択...</translation>
-    </message>
-    <message>
-        <location filename="ui_import.py" line="176"/>
-        <source>选择文件夹</source>
-        <translation>フォルダ選択</translation>
-    </message>
-    <message>
-        <location filename="ui_video_control.py" line="207"/>
+        <location filename="../../uiFiles/ui_video_control.ui" line="262"/>
         <source>显示鼠标轨迹</source>
         <translation>マウス軌跡表示</translation>
     </message>
     <message>
-        <location filename="ui_video_control.py" line="208"/>
+        <location filename="../../uiFiles/ui_video_control.ui" line="294"/>
         <source>显示空</source>
         <translation>空を表示</translation>
     </message>
     <message>
-        <location filename="../dialogs/videoControl.py" line="664"/>
+        <location filename="../dialogs/videoControl.py" line="178"/>
+        <location filename="../dialogs/videoControl.py" line="630"/>
+        <location filename="../dialogs/videoControl.py" line="693"/>
         <source>录像</source>
         <translation>Replay</translation>
     </message>
     <message>
-        <location filename="../dialogs/videoControl.py" line="208"/>
+        <location filename="../dialogs/videoControl.py" line="211"/>
         <source>导出选中的录像</source>
         <translation>Export selected replays</translation>
     </message>
     <message>
-        <location filename="../dialogs/videoControl.py" line="417"/>
+        <location filename="../dialogs/videoControl.py" line="368"/>
+        <location filename="../dialogs/videoControl.py" line="425"/>
         <source>时间</source>
         <translation>時間</translation>
     </message>
     <message>
-        <location filename="../dialogs/videoControl.py" line="418"/>
+        <location filename="../dialogs/videoControl.py" line="373"/>
+        <location filename="../dialogs/videoControl.py" line="426"/>
         <source>坐标</source>
         <translation>座標</translation>
     </message>
     <message>
-        <location filename="../dialogs/videoControl.py" line="420"/>
+        <location filename="../dialogs/videoControl.py" line="384"/>
+        <location filename="../dialogs/videoControl.py" line="428"/>
         <source>类型</source>
         <translation>種類</translation>
     </message>
     <message>
-        <location filename="../dialogs/videoControl.py" line="422"/>
+        <location filename="../dialogs/videoControl.py" line="389"/>
+        <location filename="../dialogs/videoControl.py" line="430"/>
         <source>详情</source>
         <translation>詳細</translation>
     </message>
     <message>
-        <location filename="../dialogs/videoControl.py" line="751"/>
+        <location filename="../dialogs/videoControl.py" line="696"/>
+        <location filename="../dialogs/videoControl.py" line="784"/>
         <source>目录</source>
         <translation>Directory</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameScores.py" line="120"/>
-        <source>成绩</source>
-        <translation>Scores</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/gameScores.py" line="122"/>
-        <source>Space</source>
-        <translation>Space</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="87"/>
-        <source>━━━ 元扫雷 3.2.2 ━━━</source>
-        <translation>━━━ 元扫雷 3.2.2 ━━━</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="111"/>
-        <source>━━━ 元扫雷 3.3.1+ ━━━</source>
-        <translation>━━━ 元扫雷 3.3.1+ ━━━</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="117"/>
-        <source>选择道藏目录...</source>
-        <translation>道蔵ディレクトリを選択...</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="120"/>
-        <source>导入道行存档:</source>
-        <translation>道行セーブをインポート:</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="125"/>
-        <source>提示：请选择旧版安装目录下 data/plugin_data/XianNiUpgrade/ 文件夹</source>
-        <translation>ヒント：旧バージョンのインストールディレクトリ配下の data/plugin_data/XianNiUpgrade/ フォルダを選択してください</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="152"/>
-        <source>选择道藏目录</source>
-        <translation>道蔵ディレクトリを選択</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="187"/>
-        <source>&lt;style&gt;
-h2 { color: #6A1B9A; border-bottom: 2px solid #CE93D8; padding-bottom: 4px; }
-h3 { color: #8E24AA; margin-top: 16px; }
-b { color: #4A148C; }
-code { background: #F3E5F5; padding: 1px 4px; border-radius: 2px; }
-ul { margin: 4px 0; }
-li { margin: 2px 0; }
-table { border-collapse: collapse; margin: 8px 0; }
-td, th { border: 1px solid #E1BEE7; padding: 4px 10px; text-align: center; }
-th { background: #F3E5F5; color: #6A1B9A; }
-&lt;/style&gt;
-
-&lt;div style=&quot;color:#4A148C; font-style:italic; font-size:14px; line-height:1.8; padding:12px 16px; border-radius:6px; margin-bottom:16px;&quot;&gt;
-&lt;p style=&quot;margin:8px 0;&quot;&gt;顺则凡，逆则仙，只在心中一念间。&lt;br&gt;
-吾辈修士，逆天而行，与天争命。&lt;/p&gt;
-&lt;p style=&quot;margin:8px 0;&quot;&gt;扫雷一途，亦如修道——&lt;br&gt;
-步步惊心，一念生，一念死；&lt;br&gt;
-勘破迷障，洞悉本源，方得超脱。&lt;/p&gt;
-&lt;p style=&quot;margin:8px 0;&quot;&gt;今有《仙逆》之法则，立此天地道统：&lt;br&gt;
-胜则增道行，积修为，破境界，证长生；&lt;br&gt;
-败则归凡尘，从头越，砺道心。&lt;/p&gt;
-&lt;p style=&quot;margin:8px 0; text-align:right;&quot;&gt;—— 道不可须臾离也&lt;/p&gt;
-&lt;/div&gt;
-
-&lt;h2&gt;📜 天地法则 · 修仙要义&lt;/h2&gt;
-
-&lt;h3&gt;一、道行修为&lt;/h3&gt;
-&lt;p&gt;每局&lt;b&gt;扫雷胜利&lt;/b&gt;（游戏状态转为胜利）后获得道行经验。经验累计提升境界等级，共&lt;b&gt;100级&lt;/b&gt;：&lt;/p&gt;
-&lt;table&gt;
-&lt;tr&gt;&lt;th&gt;等级&lt;/th&gt;&lt;th&gt;境界名称&lt;/th&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.0&lt;/td&gt;&lt;td&gt;凡人&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.1-15&lt;/td&gt;&lt;td&gt;凝气一层 ~ 凝气十五层&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.16-19&lt;/td&gt;&lt;td&gt;筑基初期 ~ 筑基大圆满&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.20-23&lt;/td&gt;&lt;td&gt;结丹初期 ~ 结丹大圆满&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.24-27&lt;/td&gt;&lt;td&gt;元婴初期 ~ 元婴大圆满&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.28-31&lt;/td&gt;&lt;td&gt;化神初期 ~ 化神大圆满&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.32-35&lt;/td&gt;&lt;td&gt;婴变初期 ~ 婴变大圆满&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.36-39&lt;/td&gt;&lt;td&gt;问鼎初期 ~ 问鼎大圆满&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.40-41&lt;/td&gt;&lt;td&gt;阴虚 ~ 阳实&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.42-45&lt;/td&gt;&lt;td&gt;窥涅初期 ~ 窥涅大圆满&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.46-49&lt;/td&gt;&lt;td&gt;净涅初期 ~ 净涅大圆满&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.50-53&lt;/td&gt;&lt;td&gt;碎涅初期 ~ 碎涅大圆满&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.54-58&lt;/td&gt;&lt;td&gt;天人一衰 ~ 天人五衰&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.59-62&lt;/td&gt;&lt;td&gt;空涅初期 ~ 空涅大圆满&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.63-66&lt;/td&gt;&lt;td&gt;空灵初期 ~ 空灵大圆满&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.67-79&lt;/td&gt;&lt;td&gt;空玄初期 ~ 空玄九劫&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.80-83&lt;/td&gt;&lt;td&gt;空劫初期 ~ 空劫大圆满&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.84-88&lt;/td&gt;&lt;td&gt;大尊 ~ 大天尊&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.89-100&lt;/td&gt;&lt;td&gt;踏天一桥 ~ 煌天境&lt;/td&gt;&lt;/tr&gt;
-&lt;/table&gt;
-
-&lt;h3&gt;二、经验计算公式&lt;/h3&gt;
-
-&lt;p&gt;&lt;b&gt;基础经验&lt;/b&gt;（所有模式/难度均有效）：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;若雷密度 ≤ 80％（标准/Win7/弱无猜）或 ≤ 30％（经典无猜/强无猜）：&lt;br&gt;
-  &lt;code&gt;基础 = k × 1.08^(雷数/格数 × 341) × min(行,列)^1.2 × max(行,列)^1.6 / 17411&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;其余情况：基础 = 0&lt;/li&gt;
-&lt;li&gt;k 为模式系数：标准=1、Win7=0.8、经典无猜=0.2、强无猜=0.25、弱无猜=2，其他=0（无经验）&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;&lt;b&gt;稀有局面经验&lt;/b&gt;（仅标准模式·标准难度）：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;统计 3BV、Op、Isl、Cell1~Cell8 共 11 个指标在分布中的罕见程度&lt;/li&gt;
-&lt;li&gt;对每个指标，取 &lt;code&gt;p = min(P(X≤v), P(X≥v))&lt;/code&gt;（双向累积概率），&lt;br&gt;
-  累加 &lt;code&gt;(0.5 / p)^1.2&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;高级：&lt;code&gt;稀有经验 = 累加值&lt;/code&gt;；中级：&lt;code&gt;累加值 / 8&lt;/code&gt;；初级：&lt;code&gt;累加值 / 100&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;&lt;b&gt;竞速经验&lt;/b&gt;（仅标准模式·标准难度）：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;初级：&lt;code&gt;(1/100) × (10/rtime)^3.5&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;中级：&lt;code&gt;(1/8) × (60/rtime)^3.5&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;高级：&lt;code&gt;(240/rtime)^3.5&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;&lt;b&gt;效率经验&lt;/b&gt;（仅标准模式·标准难度）：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;效率指标 &lt;code&gt;IOE = 3BV / (lefts + rights + chordings)&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;初级：IOE ≥ 0.95 时 &lt;code&gt;IOE^3.5&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;中级：IOE ≥ 0.9 时 &lt;code&gt;10 × IOE^4&lt;/code&gt;（标雷）/ &lt;code&gt;20 × IOE^5&lt;/code&gt;（盲扫）&lt;/li&gt;
-&lt;li&gt;高级：IOE ≥ 0.8 时 &lt;code&gt;1 × IOE^20&lt;/code&gt;（标雷）/ &lt;code&gt;1200 × IOE^50&lt;/code&gt;（盲扫）&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;&lt;b&gt;总经验&lt;/b&gt; = 基础 + 稀有 + 竞速 + 效率，上限 99999/局。&lt;/p&gt;
-
-&lt;h3&gt;三、多修分身&lt;/h3&gt;
-&lt;p&gt;插件支持&lt;b&gt;多玩家标识&lt;/b&gt;。每局游戏会根据主标识独立计算等级和道行。修改标识将自动切换对应玩家各自的修行数据。&lt;/p&gt;
-
-&lt;h3&gt;四、吸收灵气&lt;/h3&gt;
-&lt;p&gt;可通过导入其他扫雷版本的录像获得经验：&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;点击「吸收灵气」按钮&lt;/li&gt;
-&lt;li&gt;选择对应版本的 &lt;b&gt;exe 校验程序&lt;/b&gt;（如 metasweeper.exe）&lt;/li&gt;
-&lt;li&gt;选择 &lt;b&gt;录像目录&lt;/b&gt;（replay 文件夹）&lt;/li&gt;
-&lt;li&gt;插件自动校验 exe MD5 → 运行 exe 生成报告 → 解析有效录像 → 去重后加经验&lt;/li&gt;
-&lt;/ol&gt;
-&lt;p&gt;目前支持的版本：&lt;/p&gt;
-&lt;table&gt;
-&lt;tr&gt;&lt;th&gt;版本&lt;/th&gt;&lt;th&gt;MD5&lt;/th&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Metasweeper 3.2.2&lt;/td&gt;&lt;td&gt;&lt;code&gt;3271d11bab9afc8b0a2b9546e13d46cd&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
-&lt;/table&gt;
-
-&lt;h3&gt;五、存档说明&lt;/h3&gt;
-&lt;p&gt;存档文件 &lt;code&gt;player_data.dat&lt;/code&gt; 保存在插件数据目录，包含多玩家信息、修行日志和已导入录像记录（最多保存 1000 条）。不可轻易删除，否则只能在下个版本中用“吸收灵气”重新导入录像。&lt;/p&gt;
-</source>
-        <translation>&lt;style&gt;
-h2 { color: #6A1B9A; border-bottom: 2px solid #CE93D8; padding-bottom: 4px; }
-h3 { color: #8E24AA; margin-top: 16px; }
-b { color: #4A148C; }
-code { background: #F3E5F5; padding: 1px 4px; border-radius: 2px; }
-ul { margin: 4px 0; }
-li { margin: 2px 0; }
-table { border-collapse: collapse; margin: 8px 0; }
-td, th { border: 1px solid #E1BEE7; padding: 4px 10px; text-align: center; }
-th { background: #F3E5F5; color: #6A1B9A; }
-&lt;/style&gt;
-
-&lt;div style=&quot;color:#4A148C; font-style:italic; font-size:14px; line-height:1.8; padding:12px 16px; border-radius:6px; margin-bottom:16px;&quot;&gt;
-&lt;p style=&quot;margin:8px 0;&quot;&gt;順ならば凡、逆ならば仙、ただ心の中の一念のみ。&lt;br&gt;
-我ら修行者は天に逆らって歩み、天命と争う。&lt;/p&gt;
-&lt;p style=&quot;margin:8px 0;&quot;&gt;マインスイーパもまた道の修行の如し——&lt;br&gt;
-一歩一歩が胸を騒がせ、一念に生、一念に死す；&lt;br&gt;
-迷いを打ち破り、本源を見極めてこそ超脱に至る。&lt;/p&gt;
-&lt;p style=&quot;margin:8px 0;&quot;&gt;今《仙逆》の法則をもって、この天地の道統を立てる：&lt;br&gt;
-勝てば道行を積み、修業を積み、境界を破り、長生を証す；&lt;br&gt;
-敗れれば凡塵に帰り、再び立ち上がり、道心を鍛える。&lt;/p&gt;
-&lt;p style=&quot;margin:8px 0; text-align:right;&quot;&gt;—— 道は須臾たりとも離れべからず&lt;/p&gt;
-&lt;/div&gt;
-
-&lt;h2&gt;📜 天地の法則 · 修仙の要義&lt;/h2&gt;
-
-&lt;h3&gt;一、道行と修業&lt;/h3&gt;
-&lt;p&gt;毎局&lt;b&gt;マインスイーパ勝利&lt;/b&gt;（ゲーム状態が勝利に転じたとき）で道行経験値を獲得。経験値が溜まると境界レベルが上がり、全&lt;b&gt;100レベル&lt;/b&gt;：&lt;/p&gt;
-&lt;table&gt;
-&lt;tr&gt;&lt;th&gt;レベル&lt;/th&gt;&lt;th&gt;境界名&lt;/th&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.0&lt;/td&gt;&lt;td&gt;凡人&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.1-15&lt;/td&gt;&lt;td&gt;凝気一層 ~ 凝気十五層&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.16-19&lt;/td&gt;&lt;td&gt;筑基初期 ~ 筑基大円満&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.20-23&lt;/td&gt;&lt;td&gt;結丹初期 ~ 結丹大円満&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.24-27&lt;/td&gt;&lt;td&gt;元嬰初期 ~ 元嬰大円満&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.28-31&lt;/td&gt;&lt;td&gt;化神初期 ~ 化神大円満&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.32-35&lt;/td&gt;&lt;td&gt;嬰変初期 ~ 嬰変大円満&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.36-39&lt;/td&gt;&lt;td&gt;問鼎初期 ~ 問鼎大円満&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.40-41&lt;/td&gt;&lt;td&gt;陰虚 ~ 陽実&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.42-45&lt;/td&gt;&lt;td&gt;窺涅初期 ~ 窺涅大円満&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.46-49&lt;/td&gt;&lt;td&gt;浄涅初期 ~ 浄涅大円満&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.50-53&lt;/td&gt;&lt;td&gt;砕涅初期 ~ 砕涅大円満&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.54-58&lt;/td&gt;&lt;td&gt;天人一衰 ~ 天人五衰&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.59-62&lt;/td&gt;&lt;td&gt;空涅初期 ~ 空涅大円満&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.63-66&lt;/td&gt;&lt;td&gt;空霊初期 ~ 空霊大円満&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.67-79&lt;/td&gt;&lt;td&gt;空玄初期 ~ 空玄九劫&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.80-83&lt;/td&gt;&lt;td&gt;空劫初期 ~ 空劫大円満&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.84-88&lt;/td&gt;&lt;td&gt;大尊 ~ 大天尊&lt;/td&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Lv.89-100&lt;/td&gt;&lt;td&gt;踏天の一橋 ~ 煌天境&lt;/td&gt;&lt;/tr&gt;
-&lt;/table&gt;
-
-&lt;h3&gt;二、経験値計算式&lt;/h3&gt;
-
-&lt;p&gt;&lt;b&gt;基礎経験値&lt;/b&gt;（全モード・難易度で有効）：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;雷密度が ≤ 80％（標準/Win7/弱無猜）または ≤ 30％（古典無猜/強無猜）の場合：&lt;br&gt;
-  &lt;code&gt;基礎 = k × 1.08^(雷数/マス数 × 341) × min(行,列)^1.2 × max(行,列)^1.6 / 17411&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;それ以外：基礎 = 0&lt;/li&gt;
-&lt;li&gt;k はモード係数：標準=1、Win7=0.8、古典無猜=0.2、強無猜=0.25、弱無猜=2、その他=0（経験値なし）&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;&lt;b&gt;レア局面経験値&lt;/b&gt;（標準モード・標準難易度のみ）：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;3BV、Op、Isl、Cell1~Cell8 の計11指標の分布における希少度を集計&lt;/li&gt;
-&lt;li&gt;各指標について &lt;code&gt;p = min(P(X≤v), P(X≥v))&lt;/code&gt;（両側累積確率）をとり、&lt;br&gt;
-  &lt;code&gt;(0.5 / p)^1.2&lt;/code&gt; を累加&lt;/li&gt;
-&lt;li&gt;上級：&lt;code&gt;希少経験 = 累計値&lt;/code&gt;；中級：&lt;code&gt;累計値 / 8&lt;/code&gt;；初級：&lt;code&gt;累計値 / 100&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;&lt;b&gt;競速経験値&lt;/b&gt;（標準モード・標準難易度のみ）：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;初級：&lt;code&gt;(1/100) × (10/rtime)^3.5&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;中級：&lt;code&gt;(1/8) × (60/rtime)^3.5&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;上級：&lt;code&gt;(240/rtime)^3.5&lt;/code&gt;&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;&lt;b&gt;効率経験値&lt;/b&gt;（標準モード・標準難易度のみ）：&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;効率指標 &lt;code&gt;IOE = 3BV / (lefts + rights + chordings)&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;初級：IOE ≥ 0.95 のとき &lt;code&gt;IOE^3.5&lt;/code&gt;&lt;/li&gt;
-&lt;li&gt;中級：IOE ≥ 0.9 のとき &lt;code&gt;10 × IOE^4&lt;/code&gt;（旗付け）/ &lt;code&gt;20 × IOE^5&lt;/code&gt;（ブラインド）&lt;/li&gt;
-&lt;li&gt;上級：IOE ≥ 0.8 のとき &lt;code&gt;1 × IOE^20&lt;/code&gt;（旗付け）/ &lt;code&gt;1200 × IOE^50&lt;/code&gt;（ブラインド）&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;&lt;b&gt;総経験値&lt;/b&gt; = 基礎 + 希少 + 競速 + 効率、上限 99999/局。&lt;/p&gt;
-
-&lt;h3&gt;三、多修分身&lt;/h3&gt;
-&lt;p&gt;プラグインは&lt;b&gt;複数プレイヤー識別子&lt;/b&gt;に対応。毎局、主識別子に基づいてレベルと道行を独立に計算します。識別子を変更すると、そのプレイヤーの修行データに自動的に切り替わります。&lt;/p&gt;
-
-&lt;h3&gt;四、霊気吸収&lt;/h3&gt;
-&lt;p&gt;他バージョンのマインスイーパ録画をインポートして経験値を得られます：&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;「霊気吸収」ボタンをクリック&lt;/li&gt;
-&lt;li&gt;対応バージョンの &lt;b&gt;exe 検証プログラム&lt;/b&gt; を選択（例：metasweeper.exe）&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;録画ディレクトリ&lt;/b&gt;（replay フォルダ）を選択&lt;/li&gt;
-&lt;li&gt;プラグインが自動で exe MD5 を検証 → exe を実行してレポート生成 → 有効な録画を解析 → 重複排除して経験値追加&lt;/li&gt;
-&lt;/ol&gt;
-&lt;p&gt;現在対応しているバージョン：&lt;/p&gt;
-&lt;table&gt;
-&lt;tr&gt;&lt;th&gt;バージョン&lt;/th&gt;&lt;th&gt;MD5&lt;/th&gt;&lt;/tr&gt;
-&lt;tr&gt;&lt;td&gt;Metasweeper 3.2.2&lt;/td&gt;&lt;td&gt;&lt;code&gt;3271d11bab9afc8b0a2b9546e13d46cd&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
-&lt;/table&gt;
-
-&lt;h3&gt;五、セーブデータの説明&lt;/h3&gt;
-&lt;p&gt;セーブファイル &lt;code&gt;player_data.dat&lt;/code&gt; はプラグインのデータディレクトリに保存され、複数プレイヤー情報、修行ログ、インポート済み録画記録（最大1000件）を含みます。軽々に削除しないでください。削除すると次バージョンで「霊気吸収」により録画を再インポートするしかありません。&lt;/p&gt;</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="517"/>
-        <source>3.2.2 验证失败，查看日志</source>
-        <translation>3.2.2 検証に失敗しました。ログを確認してください</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="519"/>
-        <source>3.2.2 没有新的灵箓</source>
-        <translation>3.2.2 新しい霊符はありません</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="523"/>
-        <source>3.2.2 新增 %1 道灵箓，获 %2 道行</source>
-        <translation>3.2.2 霊符を%1枚吸収し、道行%2を獲得しました</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="530"/>
-        <source>3.3.1+ 未找到有效道藏</source>
-        <translation>3.3.1+ 有効な道蔵が見つかりませんでした</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="533"/>
-        <source>导入道藏</source>
-        <translation>道蔵をインポート</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="533"/>
-        <source>发现 %1 位道友，共 %2 道行，确认导入？</source>
-        <translation>%1人の道友、合計%2の道行を見つけました。インポートしますか？</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="541"/>
-        <source>3.3.1+ 导入 %1 位道友，获 %2 道行</source>
-        <translation>3.3.1+ 道友%1人をインポートし、道行%2を獲得しました</translation>
-    </message>
-    <message>
-        <location filename="../plugins/XianNiUpgrade/widgets.py" line="544"/>
-        <source>请填写至少一种吸收方式</source>
-        <translation>吸収方法を少なくとも1つ指定してください</translation>
-    </message>
-    <message>
-        <location filename="../shared_types/enums.py" line="167"/>
+        <location filename="../shared_types/enums.py" line="172"/>
         <source>UPK</source>
         <translation>UPK</translation>
     </message>
     <message>
-        <location filename="../plugins/History/main_widget.py" line="147"/>
-        <source>计算列</source>
-        <translation>計算列</translation>
+        <location filename="../plugin_sdk/config_types/base_config.py" line="170"/>
+        <location filename="../plugin_sdk/config_types/base_config.py" line="172"/>
+        <location filename="../plugin_sdk/config_types/base_config.py" line="173"/>
+        <source>该值无效</source>
+        <translation>無効な値</translation>
     </message>
     <message>
-        <location filename="../plugins/History/history_table.py" line="159"/>
-        <source>导出录像</source>
-        <translation>録画をエクスポート</translation>
+        <location filename="../plugin_sdk/config_types/path_config.py" line="65"/>
+        <source>选择目录</source>
+        <translation>ディレクトリを選択</translation>
     </message>
+    <message>
+        <location filename="../plugin_sdk/config_types/text_config.py" line="66"/>
+        <source>复制</source>
+        <translation>コピー</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/config_widget.py" line="180"/>
+        <source>插件</source>
+        <translation>プラグイン</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/gameAdvancedSettings.py" line="64"/>
+        <location filename="../dialogs/gameAdvancedSettings.py" line="76"/>
+        <source>允许 %1</source>
+        <translation>%1 を許可&gt;</translation>
+    </message>
+    <message>
+                <source>此插件无自定义配置</source>
+                <translation>このプラグインにはカスタム設定がありません。</translation>
+            </message>
+
 </context>
 <context>
     <name>LogViewerDialog</name>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="656"/>
+        <location filename="../plugin_manager/main_window.py" line="1362"/>
         <source>日志查看</source>
         <translation>ログ表示</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="679"/>
+        <location filename="../plugin_manager/main_window.py" line="1386"/>
         <source>日志源:</source>
         <translation>ログソース:</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="682"/>
+        <location filename="../plugin_manager/main_window.py" line="1389"/>
         <source>主进程</source>
         <translation>メインプロセス</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="684"/>
+        <location filename="../plugin_manager/main_window.py" line="1391"/>
         <source>插件: {name}</source>
         <translation>プラグイン: {name}</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="692"/>
+        <location filename="../plugin_manager/main_window.py" line="1399"/>
         <source>等级:</source>
         <translation>レベル:</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="703"/>
+        <location filename="../plugin_manager/main_window.py" line="1410"/>
         <source>自动滚动</source>
         <translation>自動スクロール</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="709"/>
+        <location filename="../plugin_manager/main_window.py" line="1416"/>
         <source>显示来源</source>
         <translation>ソース表示</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="715"/>
+        <location filename="../plugin_manager/main_window.py" line="1422"/>
         <source>清空</source>
         <translation>クリア</translation>
     </message>
@@ -2774,648 +1066,2031 @@ th { background: #F3E5F5; color: #6A1B9A; }
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="ui_main_board.py" line="632"/>
+        <location filename="../../uiFiles/main_board.ui" line="101"/>
         <source>元扫雷</source>
         <translation>Metasweeper</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="633"/>
+        <location filename="../../uiFiles/main_board.ui" line="677"/>
         <source>游戏</source>
         <translation>ゲーム</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="640"/>
+        <location filename="../../uiFiles/main_board.ui" line="781"/>
         <source>导出</source>
         <translation>エクスポート</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="634"/>
+        <location filename="../../uiFiles/main_board.ui" line="701"/>
         <source>设置</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="635"/>
+        <location filename="../../uiFiles/main_board.ui" line="711"/>
         <source>语言</source>
         <translation>言語</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="636"/>
+        <location filename="../../uiFiles/main_board.ui" line="733"/>
         <source>帮助</source>
         <translation>ヘルプ</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="637"/>
+        <location filename="../../uiFiles/main_board.ui" line="752"/>
         <source>查看</source>
         <translation>表示</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="642"/>
+        <location filename="../../uiFiles/main_board.ui" line="809"/>
         <source>新游戏</source>
         <translation>新規ゲーム</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="643"/>
+        <location filename="../../uiFiles/main_board.ui" line="826"/>
         <source>初级</source>
         <translation>初級</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="644"/>
+        <location filename="../../uiFiles/main_board.ui" line="843"/>
         <source>中级</source>
         <translation>中級</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="645"/>
+        <location filename="../../uiFiles/main_board.ui" line="857"/>
         <source>高级</source>
         <translation>上級</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="646"/>
+        <location filename="../../uiFiles/main_board.ui" line="871"/>
         <source>自定义</source>
         <translation>カスタム</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="647"/>
+        <location filename="../../uiFiles/main_board.ui" line="885"/>
         <source>退出</source>
         <translation>終了</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="648"/>
+        <location filename="../../uiFiles/main_board.ui" line="899"/>
         <source>游戏设置</source>
         <translation>ゲーム設定</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="649"/>
+        <location filename="../../uiFiles/main_board.ui" line="913"/>
         <source>关于</source>
         <translation>バージョン情報</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="650"/>
+        <location filename="../../uiFiles/main_board.ui" line="927"/>
         <source>快捷键设置</source>
         <translation>ショートカット設定</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="651"/>
+        <location filename="../../uiFiles/main_board.ui" line="941"/>
         <source>打开</source>
         <translation>開く</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="652"/>
+        <location filename="../../uiFiles/main_board.ui" line="1007"/>
         <source>鼠标设置</source>
         <translation>マウス設定</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="653"/>
+        <location filename="../../uiFiles/main_board.ui" line="1073"/>
         <source>保存</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="654"/>
+        <location filename="../../uiFiles/main_board.ui" line="1081"/>
         <source>回放</source>
         <translation>リプレイ</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="655"/>
+        <location filename="../../uiFiles/main_board.ui" line="1089"/>
         <source>检查更新</source>
         <translation>更新確認</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="656"/>
+        <location filename="../../uiFiles/main_board.ui" line="1103"/>
         <source>录像目录</source>
         <translation>リプレイフォルダ</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="657"/>
+        <location filename="../../uiFiles/main_board.ui" line="1120"/>
         <source>设置目录</source>
         <translation>設定フォルダ</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="658"/>
+        <location filename="../../uiFiles/main_board.ui" line="1131"/>
         <source>成就</source>
         <translation>実績</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="659"/>
+        <location filename="../../uiFiles/main_board.ui" line="1145"/>
         <source>个人纪录</source>
         <translation>個人記録</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="660"/>
+        <location filename="../../uiFiles/main_board.ui" line="1159"/>
         <source>插件</source>
         <translation>プラグイン</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="661"/>
+        <location filename="../../uiFiles/main_board.ui" line="1167"/>
         <source>高级设置</source>
         <translation>詳細設定</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="662"/>
+        <location filename="../../uiFiles/main_board.ui" line="1195"/>
         <source>Arbiter dat</source>
         <translation>Arbiter dat</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="375"/>
+        <location filename="../../uiFiles/main_board.ui" line="774"/>
+        <location filename="../mainWindowGUIImportExport.py" line="239"/>
+        <location filename="../mainWindowGUIImportExport.py" line="398"/>
+        <location filename="../mainWindowGUIImportExport.py" line="406"/>
         <source>导入</source>
         <translation>インポート</translation>
     </message>
     <message>
-        <location filename="../main.py" line="219"/>
-        <source>插件管理器</source>
-        <translation>プラグインマネージャ</translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="204"/>
-        <source>找不到 plugin_manager.exe：
-{path}
-
-插件将被禁用。</source>
-        <translation>plugin_manager.exe が見つかりません:
-{path}
-
-プラグインは無効になります。</translation>
-    </message>
-    <message>
-        <location filename="../main.py" line="219"/>
-        <source>启动 plugin_manager 失败：
-{err}</source>
-        <translation>plugin_manager の起動に失敗:
-{err}</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="403"/>
+        <location filename="../mainWindowGUIImportExport.py" line="199"/>
+        <location filename="../mainWindowGUIImportExport.py" line="212"/>
+        <location filename="../mainWindowGUIImportExport.py" line="217"/>
+        <location filename="../mainWindowGUIImportExport.py" line="234"/>
+        <location filename="../mainWindowGUIImportExport.py" line="389"/>
+        <location filename="../mainWindowGUIImportExport.py" line="437"/>
         <source>导入失败</source>
         <translation>インポート失敗</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="165"/>
-        <source>路径不存在</source>
-        <translation>パスが存在しません</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="178"/>
-        <source>无法读取验证程序</source>
-        <translation>検証プログラムが読めません</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="183"/>
-        <source>未知的验证程序版本</source>
-        <translation>未知の検証プログラムバージョン</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="200"/>
-        <source>验证失败</source>
-        <translation>検証失敗</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="205"/>
-        <source>没有新的录像需要导入</source>
-        <translation>インポートする新しいリプレイはありません</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="224"/>
-        <source>成功导入 {n} 条录像</source>
-        <translation>{n} 個のリプレイをインポートしました</translation>
-    </message>
-    <message>
-        <location filename="../mainWindowGUIImportExport.py" line="384"/>
+        <location filename="../mainWindowGUIImportExport.py" line="260"/>
+        <location filename="../mainWindowGUIImportExport.py" line="418"/>
         <source>导入成功</source>
         <translation>インポート成功</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="350"/>
+        <location filename="../mainWindowGUIImportExport.py" line="380"/>
         <source>选择旧版 stats.dat</source>
         <translation>旧版 stats.dat を選択</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="350"/>
+        <location filename="../mainWindowGUIImportExport.py" line="382"/>
         <source>DAT 文件 (stats.dat *.dat);;所有文件 (*)</source>
         <translation>DAT ファイル (stats.dat *.dat);;すべてのファイル (*)</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="360"/>
+        <location filename="../mainWindowGUIImportExport.py" line="390"/>
         <source>不能导入当前正在使用的 stats.dat</source>
         <translation>現在使用中の stats.dat はインポートできません</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="368"/>
+        <location filename="../mainWindowGUIImportExport.py" line="399"/>
         <source>旧版 stats.dat 中没有有效记录</source>
         <translation>旧版 stats.dat に有効な記録がありません</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="375"/>
+        <location filename="../mainWindowGUIImportExport.py" line="407"/>
         <source>共 {n} 条记录，全部与当前重复</source>
         <translation>{n} 件の記録、すべて重複</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="381"/>
+        <location filename="../mainWindowGUIImportExport.py" line="412"/>
         <source>成功导入 {n} 条记录</source>
         <translation>{n} 件の記録をインポートしました</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="383"/>
+        <location filename="../mainWindowGUIImportExport.py" line="415"/>
         <source>，跳过 {n} 条重复</source>
         <translation>、{n} 件の重複をスキップ</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="403"/>
+        <location filename="../mainWindowGUIImportExport.py" line="438"/>
         <source>不支持的 stats.dat 版本 (v{ver})，请升级程序</source>
         <translation>未対応の stats.dat バージョン (v{ver})、アップグレードしてください</translation>
     </message>
     <message>
+        <location filename="../mainWindowGUIImportExport.py" line="489"/>
+        <location filename="../mainWindowGUIImportExport.py" line="529"/>
+        <location filename="../mainWindowGUIImportExport.py" line="542"/>
+        <location filename="../mainWindowGUIImportExport.py" line="582"/>
+        <location filename="../mainWindowGUIImportExport.py" line="589"/>
         <location filename="../mainWindowGUIImportExport.py" line="631"/>
+        <location filename="../mainWindowGUIImportExport.py" line="640"/>
         <source>导出失败</source>
         <translation>エクスポート失敗</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="578"/>
+        <location filename="../mainWindowGUIImportExport.py" line="490"/>
+        <location filename="../mainWindowGUIImportExport.py" line="543"/>
+        <location filename="../mainWindowGUIImportExport.py" line="590"/>
         <source>stats.dat 不存在或为空</source>
         <translation>stats.dat が存在しないか空です</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="468"/>
+        <location filename="../mainWindowGUIImportExport.py" line="498"/>
         <source>导出 Arbiter Textstats CSV（全部）</source>
         <translation>Arbiter Textstats CSV をエクスポート（すべて）</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="468"/>
+        <location filename="../mainWindowGUIImportExport.py" line="501"/>
         <source>Textstats CSV 文件 (*.csv)</source>
         <translation>Textstats CSV ファイル (*.csv)</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="475"/>
+        <location filename="../mainWindowGUIImportExport.py" line="506"/>
         <source>导出 Arbiter Stats CSV</source>
         <translation>Arbiter Stats CSV をエクスポート</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="475"/>
+        <location filename="../mainWindowGUIImportExport.py" line="509"/>
         <source>Stats CSV 文件 (*.csv)</source>
         <translation>Stats CSV ファイル (*.csv)</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="623"/>
+        <location filename="../mainWindowGUIImportExport.py" line="530"/>
+        <location filename="../mainWindowGUIImportExport.py" line="577"/>
+        <source>导出 CSV 失败：{error}</source>
+        <translation>CSV エクスポート失敗: {error}</translation>
+    </message>
+    <message>
+        <location filename="../mainWindowGUIImportExport.py" line="546"/>
+        <source>选择 CSV 导出目录</source>
+        <translation>CSV 出力先を選択</translation>
+    </message>
+    <message>
+        <location filename="../mainWindowGUIImportExport.py" line="555"/>
+        <source>确认覆盖</source>
+        <translation>上書きの確認</translation>
+    </message>
+    <message>
+        <location filename="../mainWindowGUIImportExport.py" line="556"/>
+        <source>以下文件已存在，是否覆盖？
+{paths}</source>
+        <translation>次のファイルは既に存在します。上書きしますか？
+{paths}</translation>
+    </message>
+    <message>
+        <location filename="../mainWindowGUIImportExport.py" line="571"/>
+        <source>{path}：{n} 条记录</source>
+        <translation>{path}：{n} 件</translation>
+    </message>
+    <message>
+        <location filename="../mainWindowGUIImportExport.py" line="579"/>
+        <source>已导出：</source>
+        <translation>エクスポート済み：</translation>
+    </message>
+    <message>
+        <location filename="../mainWindowGUIImportExport.py" line="581"/>
+        <source>未导出：</source>
+        <translation>未エクスポート：</translation>
+    </message>
+    <message>
+        <location filename="../mainWindowGUIImportExport.py" line="632"/>
         <source>未找到有效的记录</source>
         <translation>有効な記録が見つかりません</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="646"/>
+        <location filename="../mainWindowGUIImportExport.py" line="533"/>
+        <location filename="../mainWindowGUIImportExport.py" line="584"/>
+        <location filename="../mainWindowGUIImportExport.py" line="654"/>
         <source>导出成功</source>
         <translation>エクスポート成功</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="646"/>
+        <location filename="../mainWindowGUIImportExport.py" line="39"/>
+        <location filename="../mainWindowGUIImportExport.py" line="59"/>
+        <source>导出全部 CSV</source>
+        <translation>すべてのCSVをエクスポート</translation>
+    </message>
+    <message>
+        <location filename="../mainWindowGUIImportExport.py" line="534"/>
+        <location filename="../mainWindowGUIImportExport.py" line="655"/>
         <source>已导出 {n} 条记录到
 {path}</source>
         <translation>{n} 件の記録をエクスポートしました
 {path}</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="584"/>
+        <location filename="../mainWindowGUIImportExport.py" line="597"/>
         <source>导出 meta.all.dat</source>
         <translation>meta.all.dat をエクスポート</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="584"/>
+        <location filename="../mainWindowGUIImportExport.py" line="599"/>
         <source>Meta All DAT 文件 (*.all.dat)</source>
         <translation>Meta All DAT ファイル (*.all.dat)</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="591"/>
+        <location filename="../mainWindowGUIImportExport.py" line="604"/>
         <source>导出 meta.dat</source>
         <translation>meta.dat をエクスポート</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="591"/>
+        <location filename="../mainWindowGUIImportExport.py" line="606"/>
         <source>Meta DAT 文件 (*.dat)</source>
         <translation>Meta DAT ファイル (*.dat)</translation>
     </message>
     <message>
-        <location filename="../mainWindowGUIImportExport.py" line="631"/>
+        <location filename="../mainWindowGUIImportExport.py" line="641"/>
         <source>未找到记录</source>
         <translation>記録が見つかりません</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="1559"/>
+        <location filename="../mineSweeperGUI.py" line="1640"/>
         <source>粘贴失败</source>
         <translation>貼り付け失敗</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="1559"/>
+        <location filename="../mineSweeperGUI.py" line="1641"/>
         <source>剪贴板内容无法识别为扫雷局面</source>
         <translation>クリップボードの内容がマインスイーパ盤面として認識できません</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="638"/>
+        <location filename="../../uiFiles/main_board.ui" line="770"/>
         <source>数据</source>
         <translation>データ</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="641"/>
+        <location filename="../../uiFiles/main_board.ui" line="790"/>
         <source>复制局面</source>
         <translation>局面をコピー</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="663"/>
+        <location filename="../../uiFiles/main_board.ui" line="1308"/>
         <source>局面数组</source>
         <translation>局面配列</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="664"/>
+        <location filename="../../uiFiles/main_board.ui" line="1319"/>
         <source>.board 文件（ascii）</source>
         <translation>.boardファイル（ascii）</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="665"/>
+        <location filename="../../uiFiles/main_board.ui" line="1330"/>
         <source>.board 文件（emoji）</source>
         <translation>.boardファイル（emoji）</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="666"/>
+        <location filename="../../uiFiles/main_board.ui" line="1341"/>
         <source>局面图片（png）</source>
         <translation>局面画像（png）</translation>
     </message>
     <message>
-        <location filename="ui_main_board.py" line="667"/>
+        <location filename="../../uiFiles/main_board.ui" line="1352"/>
         <source>局面图片（svg）</source>
         <translation>局面画像（svg）</translation>
     </message>
 </context>
 <context>
-    <name>PluginManagerWindow</name>
+    <name>PluginDownloadDialog</name>
+    <message><source>不能读取 ZIP 文件，压缩包可能已损坏。</source><translation>ZIP ファイルを読み込めませんでした。アーカイブが破損している可能性があります。</translation></message>
+    <message><source>ZIP 必须包含一个带有 __init__.py 的插件包。</source><translation>ZIP に __init__.py を含むプラグインパッケージが 1 つ必要です。</translation></message>
+    <message><source>无法从 ZIP 中确定有效的插件目录名。</source><translation>ZIP から有効なプラグインフォルダー名を取得できませんでした。</translation></message>
+    <message><source>仅支持读取 GitHub 和 Gitee 仓库的 README。</source><translation>GitHub と Gitee のリポジトリの README を読み込めます。</translation></message>
+    <message><source>托管平台返回了意外的 README 响应。</source><translation>ホスティングサービスから予期しない README 応答が返されました。</translation></message>
+    <message><source>README 文件超过 1 MiB 或响应超过大小限制。</source><translation>README が 1 MiB を超えているか、応答がサイズ上限を超えています。</translation></message>
+    <message><source>无法识别 README 所在的仓库分支。</source><translation>README があるブランチを特定できませんでした。</translation></message>
+    <message><source>README 不是有效的 UTF-8 文本。</source><translation>README が有効な UTF-8 テキストではありません。</translation></message>
+    <message><source>无法解析 GitHub README 响应。</source><translation>GitHub の README 応答を解析できませんでした。</translation></message>
+    <message><source>无法读取 Gitee 仓库的版本标签。</source><translation>Gitee リポジトリのバージョンタグを読み込めませんでした。</translation></message>
     <message>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="57"/>
+        <source>自动识别</source>
+        <translation>自動判別</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="77"/>
+        <source>托管平台</source>
+        <translation>ホスティングサービス</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="48"/>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="89"/>
+        <source>下载插件</source>
+        <translation>プラグインをダウンロード</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="63"/>
+        <source>获取标签</source>
+        <translation>タグを取得</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="78"/>
+        <source>仓库链接</source>
+        <translation>リポジトリ URL</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="94"/>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="165"/>
+        <source>关闭</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="144"/>
+        <source>取消</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="129"/>
+        <source>正在获取标签...</source>
+        <translation>タグを取得中...</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="135"/>
+        <source>正在下载并安装...</source>
+        <translation>ダウンロードしてインストール中...</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="168"/>
+        <source>操作失败：{error}</source>
+        <translation>操作に失敗しました: {error}</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="170"/>
+        <source>已取消。</source>
+        <translation>キャンセルしました。</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="174"/>
+        <source>此仓库没有可用的标签。</source>
+        <translation>このリポジトリにはタグがありません。</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="178"/>
+        <source>已安装到 {path}。重启插件管理器后生效。</source>
+        <translation>{path} にインストールしました。プラグインマネージャーを再起動すると有効になります。</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_download_dialog.py" line="191"/>
+        <source>正在取消...</source>
+        <translation>キャンセル中...</translation>
+    </message>
+    <message>
+                <source>GitHub API 匿名请求额度已用完；尝试从标签网页读取版本。</source>
+                <translation>GitHub API の匿名リクエスト上限に達したため、タグページからバージョンを取得します。</translation>
+            </message>
+
+    <message>
+                <source>GitHub API 已限流，且无法从公开标签网页读取版本。</source>
+                <translation>GitHub API がレート制限中で、公開タグページからもバージョンを取得できません。</translation>
+            </message>
+
+    <message>
+                <source>GitHub 搜索 API 已限流，且公开搜索页面无法解析。</source>
+                <translation>GitHub 検索 API がレート制限中で、公開検索ページも解析できません。</translation>
+            </message>
+
+    <message>
+                <source>GitHub 搜索结果不完整，改用公开搜索页面。</source>
+                <translation>GitHub の検索結果が不完全なため、公開検索ページを使用します。</translation>
+            </message>
+
+    <message>
+                <source>下载服务器返回了不完整的重定向。</source>
+                <translation>ダウンロードサーバーが不完全なリダイレクトを返しました。</translation>
+            </message>
+
+    <message>
+                <source>下载重定向到未授权的主机，已拒绝。</source>
+                <translation>未許可のホストへのリダイレクトを拒否しました。</translation>
+            </message>
+
+    <message>
+                <source>下载重定向次数超过限制。</source>
+                <translation>ダウンロードのリダイレクト回数が上限を超えました。</translation>
+            </message>
+
+    <message>
+                <source>下载链接不是 HTTPS，已拒绝。</source>
+                <translation>ダウンロード URL が HTTPS ではないため拒否しました。</translation>
+            </message>
+
+    <message>
+                <source>下载链接使用未授权的端口，已拒绝。</source>
+                <translation>未許可のポートを使用するダウンロード URL を拒否しました。</translation>
+            </message>
+
+    <message>
+                <source>下载链接包含无效端口，已拒绝。</source>
+                <translation>ダウンロード URL のポートが無効なため拒否しました。</translation>
+            </message>
+
+    <message>
+                <source>下载链接包含非法主机，已拒绝。</source>
+                <translation>ダウンロード URL のホスト名が無効なため拒否しました。</translation>
+            </message>
+
+    <message>
+                <source>不支持此托管平台。</source>
+                <translation>このホスティングプラットフォームには対応していません。</translation>
+            </message>
+
+    <message>
+                <source>不支持的插件搜索源：{source}</source>
+                <translation>サポートされていないプラグイン検索元: {source}</translation>
+            </message>
+
+    <message>
+                <source>不能更新非普通插件目录。</source>
+                <translation>通常のプラグインディレクトリ以外は更新できません。</translation>
+            </message>
+
+    <message>
+                <source>仓库或版本不存在，或仓库不是公开仓库。</source>
+                <translation>リポジトリまたはバージョンが存在しないか、公開リポジトリではありません。</translation>
+            </message>
+
+    <message>
+                <source>仓库根目录必须含 __init__.py，或只包含一个插件包目录。</source>
+                <translation>リポジトリのルートには __init__.py またはプラグインパッケージディレクトリが 1 つ必要です。</translation>
+            </message>
+
+    <message>
+                <source>压缩包包含不安全的路径或符号链接。</source>
+                <translation>アーカイブに安全でないパスまたはシンボリックリンクが含まれています。</translation>
+            </message>
+
+    <message>
+                <source>压缩包必须包含一个仓库根目录。</source>
+                <translation>アーカイブにはリポジトリのルートディレクトリが 1 つ必要です。</translation>
+            </message>
+
+    <message>
+                <source>托管平台拒绝请求或请求次数已达上限，请稍后重试。</source>
+                <translation>ホスティングサービスがリクエストを拒否したか、リクエスト上限に達しました。しばらくしてから再試行してください。</translation>
+            </message>
+
+    <message>
+                <source>插件压缩包超过 100 MiB。</source>
+                <translation>プラグインアーカイブが 100 MiB を超えています。</translation>
+            </message>
+
+    <message>
+                <source>插件来源不匹配，不能自动更新。</source>
+                <translation>プラグインの取得元が一致しないため、自動更新できません。</translation>
+            </message>
+
+    <message>
+                <source>插件目录已存在，不会覆盖：{path}</source>
+                <translation>プラグインディレクトリは既に存在するため上書きしません: {path}</translation>
+            </message>
+
+    <message>
+                <source>插件索引文件超过 1 MiB。</source>
+                <translation>プラグインインデックスファイルが 1 MiB を超えています。</translation>
+            </message>
+
+    <message>
+                <source>插件解压后超过 500 MiB。</source>
+                <translation>展開後のプラグインが 500 MiB を超えています。</translation>
+            </message>
+
+    <message>
+                <source>无法自动识别此站点，请选择托管平台。</source>
+                <translation>このサイトを自動判別できません。ホスティングプラットフォームを選択してください。</translation>
+            </message>
+
+    <message>
+                <source>无法解析 GitHub 插件搜索结果。</source>
+                <translation>GitHub プラグイン検索結果を解析できません。</translation>
+            </message>
+
+    <message>
+                <source>标签对应的 commit 不是有效的十六进制哈希，拒绝下载可变引用。</source>
+                <translation>タグの commit が有効な 16 進数ハッシュではないため、可変参照のダウンロードを拒否しました。</translation>
+            </message>
+
+    <message>
+                <source>自建站点不允许使用内网或保留 IP 地址。</source>
+                <translation>セルフホストのサイトではプライベート IP または予約済み IP を使用できません。</translation>
+            </message>
+
+    <message>
+                <source>请输入有效的仓库 HTTPS 链接。</source>
+                <translation>有効なリポジトリの HTTPS URL を入力してください。</translation>
+            </message>
+
+    <message>
+                <source>链接与所选托管平台不匹配。</source>
+                <translation>URL と選択したホスティングプラットフォームが一致しません。</translation>
+            </message>
+
+</context>
+<context>
+    <name>PluginEnvironmentDialog</name>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1004"/>
+        <location filename="../plugin_manager/main_window.py" line="1091"/>
+        <location filename="../plugin_manager/main_window.py" line="1179"/>
+        <location filename="../plugin_manager/main_window.py" line="1183"/>
+        <source>插件依赖环境</source>
+        <translation>プラグイン依存環境</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1007"/>
+        <source>选择已有库目录或虚拟环境目录。依赖包需手动安装；目录变更后需重启插件管理器。</source>
+        <translation>既存のライブラリまたは仮想環境ディレクトリを選択します。依存パッケージは手動でインストールしてください。変更後はプラグインマネージャーを再起動してください。</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1012"/>
+        <source>依赖下载源（每行一个，第一行为主源，其余为备用源）：</source>
+        <translation>依存パッケージのダウンロード元（1行に1つ、先頭がメイン、以降は予備）：</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1021"/>
+        <source>当前运行环境：{tag}</source>
+        <translation>現在の実行環境：{tag}</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1024"/>
+        <source>匹配的 Python：</source>
+        <translation>一致する Python：</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1028"/>
+        <source>正在检测…</source>
+        <translation>検出中…</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1036"/>
+        <location filename="../plugin_manager/main_window.py" line="1135"/>
+        <source>选择插件依赖环境目录</source>
+        <translation>プラグイン依存環境ディレクトリを選択</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1038"/>
+        <source>选择…</source>
+        <translation>選択…</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1041"/>
+        <source>清空</source>
+        <translation>クリア</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1049"/>
+        <source>创建虚拟环境</source>
+        <translation>仮想環境を作成</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1052"/>
+        <source>查看已安装的包</source>
+        <translation>インストール済みパッケージを表示</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1081"/>
+        <source>未找到匹配的 Python</source>
+        <translation>一致する Python が見つかりません</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1088"/>
+        <location filename="../plugin_manager/main_window.py" line="1151"/>
+        <source>创建虚拟环境失败</source>
+        <translation>仮想環境の作成に失敗しました</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1089"/>
+        <source>无法创建虚拟环境：{error}</source>
+        <translation>仮想環境を作成できません：{error}</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1092"/>
+        <source>虚拟环境已创建。依赖包需手动安装。</source>
+        <translation>仮想環境を作成しました。依存パッケージは手動でインストールしてください。</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1102"/>
+        <source>未选择依赖环境目录</source>
+        <translation>依存環境ディレクトリが選択されていません</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1104"/>
+        <source>所选目录是虚拟环境</source>
+        <translation>選択したディレクトリは仮想環境です</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1106"/>
+        <source>所选目录不是虚拟环境（可作为普通库目录）</source>
+        <translation>選択したディレクトリは仮想環境ではありません（通常のライブラリディレクトリとして使用可能）</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1109"/>
+        <source>所选路径不是目录</source>
+        <translation>選択したパスはディレクトリではありません</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1112"/>
+        <source>目录尚不存在；可点击“创建虚拟环境”手动创建</source>
+        <translation>ディレクトリがまだ存在しません。「仮想環境を作成」で作成できます</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1113"/>
+        <source>目录及其父目录不存在</source>
+        <translation>ディレクトリとその親ディレクトリが存在しません</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1115"/>
+        <source>无法检查目录：{error}</source>
+        <translation>ディレクトリを確認できません：{error}</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1122"/>
+        <source>已安装的包</source>
+        <translation>インストール済みパッケージ</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1122"/>
+        <source>请先选择依赖目录。</source>
+        <translation>先に依存ディレクトリを選択してください。</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1127"/>
+        <location filename="../plugin_manager/main_window.py" line="1169"/>
+        <source>无效的依赖下载源</source>
+        <translation>依存パッケージのダウンロード元が無効です</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1147"/>
+        <source>目标目录必须为空</source>
+        <translation>対象ディレクトリは空である必要があります</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1149"/>
+        <source>目标目录的父目录不存在</source>
+        <translation>対象ディレクトリの親が存在しません</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1184"/>
+        <source>所选目录不存在，且其父目录也不存在。</source>
+        <translation>選択したディレクトリとその親ディレクトリが存在しません。</translation>
+    </message>
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="1136"/>
+                <source>使用当前运行环境安装兼容的 wheel。目录变更后需重启插件管理器。</source>
+                <translation>Zainstaluj zgodne pakiety wheel w bieżącym środowisku. Po zmianie katalogu uruchom ponownie menedżera wtyczek.</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="1159"/>
+                <source>恢复默认</source>
+                <translation>Przywróć domyślne</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="1168"/>
+                <source>创建依赖目录</source>
+                <translation>Utwórz katalog zależności</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="1199"/>
+                <location filename="../plugin_manager/main_window.py" line="1259"/>
+                <source>创建依赖目录失败</source>
+                <translation>Nie udało się utworzyć katalogu zależności</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="1221"/>
+                <source>目录尚不存在；可点击“创建依赖目录”手动创建</source>
+                <translation>Katalog jeszcze nie istnieje; kliknij „Utwórz katalog zależności”, aby go utworzyć.</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/plugin_lib_env.py" line="76"/>
+                <source>Python {major}.{minor} ({bits} 位)</source>
+                <translation>Python {major}.{minor}（{bits} ビット）</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/settings_manager.py" line="34"/>
+                <source>无效的 Python 包源 URL：{url}</source>
+                <translation>無効な Python パッケージソース URL: {url}</translation>
+            </message>
+
+    <message>
+                <source>使用库目录: {path}</source>
+                <translation>ライブラリディレクトリを使用: {path}</translation>
+            </message>
+
+    <message>
+                <source>使用虚拟环境: {path}</source>
+                <translation>仮想環境を使用: {path}</translation>
+            </message>
+
+    <message>
+                <source>使用虚拟环境的依赖目录: {path}</source>
+                <translation>仮想環境の依存ディレクトリを使用: {path}</translation>
+            </message>
+
+    <message>
+                <source>依赖目录不存在或不是目录</source>
+                <translation>依存ディレクトリが存在しないか、ディレクトリではありません</translation>
+            </message>
+
+    <message>
+                <source>创建依赖目录失败: {error}</source>
+                <translation>依存ディレクトリを作成できませんでした: {error}</translation>
+            </message>
+
+    <message>
+                <source>创建虚拟环境失败: {error}</source>
+                <translation>仮想環境を作成できませんでした: {error}</translation>
+            </message>
+
+    <message>
+                <source>已创建虚拟环境: {path}</source>
+                <translation>仮想環境を作成しました: {path}</translation>
+            </message>
+
+    <message>
+                <source>无法确认虚拟环境与当前 {tag} 兼容，请选择普通库目录</source>
+                <translation>仮想環境が現在の {tag} と互換か確認できません。通常のライブラリディレクトリを選択してください。</translation>
+            </message>
+
+    <message>
+                <source>无法读取虚拟环境配置: {error}</source>
+                <translation>仮想環境の設定を読み取れません: {error}</translation>
+            </message>
+
+    <message>
+                <source>未找到与当前 {tag} 匹配的解释器，无法创建虚拟环境</source>
+                <translation>現在の {tag} に一致するインタープリターがないため、仮想環境を作成できません。</translation>
+            </message>
+
+    <message>
+                <source>目录不存在</source>
+                <translation>ディレクトリが存在しません</translation>
+            </message>
+
+    <message>
+                <source>虚拟环境不完整，未找到 Python 解释器</source>
+                <translation>仮想環境が不完全です: Python インタープリターが見つかりません</translation>
+            </message>
+
+    <message>
+                <source>虚拟环境不完整，未找到 site-packages</source>
+                <translation>仮想環境が不完全です: site-packages が見つかりません</translation>
+            </message>
+
+    <message>
+                <source>虚拟环境创建后未找到 site-packages</source>
+                <translation>仮想環境の作成後に site-packages が見つかりません</translation>
+            </message>
+
+    <message>
+                <source>虚拟环境解释器与当前 {tag} 不匹配</source>
+                <translation>仮想環境のインタープリターが現在の {tag} と一致しません</translation>
+            </message>
+
+</context>
+<context>
+    <name>PluginInfoDialog</name>
+    <message>
+        <location filename="../plugin_manager/plugin_info_dialog.py" line="71"/>
+        <source>插件详情 - {name}</source>
+        <translation>プラグイン詳細 - {name}</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_info_dialog.py" line="87"/>
+        <source>基本信息</source>
+        <translation>基本情報</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_info_dialog.py" line="89"/>
+        <source>名称</source>
+        <translation>名前</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_info_dialog.py" line="90"/>
+        <source>版本</source>
+        <translation>バージョン</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_info_dialog.py" line="91"/>
+        <source>作者</source>
+        <translation>作者</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_info_dialog.py" line="93"/>
+        <source>暂无描述</source>
+        <translation>説明なし</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_info_dialog.py" line="95"/>
+        <source>描述</source>
+        <translation>説明</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_info_dialog.py" line="100"/>
+        <source>订阅的事件</source>
+        <translation>購読イベント</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_info_dialog.py" line="102"/>
+        <source>权限</source>
+        <translation>権限</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/plugin_info_dialog.py" line="124"/>
+        <location filename="../plugin_manager/plugin_info_dialog.py" line="191"/>
+        <source>无</source>
+        <translation>なし</translation>
+    </message>
+    <message>
+                <source>已授予</source>
+                <translation>許可済み</translation>
+            </message>
+
+    <message>
+                <source>未授予</source>
+                <translation>未許可</translation>
+            </message>
+
+    <message>
+                <source>类名:</source>
+                <translation>クラス名:</translation>
+            </message>
+
+</context>
+<context>
+    <name>PluginManagerWindow</name>
+    <message><source>关于</source><translation>バージョン情報</translation></message>
+    <message><source>关于插件管理器</source><translation>プラグインマネージャーについて</translation></message>
+    <message><source>版本 {version}</source><translation>バージョン {version}</translation></message>
+    <message><source>从 ZIP 导入插件…</source><translation>ZIP からプラグインをインポート…</translation></message>
+    <message><source>ZIP 压缩包 (*.zip)</source><translation>ZIP アーカイブ (*.zip)</translation></message>
+    <message><source>重启插件管理器</source><translation>プラグインマネージャーを再起動</translation></message>
+    <message><source>导入完成，插件已加入列表。</source><translation>インポートが完了し、一覧にプラグインが追加されました。</translation></message>
+    <message><source>导入完成，重启插件管理器后生效。</source><translation>インポートが完了しました。プラグインを読み込むにはマネージャーを再起動してください。</translation></message>
+    <message><source>插件已安装，但加载失败。请查看插件列表中的详情或日志。</source><translation>プラグインはインストールされましたが、読み込めませんでした。詳細またはログを確認してください。</translation></message>
+    <message><source>插件市场</source><translation>プラグインマーケット</translation></message>
+    <message><source>打开插件市场</source><translation>プラグインマーケットを開く</translation></message>
+    <message><source>暂无插件</source><translation>プラグインがありません</translation></message>
+    <message><source>从插件市场查找并安装插件。</source><translation>マーケットでプラグインを探してインストールできます。</translation></message>
+    <message><source>未打开插件窗口</source><translation>開いているプラグインウィンドウがありません</translation></message>
+    <message><source>双击左侧的就绪插件，或选中后按 Enter。</source><translation>左の一覧で準備完了のプラグインをダブルクリックするか、選択して Enter キーを押してください。</translation></message>
+    <message><source>查看详情</source><translation>詳細を表示</translation></message>
+    <message>
+        <source>未启动</source>
+        <translation>未起動</translation>
+    </message>
+    <message>
+        <source>初始化中</source>
+        <translation>初期化中</translation>
+    </message>
+    <message>
+        <source>停止中</source>
+        <translation>停止中</translation>
+    </message>
+    <message>
+        <source>已就绪</source>
+        <translation>準備完了</translation>
+    </message>
+    <message>
+        <source>已停止</source>
+        <translation>停止済み</translation>
+    </message>
+    <message>
+        <source>缺少依赖</source>
+        <translation>依存関係が不足</translation>
+    </message>
+    <message>
+        <source>依赖版本冲突</source>
+        <translation>依存関係の競合</translation>
+    </message>
+    <message>
+        <source>依赖待检查</source>
+        <translation>依存関係が未確認</translation>
+    </message>
+    <message>
+        <source>初始化失败</source>
+        <translation>初期化に失敗</translation>
+    </message>
+    <message><source>自动更新插件</source><translation>プラグインを自動更新</translation></message>
+    <message><source>重启</source><translation>再起動</translation></message>
+    <message><source>已自动更新 {count} 个插件。重启插件管理器后生效。</source><translation>{count} 個のプラグインを自動更新しました。適用するにはプラグインマネージャーを再起動してください。</translation></message>
+    <message><source>正在等待自动更新结束…</source><translation>自動更新の終了を待っています…</translation></message>
+    <message><source>正在自动更新插件…</source><translation>プラグインを自動更新しています…</translation></message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2143"/>
+        <location filename="../plugin_manager/main_window.py" line="2295"/>
         <source>下载插件...</source>
         <translation>プラグインをダウンロード...</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1861"/>
+        <source>插件市场...</source>
+        <translation>プラグインマーケット...</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2103"/>
+        <location filename="../plugin_manager/main_window.py" line="2293"/>
+        <location filename="../plugin_manager/main_window.py" line="3297"/>
         <source>插件管理器</source>
         <translation>プラグインマネージャー</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1230"/>
-        <source>选项</source>
-        <translation>オプション</translation>
-    </message>
-    <message>
-        <location filename="../plugin_manager/main_window.py" line="1231"/>
+        <location filename="../plugin_manager/main_window.py" line="2148"/>
+        <location filename="../plugin_manager/main_window.py" line="2296"/>
         <source>设置</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1232"/>
+        <location filename="../plugin_manager/main_window.py" line="2152"/>
+        <location filename="../plugin_manager/main_window.py" line="2297"/>
         <source>基础设置...</source>
         <translation>基本設定...</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1233"/>
+        <location filename="../plugin_manager/main_window.py" line="2165"/>
+        <location filename="../plugin_manager/main_window.py" line="2299"/>
         <source>控制授权...</source>
         <translation>認可設定...</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1234"/>
+        <location filename="../plugin_manager/main_window.py" line="2184"/>
+        <location filename="../plugin_manager/main_window.py" line="2301"/>
         <source>启动调试</source>
         <translation>デバッグ開始</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1336"/>
+        <location filename="../plugin_manager/main_window.py" line="2190"/>
+        <location filename="../plugin_manager/main_window.py" line="2303"/>
+        <location filename="../plugin_manager/main_window.py" line="2395"/>
+        <location filename="../plugin_manager/main_window.py" line="2406"/>
+        <location filename="../plugin_manager/main_window.py" line="2414"/>
         <source>插件开发指南</source>
         <translation>開発ガイド</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1239"/>
-        <source>查看</source>
-        <translation>表示</translation>
+        <location filename="../plugin_manager/main_window.py" line="2177"/>
+        <location filename="../plugin_manager/main_window.py" line="2306"/>
+        <source>清理全部日志...</source>
+        <translation>すべてのログを消去...</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1240"/>
-        <source>日志查看</source>
-        <translation>ログ表示</translation>
+        <location filename="../plugin_manager/main_window.py" line="2497"/>
+        <location filename="../plugin_manager/main_window.py" line="2520"/>
+        <source>清理全部日志</source>
+        <translation>すべてのログを消去</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1241"/>
+        <location filename="../plugin_manager/main_window.py" line="2180"/>
+        <location filename="../plugin_manager/main_window.py" line="2308"/>
+        <source>清空日志目录下的所有日志文件内容</source>
+        <translation>ログディレクトリ内のすべてのログファイルの内容を消去します</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2498"/>
+        <source>将清空日志目录下的所有日志文件内容：
+{path}
+
+该操作不可撤销，确定继续吗？</source>
+        <translation>このディレクトリ内のすべてのログファイルの内容を消去します：
+{path}
+
+この操作は元に戻せません。続行しますか？</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2521"/>
+        <source>已清理 {n} 个日志文件，{failed} 个清理失败。
+文件可能被其它程序占用。</source>
+        <translation>{n} 個のログファイルを消去しました（{failed} 個失敗）。
+ファイルが他のプログラムで使用されている可能性があります。</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2529"/>
+        <source>已清理 {n} 个日志文件</source>
+        <translation>{n} 個のログファイルを消去しました</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2195"/>
+        <location filename="../plugin_manager/main_window.py" line="2309"/>
         <source>工具栏</source>
         <translation>ツールバー</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1242"/>
+        <location filename="../plugin_manager/main_window.py" line="2200"/>
+        <location filename="../plugin_manager/main_window.py" line="2310"/>
         <source>刷新</source>
         <translation>更新</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1243"/>
+        <location filename="../plugin_manager/main_window.py" line="2202"/>
+        <location filename="../plugin_manager/main_window.py" line="2311"/>
         <source>刷新插件列表</source>
         <translation>プラグイン一覧を更新</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1244"/>
+        <location filename="../plugin_manager/main_window.py" line="2208"/>
+        <location filename="../plugin_manager/main_window.py" line="2312"/>
         <source>控制授权</source>
         <translation>認可設定</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1245"/>
+        <location filename="../plugin_manager/main_window.py" line="2210"/>
+        <location filename="../plugin_manager/main_window.py" line="2313"/>
         <source>配置插件控制命令权限</source>
         <translation>コマンド権限を設定</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1246"/>
+        <location filename="../plugin_manager/main_window.py" line="2225"/>
+        <location filename="../plugin_manager/main_window.py" line="2314"/>
         <source>插件列表</source>
         <translation>プラグイン一覧</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1251"/>
+        <location filename="../plugin_manager/main_window.py" line="2262"/>
         <source>正在连接...</source>
         <translation>接続中...</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1248"/>
+        <location filename="../plugin_manager/main_window.py" line="2272"/>
+        <location filename="../plugin_manager/main_window.py" line="2316"/>
         <source>插件管理器 - 右键打开菜单</source>
         <translation>プラグインマネージャー - 右クリック</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1249"/>
+        <location filename="../plugin_manager/main_window.py" line="2275"/>
+        <location filename="../plugin_manager/main_window.py" line="2317"/>
         <source>显示主窗口</source>
         <translation>ウィンドウ表示</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1250"/>
+        <location filename="../plugin_manager/main_window.py" line="2279"/>
+        <location filename="../plugin_manager/main_window.py" line="2318"/>
         <source>退出</source>
         <translation>終了</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1477"/>
+        <location filename="../plugin_manager/main_window.py" line="2301"/>
+        <location filename="../plugin_manager/main_window.py" line="2639"/>
         <source>调试已启动</source>
         <translation>デバッグ開始済</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1316"/>
+        <location filename="../plugin_manager/main_window.py" line="2396"/>
         <source>未找到插件开发指南文档：
 {path}</source>
         <translation>開発ガイドが見つかりません:
 {path}</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1327"/>
+        <location filename="../plugin_manager/main_window.py" line="2407"/>
         <source>无法读取文档：
 {error}</source>
         <translation>ドキュメントを読めません:
 {error}</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1391"/>
+        <location filename="../plugin_manager/main_window.py" line="2448"/>
         <source>设置已保存</source>
         <translation>設定を保存しました</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1447"/>
+        <location filename="../plugin_manager/main_window.py" line="2324"/>
+        <location filename="../plugin_manager/main_window.py" line="2554"/>
         <source>已连接到主进程</source>
         <translation>メインプロセスに接続済</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1447"/>
+        <location filename="../plugin_manager/main_window.py" line="2141"/>
+        <location filename="../plugin_manager/main_window.py" line="2294"/>
+        <source>插件</source>
+        <translation>プラグイン</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2158"/>
+        <location filename="../plugin_manager/main_window.py" line="2298"/>
+        <source>插件依赖环境...</source>
+        <translation>プラグイン依存環境...</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2171"/>
+        <location filename="../plugin_manager/main_window.py" line="2304"/>
+        <source>工具</source>
+        <translation>ツール</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2172"/>
+        <location filename="../plugin_manager/main_window.py" line="2305"/>
+        <source>查看日志</source>
+        <translation>ログを表示</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2189"/>
+        <location filename="../plugin_manager/main_window.py" line="2302"/>
+        <source>帮助</source>
+        <translation>ヘルプ</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2326"/>
+        <location filename="../plugin_manager/main_window.py" line="2556"/>
         <source>未连接 (重连 {n} 次)</source>
         <translation>未接続 (再接続 {n})</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1447"/>
+        <location filename="../plugin_manager/main_window.py" line="2328"/>
+        <location filename="../plugin_manager/main_window.py" line="2557"/>
         <source>未连接到主进程</source>
         <translation>メインプロセスに未接続</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1480"/>
+        <location filename="../plugin_manager/main_window.py" line="2442"/>
+        <source>依赖环境设置已保存；下载源用于后续手动安装，目录变更重启后生效。</source>
+        <translation>依存環境の設定を保存しました。ダウンロード元は今後の手動インストールに適用され、ディレクトリ変更は再起動後に有効になります。</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2600"/>
+        <location filename="../plugin_manager/main_window.py" line="2608"/>
+        <source>安装调试依赖</source>
+        <translation>デバッグ依存関係をインストール</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2601"/>
+        <source>调试库 debugpy 尚未安装。现在手动安装吗？</source>
+        <translation>デバッグライブラリ debugpy がインストールされていません。今すぐインストールしますか？</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2628"/>
+        <source>debugpy 安装后仍无法导入：{error}。请重启插件管理器后重试。</source>
+        <translation>インストール後も debugpy をインポートできません：{error}。プラグインマネージャーを再起動して再試行してください。</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2641"/>
         <source>调试服务已在端口 5678 启动，等待 VS Code 连接。重启插件管理器可关闭调试。</source>
         <translation>ポート5678でデバッグサーバー起動。再起動で終了。</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1498"/>
+        <location filename="../plugin_manager/main_window.py" line="2645"/>
+        <source>调试</source>
+        <translation>デバッグ</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2646"/>
+        <source>启动调试服务失败：{error}</source>
+        <translation>デバッグサービスを開始できません：{error}</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2657"/>
         <source>插件 {name} 就绪</source>
         <translation>プラグイン {name} 準備完了</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1569"/>
+        <location filename="../plugin_manager/main_window.py" line="2694"/>
+        <source>{name}（初始化中...）</source>
+        <translation>{name}（初期化中...）</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2699"/>
+        <source>{name}（关闭中...）</source>
+        <translation>{name}（終了中...）</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2706"/>
+        <source>（缺少依赖）</source>
+        <translation>（依存関係不足）</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2707"/>
+        <source>（依赖版本冲突）</source>
+        <translation>（依存関係のバージョン競合）</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2708"/>
+        <source>（依赖待检查）</source>
+        <translation>（依存関係が未確認）</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2731"/>
+        <source>{name}（加载失败）</source>
+        <translation>{name}（読み込み失敗）</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2742"/>
+        <source>已启用</source>
+        <translation>有効</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2742"/>
+        <source>已禁用</source>
+        <translation>無効</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2750"/>
+        <source>正在初始化</source>
+        <translation>初期化中</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2757"/>
+        <source>正在关闭</source>
+        <translation>終了中</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2790"/>
+        <source>加载失败</source>
+        <translation>読み込みに失敗</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2763"/>
+        <source>版本 {version} · {status}</source>
+        <translation>バージョン {version} · {status}</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2757"/>
         <source>已加载 {total} 个插件，{enabled} 个已启用</source>
         <translation>{total} プラグイン中 {enabled} 有効</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1592"/>
+        <location filename="../plugin_manager/main_window.py" line="2764"/>
+        <source>未声明 requirements.txt</source>
+        <translation>requirements.txt が宣言されていません</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2765"/>
+        <location filename="../plugin_manager/main_window.py" line="2820"/>
+        <source>已安装</source>
+        <translation>インストール済み</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2766"/>
+        <location filename="../plugin_manager/main_window.py" line="2821"/>
+        <source>未安装</source>
+        <translation>未インストール</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2767"/>
+        <source>版本不符合要求</source>
+        <translation>バージョンが要件を満たしません</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2768"/>
+        <location filename="../plugin_manager/main_window.py" line="2823"/>
+        <source>无法确认</source>
+        <translation>確認できません</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2769"/>
+        <source>当前环境不适用</source>
+        <translation>この環境では対象外</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2777"/>
+        <source>没有声明第三方依赖</source>
+        <translation>サードパーティの依存関係はありません</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2785"/>
+        <location filename="../plugin_manager/main_window.py" line="2844"/>
+        <source>插件加载失败：{error}</source>
+        <translation>プラグインの読み込みに失敗しました：{error}</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2795"/>
+        <source>插件依赖</source>
+        <translation>プラグインの依存関係</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2807"/>
+        <source>依赖</source>
+        <translation>依存関係</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2807"/>
+        <source>已安装版本</source>
+        <translation>インストール済みバージョン</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2807"/>
+        <source>状态</source>
+        <translation>状態</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2822"/>
+        <source>版本不符</source>
+        <translation>バージョン不一致</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2824"/>
+        <source>不适用</source>
+        <translation>対象外</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2832"/>
+        <source>—</source>
+        <translation>—</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2838"/>
+        <source>此插件没有额外依赖。</source>
+        <translation>このプラグインに追加の依存関係はありません。</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2856"/>
+        <source>手动安装此插件依赖</source>
+        <translation>このプラグインの依存関係を手動でインストール</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2871"/>
+        <source>安装插件依赖</source>
+        <translation>プラグインの依存関係をインストール</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2877"/>
+        <source>{name} 的依赖已安装。重启插件管理器后重新加载插件。</source>
+        <translation>{name} の依存関係をインストールしました。プラグインマネージャーを再起動してプラグインを再読み込みしてください。</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2896"/>
+        <location filename="../plugin_manager/main_window.py" line="2903"/>
+        <source>查看依赖详情</source>
+        <translation>依存関係の詳細を表示</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2911"/>
         <source>启用</source>
         <translation>有効</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1593"/>
+        <location filename="../plugin_manager/main_window.py" line="2912"/>
         <source>禁用</source>
         <translation>無効</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1603"/>
+        <location filename="../plugin_manager/main_window.py" line="2924"/>
         <source>插件详情</source>
         <translation>プラグイン情報</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1604"/>
-        <source>名称: {name}</source>
-        <translation>名前: {name}</translation>
-    </message>
-    <message>
-        <location filename="../plugin_manager/main_window.py" line="1606"/>
-        <source>版本: {v}</source>
-        <translation>バージョン: {v}</translation>
-    </message>
-    <message>
-        <location filename="../plugin_manager/main_window.py" line="1608"/>
-        <source>作者: {a}</source>
-        <translation>作者: {a}</translation>
-    </message>
-    <message>
-        <location filename="../plugin_manager/main_window.py" line="1610"/>
-        <source>暂无描述</source>
-        <translation>説明なし</translation>
-    </message>
-    <message>
-        <location filename="../plugin_manager/main_window.py" line="1611"/>
-        <source>描述: {d}</source>
-        <translation>説明: {d}</translation>
-    </message>
-    <message>
-        <location filename="../plugin_manager/main_window.py" line="1622"/>
+        <location filename="../plugin_manager/main_window.py" line="2935"/>
         <source>打开窗口</source>
         <translation>ウィンドウを開く</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1623"/>
+        <location filename="../plugin_manager/main_window.py" line="2936"/>
         <source>关闭窗口</source>
         <translation>ウィンドウを閉じる</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1633"/>
+        <location filename="../plugin_manager/main_window.py" line="2948"/>
         <source>打开日志</source>
         <translation>ログを開く</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1642"/>
+        <location filename="../plugin_manager/main_window.py" line="2952"/>
+        <source>查看 README</source>
+        <translation>README を表示</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2965"/>
+        <source>一键授权控制权限</source>
+        <translation>制御権限を一括で許可</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="2971"/>
         <source>设置...</source>
         <translation>設定...</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1861"/>
+        <location filename="../plugin_manager/main_window.py" line="2994"/>
+        <source>已授权 {n} 个控制命令给插件 {name}</source>
+        <translation>プラグイン {name} に {n} 個の制御コマンドを許可しました</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="3098"/>
+        <source>README</source>
+        <translation>README</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="3099"/>
+        <source>读取 README 失败: {err}</source>
+        <translation>README の読み込みに失敗: {err}</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="3157"/>
+        <source>插件设置</source>
+        <translation>プラグイン設定</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="3158"/>
+        <source>保存插件设置失败：
+{err}</source>
+        <translation>プラグイン設定の保存に失敗しました：
+{err}</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="3298"/>
         <source>程序已在系统托盘中运行</source>
         <translation>システムトレイで実行中</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1870"/>
+        <location filename="../plugin_manager/main_window.py" line="3307"/>
         <source>确认关闭</source>
         <translation>終了確認</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="1870"/>
+        <location filename="../plugin_manager/main_window.py" line="3308"/>
         <source>关闭窗口将停止插件管理器，确定吗？</source>
         <translation>終了するとプラグインマネージャーが停止します。よろしいですか？</translation>
     </message>
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="2076"/>
+                <location filename="../plugin_manager/main_window.py" line="2336"/>
+                <location filename="../plugin_manager/main_window.py" line="2494"/>
+                <source>导出插件数据…</source>
+                <translation>プラグインデータをエクスポート…</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="2080"/>
+                <location filename="../plugin_manager/main_window.py" line="2337"/>
+                <location filename="../plugin_manager/main_window.py" line="2510"/>
+                <source>导入插件数据…</source>
+                <translation>プラグインデータをインポート…</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="2466"/>
+                <source>数据传输失败：{error}</source>
+                <translation>データ転送に失敗しました: {error}</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="2470"/>
+                <source>成功：{ok}，失败：{failed}，跳过：{skipped}</source>
+                <translation>成功: {ok}、失敗: {failed}、スキップ: {skipped}</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="2478"/>
+                <source>部分插件处理失败：
+    {details}</source>
+                <translation>一部のプラグインを処理できませんでした:
+    {details}</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="2502"/>
+                <source>导出插件数据</source>
+                <translation>プラグインデータをエクスポート</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="2502"/>
+                <source>正在导出插件数据…</source>
+                <translation>プラグインデータをエクスポート中…</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="2503"/>
+                <source>插件数据导出完成</source>
+                <translation>プラグインデータのエクスポートが完了しました</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="2515"/>
+                <location filename="../plugin_manager/main_window.py" line="2522"/>
+                <source>导入插件数据</source>
+                <translation>プラグインデータをインポート</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="2516"/>
+                <source>导入会覆盖归档中包含的插件数据文件，继续吗？</source>
+                <translation>アーカイブに含まれるプラグインデータファイルを上書きします。続行しますか？</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="2522"/>
+                <source>正在导入插件数据…</source>
+                <translation>プラグインデータをインポート中…</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="2523"/>
+                <source>插件数据导入完成</source>
+                <translation>プラグインデータのインポートが完了しました</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="2634"/>
+                <source>重启插件管理器失败：{error}</source>
+                <translation>プラグインマネージャーの再起動に失敗しました: {error}</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3129"/>
+                <source>{name}（初始化失败）</source>
+                <translation>{name}（初期化に失敗）</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3310"/>
+                <source>卸载插件…</source>
+                <translation>プラグインをアンインストール…</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3397"/>
+                <source>无法卸载插件</source>
+                <translation>プラグインをアンインストールできません</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3406"/>
+                <source>卸载 {name}？</source>
+                <translation>{name} をアンインストールしますか？</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3408"/>
+                <source>此安装目录包含：{names}</source>
+                <translation>このインストールディレクトリには次が含まれます: {names}</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3411"/>
+                <location filename="../plugin_manager/main_window.py" line="3457"/>
+                <source>同时清理独享依赖：{packages}</source>
+                <translation>専用依存関係も削除: {packages}</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3415"/>
+                <source>勾选后也会清理这组独享依赖，其中有包缺少安装归属记录：{packages}</source>
+                <translation>選択すると次の専用依存関係も削除します。一部のパッケージには所有記録がありません: {packages}</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3419"/>
+                <source>共享或无法确认归属的依赖将保留：{packages}</source>
+                <translation>共有または所有者を確認できない依存関係は保持されます: {packages}</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3423"/>
+                <source>保留插件配置、历史记录和存档。</source>
+                <translation>プラグイン設定、履歴、アーカイブは保持されます。</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3425"/>
+                <location filename="../plugin_manager/main_window.py" line="3452"/>
+                <source>卸载插件</source>
+                <translation>プラグインをアンインストール</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3431"/>
+                <source>同时清理这组独享依赖</source>
+                <translation>これらの専用依存関係も削除</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3433"/>
+                <source>卸载</source>
+                <translation>アンインストール</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3450"/>
+                <source>插件仍在停止，请稍后重试。</source>
+                <translation>プラグインはまだ停止中です。後でもう一度お試しください。</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3452"/>
+                <source>正在卸载…</source>
+                <translation>アンインストール中…</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3483"/>
+                <source>重启后卸载</source>
+                <translation>再起動後にアンインストール</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3484"/>
+                <source>文件可能正在使用，已恢复原有文件。要现在重启插件管理器并在加载插件前执行同一卸载计划吗？</source>
+                <translation>ファイルが使用中の可能性があるため元に戻しました。今すぐ再起動し、プラグイン読み込み前に同じアンインストール計画を実行しますか？</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3492"/>
+                <source>无法安排卸载</source>
+                <translation>アンインストールを予約できません</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3496"/>
+                <location filename="../plugin_manager/main_window.py" line="3530"/>
+                <source>卸载失败</source>
+                <translation>アンインストールに失敗しました</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3511"/>
+                <location filename="../plugin_manager/main_window.py" line="3519"/>
+                <source>插件已卸载。请重启插件管理器以刷新运行环境。</source>
+                <translation>プラグインをアンインストールしました。実行環境を更新するにはプラグインマネージャーを再起動してください。</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3518"/>
+                <source>卸载完成</source>
+                <translation>アンインストール完了</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="3528"/>
+                <source>卸载失败：{error}</source>
+                <translation>アンインストールに失敗しました: {error}</translation>
+            </message>
+
+    <message>
+                <source>Cannot read requirements: {error}</source>
+                <translation>requirements.txt を読み取れません: {error}</translation>
+            </message>
+
+    <message>
+                <source>Cannot verify requirement: {error}</source>
+                <translation>依存関係を検証できません: {error}</translation>
+            </message>
+
+    <message>
+                <source>Direct URLs and extras cannot be verified</source>
+                <translation>直接 URL と extras は検証できません</translation>
+            </message>
+
+    <message>
+                <source>Distribution lists a linked path</source>
+                <translation>配布物にリンクされたパスがあります</translation>
+            </message>
+
+    <message>
+                <source>Distribution lists a non-file path</source>
+                <translation>配布物にファイルでないパスがあります</translation>
+            </message>
+
+    <message>
+                <source>Distribution lists files outside its environment</source>
+                <translation>配布物に環境外のファイルがあります</translation>
+            </message>
+
+    <message>
+                <source>Distribution metadata not found</source>
+                <translation>配布メタデータが見つかりません</translation>
+            </message>
+
+    <message>
+                <source>Distribution metadata unavailable in packaged application</source>
+                <translation>パッケージ版では配布メタデータを利用できません</translation>
+            </message>
+
+    <message>
+                <source>Environment marker does not apply</source>
+                <translation>環境マーカーは適用されません</translation>
+            </message>
+
+    <message>
+                <source>Installed version does not satisfy constraint</source>
+                <translation>インストール済みバージョンが条件を満たしていません</translation>
+            </message>
+
+    <message>
+                <source>Missing distribution file list</source>
+                <translation>配布物のファイル一覧がありません</translation>
+            </message>
+
+    <message>
+                <source>Unsupported or invalid requirement</source>
+                <translation>サポートされていないか、無効な依存関係指定です</translation>
+            </message>
+
+    <message>
+                <source>只支持卸载由管理器安装的用户插件。</source>
+                <translation>管理者がインストールしたユーザープラグインのみアンインストールできます。</translation>
+            </message>
+
+    <message>
+                <source>插件或依赖环境已变化，请重新确认卸载。</source>
+                <translation>プラグインまたは依存環境が変更されました。アンインストールを再確認してください。</translation>
+            </message>
+
+    <message>
+                <source>无效的插件目录</source>
+                <translation>無効なプラグインディレクトリ</translation>
+            </message>
+
+    <message>
+                <source>无法完整核对已安装包的文件清单，已保留共享环境中的包。</source>
+                <translation>インストール済みパッケージのファイルを完全に確認できないため、共有環境のパッケージを保持しました。</translation>
+            </message>
+
+    <message>
+                <source>无法确认依赖关系，已保留共享环境中的包。</source>
+                <translation>依存関係を確認できないため、共有環境のパッケージを保持しました。</translation>
+            </message>
+
+    <message>
+                <source>无法读取插件依赖环境，卸载时会保留其中的包。</source>
+                <translation>プラグイン依存環境を読み取れないため、アンインストール時もパッケージを保持します。</translation>
+            </message>
+
+    <message>
+                <source>部分文件恢复失败，备份仍在原处：
+    {files}</source>
+                <translation>一部のファイルを復元できませんでした。バックアップはそのまま残っています:
+    {files}</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/restart.py" line="155"/>
+                <source>Plugin manager restart failed:
+    {error}</source>
+                <translation>プラグインマネージャーの再起動に失敗しました:
+    {error}</translation>
+            </message>
+
+    <message>
+                <location filename="../plugin_manager/restart.py" line="157"/>
+                <source>Plugin manager</source>
+                <translation>プラグインマネージャー</translation>
+            </message>
+
 </context>
 <context>
     <name>PluginSettingsDialog</name>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="410"/>
+        <location filename="../plugin_manager/main_window.py" line="538"/>
         <source>插件设置 - {n}</source>
         <translation>プラグイン設定 - {n}</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="418"/>
+        <location filename="../plugin_manager/main_window.py" line="546"/>
         <source>基本设置</source>
         <translation>基本設定</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="423"/>
+        <location filename="../plugin_manager/main_window.py" line="553"/>
         <source>启用插件:</source>
         <translation>プラグイン有効:</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="427"/>
+        <location filename="../plugin_manager/main_window.py" line="564"/>
         <source>启动时显示窗口:</source>
         <translation>起動時に表示:</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="431"/>
+        <location filename="../plugin_manager/main_window.py" line="559"/>
+        <location filename="../plugin_manager/main_window.py" line="563"/>
+        <source>仅影响下次启动；打开/关闭当前窗口不会更改此设置</source>
+        <translation>次回起動時のみ有効です。現在のウィンドウを開閉してもこの設定は変更されません</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="569"/>
         <source>窗口加载方式</source>
         <translation>ウィンドウ読込方法</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="444"/>
+        <location filename="../plugin_manager/main_window.py" line="582"/>
         <source>窗口位置:</source>
         <translation>ウィンドウ位置:</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="448"/>
+        <location filename="../plugin_manager/main_window.py" line="586"/>
         <source>日志设置</source>
         <translation>ログ設定</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="461"/>
+        <location filename="../plugin_manager/main_window.py" line="599"/>
         <source>日志级别:</source>
         <translation>ログレベル:</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="469"/>
+        <location filename="../plugin_manager/main_window.py" line="607"/>
         <source>插件配置</source>
         <translation>プラグイン設定</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="629"/>
+        <source>配置文件：{path}</source>
+        <translation>設定ファイル：{path}</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="667"/>
+        <source>{label}：{reason}</source>
+        <translation>{label}：{reason}</translation>
+    </message>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="675"/>
+        <source>配置无效</source>
+        <translation>設定が無効です</translation>
+    </message>
+    <message>
+                <source>DEBUG</source>
+                <translation>DEBUG</translation>
+            </message>
+
+    <message>
+                <source>ERROR (仅错误)</source>
+                <translation>ERROR（エラーのみ）</translation>
+            </message>
+
+    <message>
+                <source>INFO (常规)</source>
+                <translation>INFO（通常）</translation>
+            </message>
+
+    <message>
+                <source>TRACE (最详细)</source>
+                <translation>TRACE（最も詳細）</translation>
+            </message>
+
+    <message>
+                <source>WARNING</source>
+                <translation>WARNING</translation>
+            </message>
+
+    <message>
+                <source>不自动加载</source>
+                <translation>自動読み込みなし</translation>
+            </message>
+
+    <message>
+                <source>标签页内</source>
+                <translation>タブ内</translation>
+            </message>
+
+    <message>
+                <source>独立窗口</source>
+                <translation>独立ウィンドウ</translation>
+            </message>
+
+</context>
+<context>
+    <name>ReleaseFrame</name>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="69"/>
+        <location filename="../dialogs/CheckUpdateGui.py" line="179"/>
+        <source>展开</source>
+        <translation>展開</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="76"/>
+        <source>下载</source>
+        <translation>ダウンロード</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="109"/>
+        <source>打开外部链接</source>
+        <translation>外部リンクを開く</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="111"/>
+        <source>项目主页</source>
+        <translation>プロジェクトページ</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="112"/>
+        <source>文件名</source>
+        <translation>ファイル名</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="115"/>
+        <source>文件类型</source>
+        <translation>ファイルの種類</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="118"/>
+        <source>大小</source>
+        <translation>サイズ</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="121"/>
+        <source>下载次数</source>
+        <translation>ダウンロード数</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="124"/>
+        <source>发布时间</source>
+        <translation>公開日時</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="129"/>
+        <source>打开下载链接</source>
+        <translation>ダウンロードリンクを開く</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="131"/>
+        <source>下载地址</source>
+        <translation>ダウンロードURL</translation>
+    </message>
+    <message>
+        <location filename="../dialogs/CheckUpdateGui.py" line="173"/>
+        <source>折叠</source>
+        <translation>折りたたむ</translation>
     </message>
 </context>
 <context>
@@ -3426,11 +3101,22 @@ th { background: #F3E5F5; color: #6A1B9A; }
         <translation>推測</translation>
     </message>
     <message>
+        <location filename="../replay_analysis/guess.py" line="53"/>
+        <source>pluck={pluck}(+{pluck_diff})，雷{mine}，最小{minimum}，密度{density}</source>
+        <translation>pluck={pluck}(+{pluck_diff})、地雷 {mine}、最小 {minimum}、密度 {density}</translation>
+    </message>
+    <message>
         <location filename="../replay_analysis/combo_click.py" line="38"/>
         <source>连击</source>
         <translation>連続クリック</translation>
     </message>
     <message>
+        <location filename="../replay_analysis/combo_click.py" line="41"/>
+        <source>长度{length}，间隔最大{max_interval}，最小{min_interval}，平均{average_interval}</source>
+        <translation>長さ {length}、最大間隔 {max_interval}、最小 {min_interval}、平均 {average_interval}</translation>
+    </message>
+    <message>
+        <location filename="../replay_analysis/flag.py" line="46"/>
         <location filename="../replay_analysis/flag.py" line="73"/>
         <source>标雷</source>
         <translation>旗立て</translation>
@@ -3445,248 +3131,573 @@ th { background: #F3E5F5; color: #6A1B9A; }
         <source>取消标雷</source>
         <translation>旗を解除</translation>
     </message>
+    <message>
+        <location filename="../replay_analysis/one_point_five_click.py" line="45"/>
+        <source>右左间隔{right_left}，标双间隔{flag_double}</source>
+        <translation>右左間隔 {right_left}、旗ダブル間隔 {flag_double}</translation>
+    </message>
 </context>
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="521"/>
+        <location filename="../plugin_manager/main_window.py" line="1226"/>
         <source>基础设置</source>
         <translation>基本設定</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="531"/>
+        <location filename="../plugin_manager/main_window.py" line="1236"/>
         <source>主进程文件日志</source>
         <translation>メインプロセスファイルログ</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="558"/>
+        <location filename="../plugin_manager/main_window.py" line="1246"/>
+        <location filename="../plugin_manager/main_window.py" line="1263"/>
         <source>日志等级</source>
         <translation>ログレベル</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="542"/>
+        <location filename="../plugin_manager/main_window.py" line="1247"/>
         <source>主进程日志文件的记录等级</source>
         <translation>メインプロセスログファイルの記録レベル</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="548"/>
+        <location filename="../plugin_manager/main_window.py" line="1253"/>
         <source>日志查看器</source>
         <translation>ログビューア</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="559"/>
+        <location filename="../plugin_manager/main_window.py" line="1265"/>
         <source>日志查看器显示的日志等级</source>
         <translation>ログビューアに表示するログレベル</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="566"/>
+        <location filename="../plugin_manager/main_window.py" line="1271"/>
         <source>自动滚动</source>
         <translation>自動スクロール</translation>
     </message>
     <message>
-        <location filename="../plugin_manager/main_window.py" line="572"/>
+        <location filename="../plugin_manager/main_window.py" line="1277"/>
         <source>显示来源</source>
         <translation>ソース表示</translation>
     </message>
 </context>
 <context>
+    <name>Sounds</name>
+    <message>
+        <location filename="../shared_types/sounds.py" line="76"/>
+        <source>默认音效（不替换）</source>
+        <translation>既定の効果音（差し替えなし）&gt;</translation>
+    </message>
+    <message>
+        <location filename="../shared_types/sounds.py" line="81"/>
+        <source>默认皮肤（不替换）</source>
+        <translation>既定のスキン（差し替えなし）&gt;</translation>
+    </message>
+</context>
+<context>
     <name>VideoLoadProgress</name>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="138"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="154"/>
         <source>打开录像</source>
         <translation>リプレイを開く</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="144"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="148"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="160"/>
         <source>正在打开录像...</source>
         <translation>リプレイを開いています...</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="81"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="86"/>
         <source>正在创建录像对象...</source>
         <translation>リプレイオブジェクトを作成しています...</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="85"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="92"/>
         <source>正在解析录像集...</source>
         <translation>リプレイセットを解析しています...</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="87"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="95"/>
         <source>录像集解析完成</source>
         <translation>リプレイセットの解析が完了しました</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="89"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="98"/>
         <source>正在分析录像集...</source>
         <translation>リプレイセットを分析しています...</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="91"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="101"/>
         <source>录像集分析完成</source>
         <translation>リプレイセットの分析が完了しました</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="105"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="103"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="120"/>
         <source>正在计算 pluck...</source>
         <translation>pluck を計算しています...</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="97"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="109"/>
         <source>正在解析录像...</source>
         <translation>リプレイを解析しています...</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="99"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="112"/>
         <source>录像解析完成</source>
         <translation>リプレイの解析が完了しました</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="101"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="115"/>
         <source>正在分析录像...</source>
         <translation>リプレイを分析しています...</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="103"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="118"/>
         <source>录像分析完成</source>
         <translation>リプレイの分析が完了しました</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="165"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="182"/>
         <source>正在创建录像目录...</source>
         <translation>リプレイディレクトリを作成しています...</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="173"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="192"/>
         <source>录像加载完成</source>
         <translation>リプレイの読み込みが完了しました</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="203"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="207"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="224"/>
         <source>正在分析本地事件...</source>
         <translation>ローカルイベントを分析しています...</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="193"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="214"/>
         <source>事件列表创建完成</source>
         <translation>イベントリストを作成しました</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="218"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="228"/>
+        <source>正在分析本地事件... ({current}/{total})</source>
+        <translation>ローカルイベントを分析中... ({current}/{total})</translation>
+    </message>
+    <message>
+        <location filename="../mineSweeperVideoPlayer.py" line="242"/>
         <source>打开录像失败</source>
         <translation>リプレイを開けませんでした</translation>
     </message>
     <message>
-        <location filename="../mineSweeperVideoPlayer.py" line="218"/>
+        <location filename="../mineSweeperVideoPlayer.py" line="243"/>
         <source>录像解析失败：</source>
         <translation>リプレイの解析に失敗しました: </translation>
     </message>
 </context>
 <context>
-    <name>PluginDownloadDialog</name>
+    <name>_InstallProgressDialog</name>
     <message>
-        <source>自动识别</source>
-        <translation>自動判別</translation>
+        <location filename="../plugin_manager/main_window.py" line="777"/>
+        <source>正在安装…</source>
+        <translation>インストール中…</translation>
     </message>
     <message>
-        <source>托管平台</source>
-        <translation>ホスティングサービス</translation>
-    </message>
-    <message>
-        <source>无法自动识别此站点，请选择托管平台。</source>
-        <translation>このサイトを自動判別できません。ホスティングサービスを選択してください。</translation>
-    </message>
-    <message>
-        <source>不支持此托管平台。</source>
-        <translation>このホスティングサービスには対応していません。</translation>
-    </message>
-    <message>
-        <source>链接与所选托管平台不匹配。</source>
-        <translation>URL が選択したホスティングサービスと一致しません。</translation>
-    </message>
-    <message>
-        <source>下载插件</source>
-        <translation>プラグインをダウンロード</translation>
-    </message>
-    <message>
-        <source>获取标签</source>
-        <translation>タグを取得</translation>
-    </message>
-    <message>
-        <source>仓库链接</source>
-        <translation>リポジトリ URL</translation>
-    </message>
-    <message>
+        <location filename="../plugin_manager/main_window.py" line="786"/>
         <source>关闭</source>
         <translation>閉じる</translation>
     </message>
     <message>
-        <source>取消</source>
-        <translation>キャンセル</translation>
+        <location filename="../plugin_manager/main_window.py" line="823"/>
+        <source>安装失败：{error}</source>
+        <translation>インストールに失敗しました: {error}</translation>
     </message>
     <message>
-        <source>正在获取标签...</source>
-        <translation>タグを取得中...</translation>
+        <location filename="../plugin_manager/main_window.py" line="825"/>
+        <source>安装完成</source>
+        <translation>インストールが完了しました</translation>
+    </message>
+</context>
+<context>
+    <name>_InstalledPackagesDialog</name>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="851"/>
+        <source>已安装的包</source>
+        <translation>インストール済みパッケージ</translation>
     </message>
     <message>
-        <source>正在下载并安装...</source>
-        <translation>ダウンロードしてインストール中...</translation>
+        <location filename="../plugin_manager/main_window.py" line="859"/>
+        <source>包名</source>
+        <translation>パッケージ名</translation>
     </message>
     <message>
-        <source>操作失败：{error}</source>
-        <translation>操作に失敗しました: {error}</translation>
+        <location filename="../plugin_manager/main_window.py" line="859"/>
+        <source>版本</source>
+        <translation>バージョン</translation>
     </message>
     <message>
-        <source>已取消。</source>
-        <translation>キャンセルしました。</translation>
+        <location filename="../plugin_manager/main_window.py" line="859"/>
+        <source>可用新版本</source>
+        <translation>利用可能な更新</translation>
     </message>
     <message>
-        <source>此仓库没有可用的标签。</source>
-        <translation>このリポジトリにはタグがありません。</translation>
+        <location filename="../plugin_manager/main_window.py" line="877"/>
+        <source>刷新</source>
+        <translation>更新</translation>
     </message>
     <message>
-        <source>已安装到 {path}。重启插件管理器后生效。</source>
-        <translation>{path} にインストールしました。プラグインマネージャーを再起動すると有効になります。</translation>
+        <location filename="../plugin_manager/main_window.py" line="878"/>
+        <location filename="../plugin_manager/main_window.py" line="951"/>
+        <source>升级所选包</source>
+        <translation>選択したパッケージをアップグレード</translation>
     </message>
     <message>
-        <source>正在取消...</source>
-        <translation>キャンセル中...</translation>
+        <location filename="../plugin_manager/main_window.py" line="901"/>
+        <source>无法读取包列表：{error}</source>
+        <translation>パッケージ一覧を読み込めません: {error}</translation>
     </message>
     <message>
-        <source>请输入有效的仓库 HTTPS 链接。</source>
-        <translation>有効なリポジトリの HTTPS URL を入力してください。</translation>
+        <location filename="../plugin_manager/main_window.py" line="909"/>
+        <location filename="../plugin_manager/main_window.py" line="939"/>
+        <source>已安装 {count} 个包</source>
+        <translation>{count} 個のパッケージをインストール済み</translation>
     </message>
     <message>
-        <source>仓库或版本不存在，或仓库不是公开仓库。</source>
-        <translation>リポジトリまたはバージョンが存在しないか、リポジトリが公開されていません。</translation>
+        <location filename="../plugin_manager/main_window.py" line="912"/>
+        <source>正在检查可用新版本…</source>
+        <translation>更新を確認しています…</translation>
     </message>
     <message>
-        <source>托管平台拒绝请求或请求次数已达上限，请稍后重试。</source>
-        <translation>ホスティングサービスがリクエストを拒否したか、回数制限に達しました。後でもう一度お試しください。</translation>
+        <location filename="../plugin_manager/main_window.py" line="916"/>
+        <location filename="../plugin_manager/main_window.py" line="931"/>
+        <source>检查新版本失败：{error}</source>
+        <translation>更新の確認に失敗しました: {error}</translation>
     </message>
     <message>
-        <source>插件目录已存在，不会覆盖：{path}</source>
-        <translation>プラグインのパスが既に存在するため、上書きしません: {path}</translation>
+        <location filename="../plugin_manager/main_window.py" line="963"/>
+        <source>升级完成。重启插件管理器后生效。</source>
+        <translation>アップグレードが完了しました。変更を反映するにはプラグインマネージャーを再起動してください。</translation>
+    </message>
+</context>
+<context>
+    <name>_PluginReadmeDialog</name>
+    <message>
+        <location filename="../plugin_manager/plugin_readme_dialog.py" line="254"/>
+        <source>README</source>
+        <translation>README</translation>
     </message>
     <message>
-        <source>仓库根目录缺少 __init__.py 插件入口。</source>
-        <translation>リポジトリのルートにプラグインのエントリーポイント __init__.py がありません。</translation>
+        <location filename="../plugin_manager/plugin_readme_dialog.py" line="255"/>
+        <source>读取文件失败: {err}</source>
+        <translation>ファイルの読み込みに失敗: {err}</translation>
     </message>
     <message>
-        <source>插件压缩包超过 100 MiB。</source>
-        <translation>プラグインのアーカイブが 100 MiB を超えています。</translation>
+        <location filename="../plugin_manager/plugin_readme_dialog.py" line="296"/>
+        <source>该插件目录下未找到 README.md</source>
+        <translation>プラグインディレクトリに README.md がありません</translation>
     </message>
     <message>
-        <source>插件解压后超过 500 MiB。</source>
-        <translation>展開後のプラグインが 500 MiB を超えています。</translation>
+                <source>{name} - README</source>
+                <translation>{name} - README</translation>
+            </message>
+
+</context>
+<context>
+    <name>parent</name>
+    <message>
+        <location filename="../plugin_manager/main_window.py" line="1844"/>
+        <source>{name} - README</source>
+        <translation>{name} - README</translation>
+    </message>
+</context>
+<context>
+    <name>KeyBindings</name>
+    <message>
+        <source>初级局面 (1)</source>
+        <translation>初級面 (1)</translation>
     </message>
     <message>
-        <source>压缩包包含不安全的路径或符号链接。</source>
-        <translation>アーカイブに安全でないパスまたはシンボリックリンクが含まれています。</translation>
+        <source>中级局面 (2)</source>
+        <translation>中級面 (2)</translation>
     </message>
     <message>
-        <source>压缩包必须包含一个仓库根目录。</source>
-        <translation>アーカイブにはリポジトリのルートディレクトリが1つ必要です。</translation>
+        <source>高级局面 (3)</source>
+        <translation>上級面 (3)</translation>
     </message>
+    <message>
+        <source>自定义局面 4</source>
+        <translation>カスタム局面 4</translation>
+    </message>
+    <message>
+        <source>自定义局面 5</source>
+        <translation>カスタム局面 5</translation>
+    </message>
+    <message>
+        <source>自定义局面 6</source>
+        <translation>カスタム局面 6</translation>
+    </message>
+    <message>
+        <source>重新开始一局</source>
+        <translation>ゲームを再開</translation>
+    </message>
+    <message>
+        <source>回放当前局面</source>
+        <translation>現在の局面を再生</translation>
+    </message>
+    <message>
+        <source>显示每格雷的概率</source>
+        <translation>各マスの地雷確率を表示</translation>
+    </message>
+    <message>
+        <source>截屏识别概率 (OBR)</source>
+        <translation>画面認識で確率を計算 (OBR)</translation>
+    </message>
+    <message>
+        <source>截屏识别概率 (macOS 备用)</source>
+        <translation>画面認識で確率を計算 (macOS 代替)</translation>
+    </message>
+    <message>
+        <source>隐藏/显示计数器</source>
+        <translation>カウンターの表示/非表示</translation>
+    </message>
+    <message>
+        <source>复制局面</source>
+        <translation>局面をコピー</translation>
+    </message>
+    <message>
+        <source>粘贴局面</source>
+        <translation>局面を貼り付け</translation>
+    </message>
+    <message>
+        <source>锁定/解锁鼠标到棋盘</source>
+        <translation>マウスを盤面に固定/解除</translation>
+    </message>
+    <message>
+        <source>菜单：新游戏</source>
+        <translation>メニュー: 新しいゲーム</translation>
+    </message>
+    <message>
+        <source>菜单：初级</source>
+        <translation>メニュー: 初級</translation>
+    </message>
+    <message>
+        <source>菜单：中级</source>
+        <translation>メニュー: 中級</translation>
+    </message>
+    <message>
+        <source>菜单：高级</source>
+        <translation>メニュー: 上級</translation>
+    </message>
+    <message>
+        <source>菜单：自定义</source>
+        <translation>メニュー: カスタム</translation>
+    </message>
+    <message>
+        <source>菜单：退出</source>
+        <translation>メニュー: 終了</translation>
+    </message>
+    <message>
+        <source>菜单：游戏设置</source>
+        <translation>メニュー: ゲーム設定</translation>
+    </message>
+    <message>
+        <source>菜单：关于</source>
+        <translation>メニュー: バージョン情報</translation>
+    </message>
+    <message>
+        <source>菜单：快捷键设置</source>
+        <translation>メニュー: ショートカット設定</translation>
+    </message>
+    <message>
+        <source>菜单：打开录像</source>
+        <translation>メニュー: リプレイを開く</translation>
+    </message>
+    <message>
+        <source>菜单：鼠标设置</source>
+        <translation>メニュー: マウス設定</translation>
+    </message>
+    <message>
+        <source>菜单：保存录像</source>
+        <translation>メニュー: リプレイを保存</translation>
+    </message>
+    <message>
+        <source>菜单：播放录像</source>
+        <translation>メニュー: リプレイを再生</translation>
+    </message>
+    <message>
+        <source>菜单：打开录像目录</source>
+        <translation>メニュー: リプレイフォルダーを開く</translation>
+    </message>
+    <message>
+        <source>菜单：成就</source>
+        <translation>メニュー: 実績</translation>
+    </message>
+    <message>
+        <source>菜单：个人记录</source>
+        <translation>メニュー: 個人記録</translation>
+    </message>
+    <message>
+        <source>菜单：插件管理</source>
+        <translation>メニュー: プラグイン管理</translation>
+    </message>
+    <message>
+        <source>点击按键框后直接按下想要的组合键；清空输入框可禁用该快捷键。</source>
+        <translation>キー入力欄をクリックし、希望のキー組み合わせを押してください。欄を空にするとショートカットを無効にできます。</translation>
+    </message>
+    <message>
+        <source>恢复默认</source>
+        <translation>既定値に戻す</translation>
+    </message>
+    <message>
+        <source>滚轮缩放棋盘的修饰键：</source>
+        <translation>ホイールで盤面を拡大縮小する修飾キー：</translation>
+    </message>
+    <message>
+        <source>注意：以下快捷键被重复指定：</source>
+        <translation>注意: 次のショートカットが重複しています: </translation>
+    </message>
+    <message>
+        <source>快捷键冲突</source>
+        <translation>ショートカットの競合</translation>
+    </message>
+    <message>
+        <source>以下快捷键被重复指定，请修改后再保存：
+</source>
+        <translation>次のショートカットが重複しています。保存前に変更してください:
+</translation>
+    </message>
+    <message>
+        <source>按键自定义</source>
+        <translation>キーカスタマイズ</translation>
+    </message>
+</context>
+<context>
+    <name>PluginMarketDialog</name>
+    <message><source>详情</source><translation>詳細</translation></message>
+    <message><source>查看详情</source><translation>詳細を表示</translation></message>
+    <message><source>{name} - 插件详情</source><translation>{name} - プラグインの詳細</translation></message>
+    <message><source>作者</source><translation>作者</translation></message>
+    <message><source>打开仓库</source><translation>リポジトリを開く</translation></message>
+    <message><source>正在加载 README…</source><translation>README を読み込み中…</translation></message>
+    <message><source>README 加载失败：{error}</source><translation>README を読み込めませんでした: {error}</translation></message>
+    <message><source>仓库中未找到 README。</source><translation>リポジトリに README が見つかりませんでした。</translation></message>
+    <message><source>插件和依赖安装完成。</source><translation>プラグインと依存関係をインストールしました。</translation></message>
+    <message><source>安装完成</source><translation>インストール完了</translation></message>
+    <message><source>部分安装完成</source><translation>一部インストール完了</translation></message>
+    <message><source>插件及依赖已安装完成，重启插件管理器后生效。</source><translation>プラグインと依存関係をインストールしました。変更を適用するにはプラグインマネージャーを再起動してください。</translation></message>
+    <message><source>部分插件已安装；后续安装失败：{error}&#10;已安装的插件重启插件管理器后生效。</source><translation>一部のプラグインをインストールしましたが、後続のインストールに失敗しました: {error}&#10;インストール済みのプラグインを適用するには、プラグインマネージャーを再起動してください。</translation></message>
+    <message><source>重启</source><translation>再起動</translation></message>
+    <message><source>确认</source><translation>確認</translation></message>
+    <message><source>未安装</source><translation>未インストール</translation></message>
+    <message><source>可更新</source><translation>更新可能</translation></message>
+    <message><source>已是最新</source><translation>最新</translation></message>
+    <message><source>检查失败</source><translation>確認に失敗</translation></message>
+    <message><source>已安装</source><translation>インストール済み</translation></message>
+    <message><source>没有可安装的版本。</source><translation>インストール可能なバージョンがありません。</translation></message>
+    <message><source>该版本已不在仓库中。</source><translation>このバージョンはリポジトリにありません。</translation></message>
+    <message><source>正在安装插件依赖…</source><translation>プラグインの依存関係をインストール中…</translation></message>
+    <message><source>插件依赖安装失败；插件文件尚未发布：{error}</source><translation>依存関係のインストールに失敗しました。プラグインファイルは公開されていません: {error}</translation></message>
+    <message><source>插件依赖安装完成。</source><translation>プラグインの依存関係をインストールしました。</translation></message>
+    <message><source>插件不在受管理的用户插件目录中，无法自动更新。</source><translation>このプラグインは管理対象のユーザープラグインディレクトリにないため、自動更新できません。</translation></message>
+    <message><source>插件市场</source><translation>プラグインマーケット</translation></message>
+    <message><source>刷新 GitHub 插件</source><translation>GitHub プラグインを更新</translation></message>
+    <message><source>来源：GitHub · 主题：metasweeper-plugin</source><translation>ソース: GitHub · トピック: metasweeper-plugin</translation></message>
+    <message><source>搜索插件名称、说明或作者</source><translation>プラグイン名、説明、作者を検索</translation></message>
+    <message><source>全部</source><translation>すべて</translation></message>
+    <message><source>插件</source><translation>プラグイン</translation></message>
+    <message><source>最新版本</source><translation>最新バージョン</translation></message>
+    <message><source>状态</source><translation>状態</translation></message>
+    <message><source>说明</source><translation>説明</translation></message>
+    <message><source>仓库</source><translation>リポジトリ</translation></message>
+    <message><source>安装</source><translation>インストール</translation></message>
+    <message><source>安装版本</source><translation>インストールするバージョン</translation></message>
+    <message><source>关闭</source><translation>閉じる</translation></message>
+    <message><source>正在搜索 GitHub 插件并检查版本...</source><translation>GitHub プラグインを検索し、バージョンを確認中...</translation></message>
+    <message><source>操作失败：{error}</source><translation>操作に失敗しました: {error}</translation></message>
+    <message><source>共 {total} 个插件，{updatable} 个可更新。</source><translation>プラグイン {total} 件、更新可能 {updatable} 件。</translation></message>
+    <message><source>{failed} 个仓库检查失败。</source><translation>{failed} 件のリポジトリを確認できませんでした。</translation></message>
+    <message><source>更新</source><translation>更新</translation></message>
+    <message><source>重装</source><translation>再インストール</translation></message>
+    <message><source>更新插件</source><translation>プラグインを更新</translation></message>
+    <message><source>已安装 {current}，更新到 {latest}。现有插件目录会被替换，插件数据目录保留。继续？</source><translation>現在のバージョン {current} から {latest} に更新します。プラグインディレクトリは置き換えられ、プラグインデータは保持されます。続行しますか？</translation></message>
+    <message><source>正在安装 {name} ...</source><translation>{name} をインストール中...</translation></message>
+    <message><source>没有可更新的插件。</source><translation>更新可能なプラグインはありません。</translation></message>
+    <message><source>全部更新</source><translation>すべて更新</translation></message>
+    <message><source>将更新 {count} 个插件。继续？</source><translation>プラグイン {count} 件を更新します。続行しますか？</translation></message>
+    <message><source>正在取消...</source><translation>キャンセル中...</translation></message>
+    <message><source>搜索源</source><translation>検索元</translation></message>
+    <message><source>GitHub 主题：metasweeper-plugin</source><translation>GitHub トピック: metasweeper-plugin</translation></message>
+    <message><source>Gitee 关键词：metasweeper</source><translation>Gitee キーワード: metasweeper</translation></message>
+    <message><source>正在 Gitee 搜索插件并检查版本...</source><translation>Gitee でプラグインを検索し、バージョンを確認中...</translation></message>
+    <message><source>刷新</source><translation>更新</translation></message>
+    <message><source>不支持的插件搜索源：{source}</source><translation>サポートされていないプラグイン検索元: {source}</translation></message>
+    <message>
+                <source>不支持的索引版本：{version}</source>
+                <translation>サポートされていないインデックスバージョン: {version}</translation>
+            </message>
+
+    <message>
+                <source>卸载</source>
+                <translation>アンインストール</translation>
+            </message>
+
+    <message>
+                <source>已取消。</source>
+                <translation>キャンセルしました。</translation>
+            </message>
+
+    <message>
+                <source>已安装，但加载失败：{names}。请在插件列表查看依赖详情或日志。</source>
+                <translation>インストール済みですが読み込みに失敗しました: {names}。プラグイン一覧で依存関係の詳細またはログを確認してください。</translation>
+            </message>
+
+    <message>
+                <source>插件已卸载。请重启插件管理器以刷新运行环境。</source>
+                <translation>プラグインをアンインストールしました。実行環境を更新するにはプラグインマネージャーを再起動してください。</translation>
+            </message>
+
+    <message>
+                <source>插件条目缺少 repository</source>
+                <translation>プラグイン項目に repository がありません</translation>
+            </message>
+
+    <message>
+                <source>新插件已加入插件列表，并按启用设置启动。</source>
+                <translation>新しいプラグインを一覧に追加し、有効設定に従って起動しました。</translation>
+            </message>
+
+    <message>
+                <source>有插件需要重启插件管理器后生效。</source>
+                <translation>有効にするにはプラグインマネージャーの再起動が必要なプラグインがあります。</translation>
+            </message>
+
+    <message>
+                <source>索引不是合法的 JSON：{error}</source>
+                <translation>インデックスが有効な JSON ではありません: {error}</translation>
+            </message>
+
+    <message>
+                <source>索引根节点必须是对象</source>
+                <translation>インデックスのルートはオブジェクトである必要があります</translation>
+            </message>
+
+    <message>
+                <source>索引缺少 plugins 列表</source>
+                <translation>インデックスに plugins リストがありません</translation>
+            </message>
+
+    <message>
+                <source>部分插件已安装；后续安装失败：{error}</source>
+                <translation>一部のプラグインはインストールされましたが、後続のインストールに失敗しました: {error}</translation>
+            </message>
+
+</context>
+<context><name>DetachedPluginWindow</name>
+    <message>
+                <location filename="../plugin_manager/main_window.py" line="176"/>
+                <source>{name} - 插件</source>
+                <translation>{name} - プラグイン</translation>
+            </message>
+
 </context>
 </TS>

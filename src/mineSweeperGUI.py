@@ -3,11 +3,11 @@ from PySide6 import QtCore
 from PySide6.QtCore import QTimer, QCoreApplication, Qt, QRect, QUrl
 from PySide6.QtGui import QPixmap, QDesktopServices
 import msgspec
-from textdistance import length
 from dialogs import gameDefinedParameter
 from plugin_sdk.server_bridge import GameServerBridge
 from shared_types.events import GameFinishedEvent, BoardUpdateEvent, GameStatusChangeEvent, CloseEvent, ShowPluginManagerEvent
 from shared_types.enums import GameMode, ButtonEventType, MouseState
+from shared_types.commands import NON_CHEAT_TAGS
 import superGUI
 from dialogs import gameAbout
 from dialogs import gameSettings
@@ -21,13 +21,13 @@ from dialogs import gameRecordPop
 from dialogs.CheckUpdateGui import CheckUpdateGui
 from network.githubApi import GitHub, SourceManager
 import utils
+from utils.app_logger import logger
 import ms_toollib as ms
 import os
 import hashlib
 import uuid
 from pathlib import Path
-from Crypto.Cipher import AES
-from Crypto.Random import get_random_bytes
+from shared_types.aes_gcm import encrypt_gcm, GCMCipher
 import csv
 import math
 import time
@@ -38,15 +38,14 @@ from country_name import country_name
 import metasweeper_checksum
 from mainWindowGUI import MainWindow
 from mainWindowGUIImportExport import MainWindowGUIImportExport
-from ui.ui_import import Ui_Form as Ui_Import
-from ui.uiComponents import RoundQDialog
 from app.game_engine import GameEngine
 from app.board_renderer import BoardRenderer
+from config.key_bindings import apply_bindings
 from config.constants import (
     READY, PLAYING, JOKING, WIN, FAIL, STUDY, DISPLAY, SHOW_DISPLAY, SHOW,
     JOWIN, JOFAIL,
     MODE_STANDARD, MODE_WIN7, MODE_CLASSIC_NO_GUESS, MODE_STRONG_NO_GUESS,
-    MODE_WEAK_NO_GUESS, MODE_QUASI_NO_GUESS, MODE_STRONG_GUESSABLE, MODE_WEAK_GUESSABLE,
+    MODE_WEAK_NO_GUESS, MODE_QUASI_NO_GUESS, MODE_STRONG_GUESSABLE,
     FACE_SMILE,
     BOARD_BEGINNER, BOARD_INTERMEDIATE, BOARD_EXPERT,
     IDX_BEGINNER, IDX_INTERMEDIATE, IDX_EXPERT, IDX_CUSTOM,
@@ -87,6 +86,25 @@ class _FinishedScoreBoard:
         return getattr(self._board, name)
 
 
+class _CursorGeometryFilter(QtCore.QObject):
+    """棋盘几何变化与主窗口激活状态变化时同步鼠标锁定。"""
+
+    def __init__(self, gui):
+        super().__init__()
+        self._gui = gui
+
+    def eventFilter(self, obj, event):
+        event_type = event.type()
+        if obj is self._gui.mainWindow:
+            if event_type == QtCore.QEvent.Type.WindowDeactivate:
+                self._gui._on_main_window_deactivated()
+            elif event_type == QtCore.QEvent.Type.WindowActivate:
+                self._gui._on_main_window_activated()
+        if event_type in (QtCore.QEvent.Type.Move, QtCore.QEvent.Type.Resize):
+            self._gui.refresh_cursor_clip()
+        return False
+
+
 def _enable_live_pluck(board):
     if hasattr(board, 'live_pluck_enabled'):
         board.live_pluck_enabled = True
@@ -109,6 +127,24 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             ms_board=getattr(self.label, 'ms_board', None))
         self.renderer = BoardRenderer()
 
+        # 鼠标锁定由快捷键切换，不再随开局/结束自动生效。
+        # cursor_limit 来自父类读取的已保存设置，待主窗口激活后再应用。
+        self.cursor_locked = False
+        self._cursor_limit_used_this_game = False
+        self._cursor_lock_suspended = False
+        self._saved_cursor_lock_pending = self.cursor_limit
+        self._application_active = True
+        app = cast(QApplication | None, QApplication.instance())
+        if app is not None:
+            self._application_active = app.applicationState() == Qt.ApplicationState.ApplicationActive
+            app.focusChanged.connect(self._on_focus_changed)
+            app.applicationStateChanged.connect(self._on_application_state_changed)
+        self._cursor_geometry_filter = _CursorGeometryFilter(self)
+        self.label.installEventFilter(self._cursor_geometry_filter)
+        self.mainWindow.installEventFilter(self._cursor_geometry_filter)
+        if self._saved_cursor_lock_pending:
+            QTimer.singleShot(0, self._restore_saved_cursor_lock)
+
         # 防截屏开关：main.py 在 Windows 上注入真实实现；
         # 默认空实现，保证任何构造路径（CLI/插件）都不会缺属性
         self.disable_screenshot = lambda: None
@@ -117,6 +153,9 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         raw = self.game_setting.value('DEFAULT/allowed_controls', '', str)
         self._allowed_controls: set[str] = set(
             raw.split(',')) if raw else set()
+        # 外观命令与重开新局不是作弊开关；清理历史 ini 残留值，否则
+        # 只要集合非空，第一击就会被判成 JOKING、官方录像作废。
+        self._allowed_controls.difference_update(NON_CHEAT_TAGS)
         self.engine._allowed_controls = self._allowed_controls
 
         self.time_10ms: int = 0  # 已毫秒为单位的游戏时间，全局统一的
@@ -126,7 +165,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         self.timer_10ms.setInterval(10)  # 10毫秒回调一次的定时器
         self.timer_10ms.timeout.connect(self.timeCount)
         # 开了高精度反而精度降低
-        self.timer_10ms.setTimerType(Qt.PreciseTimer)
+        self.timer_10ms.setTimerType(Qt.TimerType.PreciseTimer)
         self.mineUnFlagedNum = self.minenum  # 没有标出的雷，显示在左上角
         self.showMineNum(self.mineUnFlagedNum)    # 在左上角画雷数
 
@@ -152,6 +191,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         self.actionauto_update.triggered.connect(self.auto_Update)
         self.actionopen.triggered.connect(self.action_OpenFile)
         self.actionchajian.triggered.connect(self.action_OpenPluginDialog)
+        self._sync_plugin_action_state()
         self.english_action.triggered.connect(
             lambda: self.trans_language("en_US"))
         self.chinese_action.triggered.connect(
@@ -183,6 +223,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         if hasattr(self, "frameShortcut9_mac"):
             self.frameShortcut9_mac.activated.connect(self.screenShot)
         self.frameShortcutF3.activated.connect(self.replay_current_board)
+        self.frameShortcutCursorLimit.activated.connect(self.toggle_cursor_limit)
         self.shortcut_hidden_score_board.activated.connect(
             self.hidden_score_board)
 
@@ -333,7 +374,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
                 self.onGameFinished(game_state)
                 if game_state not in ("playing", "show", "joking"):
                     self.timer_10ms.stop()
-                    self.unlimit_cursor()
                 # if game_state in ("study", "joking", "jowin", "jofail", "show"):
             case "joking" | "show":
                 # joking/show 是「看过概率/启用辅助」形态的对局，等价于 playing。
@@ -342,7 +382,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
                 if game_state not in ("playing", "show", "joking"):
                     self.onGameFinished(game_state)
                     self.timer_10ms.stop()
-                    self.unlimit_cursor()
             case "display" | "showdisplay":
                 if game_state not in ("display", "showdisplay"):
                     self.timer_video.stop()
@@ -523,11 +562,8 @@ class MineSweeperGUI(MainWindowGUIImportExport):
     def _save_finished_record(self, event, record):
         GameServerBridge.instance().send_event(event)
         binary_data = record.encode()
-        # GCM 推荐 12 字节 nonce
-        nonce = get_random_bytes(12)
-        cipher = AES.new(superGUI.STATS_DAT_KEY, AES.MODE_GCM, nonce=nonce)
-        # 加密并生成认证 tag
-        ciphertext, tag = cipher.encrypt_and_digest(binary_data)
+        # 密文布局：[12字节nonce][16字节tag][ciphertext]
+        blob = encrypt_gcm(superGUI.STATS_DAT_KEY, binary_data)
         dat_file_path = self.setting_path / 'stats.dat'
         if (not dat_file_path.exists()) or dat_file_path.stat().st_size == 0:
             with open(dat_file_path, 'wb') as f:
@@ -536,7 +572,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         # 写入：
         # [2字节长度][12字节nonce][16字节tag][ciphertext]
         with open(dat_file_path, 'ab') as f:
-            blob = nonce + tag + ciphertext
             blob_length = len(blob)
             len_bytes = blob_length.to_bytes(2, byteorder="big", signed=False)
             f.write(len_bytes)
@@ -550,6 +585,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         self.engine._pixSize = self.pixSize
         self.engine.board_constraint = self.board_constraint
         self.engine.attempt_times_limit = self.attempt_times_limit
+        self.engine._allowed_controls = self._allowed_controls
         self.engine.ms_board = getattr(
             self.label, 'ms_board', self.engine.ms_board)
 
@@ -612,10 +648,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
                     self.mineUnFlagedNum -= 1
             self.showMineNum(self.mineUnFlagedNum)
             self.score_board_manager.show(self.label.ms_board, index_type=1)
-            # self.timer_mine_num = QTimer()
-            # self.timer_mine_num.timeout.connect(self.refreshSettingsDefault)
-            # self.timer_mine_num.setSingleShot(True)
-            # self.timer_mine_num.start(3000)
 
     def _send_board_update_event(self):
         """发送棋盘更新事件给插件"""
@@ -772,25 +804,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         board = finished if finished is not None and finished._board is self.label.ms_board else self.label.ms_board
         self.score_board_manager.show(board, index_type=2)
         self.enable_screenshot()
-        self.unlimit_cursor()
-        # ms_board = self.label.ms_board
-        # status = utils.GameBoardState(ms_board.game_board_state)
-        # if status == utils.GameBoardState.Win:
-        #     self.dump_evf_file_data()
-        # event = VideoSaveEvent()
-        # data = msgspec.structs.asdict(event)
-        # for key in data:
-        #     if hasattr(ms_board, key):
-        #         if key == "raw_data":
-        #             data[key] = base64.b64encode(
-        #                 ms_board.raw_data).decode("utf-8")
-        #             continue
-        #         data[key] = getattr(ms_board, key)
-        # event = VideoSaveEvent(**data)
-        # GameServerBridge.instance().send_event(event)
-
-        # 发送棋盘更新事件，让插件知道最终状态
-        # self._send_board_update_event()
 
     def gameWin(self):  # 成功后改脸和状态变量，停时间
         self.timer_10ms.stop()
@@ -822,7 +835,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         if isinstance(self.label.ms_board, ms.BaseVideo):
             if not self.label.ms_board.raw_data:
                 self.label.ms_board.use_question = False  # 禁用问号是共识
-                self.label.ms_board.use_cursor_pos_lim = self.cursor_limit
+                self.label.ms_board.use_cursor_pos_lim = self._recorded_cursor_limit()
                 self.label.ms_board.use_auto_replay = self.auto_replay > 0
 
                 self.label.ms_board.is_fair = self.is_fair()
@@ -1110,6 +1123,10 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             del_items += [13, 14, 15]
 
         if len(del_items) < 9:
+            try:
+                self.record_setting.sync()
+            except OSError as exc:
+                logger.warning("保存 record.ini 失败，新纪录仍保留在内存中：{}", exc)
             ui = gameRecordPop.ui_Form(
                 del_items, b.bbbv, nf_items, self.mainWindow)
             ui.label_16.setText(mode_text)
@@ -1140,7 +1157,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         # 生成当前局面的数据
         if not self.label.ms_board.raw_data:
             self.label.ms_board.use_question = False  # 禁用问号是共识
-            self.label.ms_board.use_cursor_pos_lim = self.cursor_limit
+            self.label.ms_board.use_cursor_pos_lim = self._recorded_cursor_limit()
             self.label.ms_board.use_auto_replay = self.auto_replay > 0
 
             self.label.ms_board.is_fair = self.is_fair()
@@ -1316,7 +1333,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             self.gameMode = ui.gameMode
             self.auto_replay = ui.auto_replay
             self.end_then_flag = ui.end_then_flag
-            self.cursor_limit = ui.cursor_limit
+            self.set_cursor_lock(ui.cursor_limit, persist=False)
             self.double_click_restart = ui.double_click_restart
             self.board_shake = ui.board_shake
             self.label.shake_enabled = self.board_shake
@@ -1352,6 +1369,21 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             })
             self.score_board_manager.show(self.label.ms_board, index_type=1)
 
+            if ui.plugins_enabled != self.plugins_enabled:
+                self._set_plugin_system_enabled(ui.plugins_enabled)
+
+    def _set_plugin_system_enabled(self, enabled):
+        self.plugins_enabled = bool(enabled)
+        self._sync_plugin_action_state()
+        callback = getattr(self, "_plugin_system_toggle_callback", None)
+        if callable(callback):
+            callback(self.plugins_enabled)
+
+    def _sync_plugin_action_state(self):
+        action = getattr(self, "actionchajian", None)
+        if action is not None:
+            action.setEnabled(bool(self.plugins_enabled))
+
     def action_AdvancedSettings(self):
         ui = gameAdvancedSettings.ui_Form(self)
         ui.Dialog.setModal(True)
@@ -1361,6 +1393,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             self.gameRestart()
             self.filter_forever = ui.filter_forever
             self._allowed_controls = ui._allowed_controls.copy()
+            self.engine._allowed_controls = self._allowed_controls
 
     def action_QEvent(self):
         # 快捷键设置的回调
@@ -1372,6 +1405,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         ui.Dialog.exec()
         if ui.alter:
             self.readPredefinedBoardPara()
+            apply_bindings(self, ui.key_binding_values)
 
     def action_mouse_setting(self):
         # 打开鼠标设置的第三个菜单
@@ -1415,12 +1449,15 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             self.video_playing = False
             self.timer_video.stop()
 
-        self.unlimit_cursor()
+        self._suspend_cursor_lock()
         self.enable_screenshot()
 
         ui = captureScreen.CaptureScreen()
-        ui.show()
-        ui.exec()
+        try:
+            ui.show()
+            ui.exec()
+        finally:
+            self._sync_cursor_lock_with_focus()
 
         if not ui.success_flag or len(ui.board) < 6 or len(ui.board[0]) < 6:
             return
@@ -1567,16 +1604,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
                 self.label_info.setText(self.player_identifier)
                 self.label.update()
 
-    def refreshSettingsDefault(self):
-        # 刷新游戏设置.ini里默认部分的设置，与当前游戏里一致，
-        # 除了transparency、mainwintop和mainwinleft
-        self.game_setting.set_value("DEFAULT/gamemode", str(self.gameMode))
-        self.game_setting.set_value("DEFAULT/pixsize", str(self.pixSize))
-        self.game_setting.set_value("DEFAULT/row", str(self.row))
-        self.game_setting.set_value("DEFAULT/column", str(self.column))
-        self.game_setting.set_value("DEFAULT/minenum", str(self.minenum))
-        self.game_setting.sync()
-
     def is_official(self) -> bool:
         if not self.is_fair():
             return False
@@ -1617,8 +1644,114 @@ class MineSweeperGUI(MainWindowGUIImportExport):
     def unlimit_cursor(self):
         self.renderer.unlimit_cursor(self.mainWindow)
 
+    def _focus_outside_board_window(self) -> bool:
+        """截图、设置等弹窗或其他应用获得焦点时，不能继续裁剪鼠标。"""
+        if not self._application_active:
+            return True
+        app = cast(QApplication | None, QApplication.instance())
+        if app is None:
+            return False
+        if app.activeModalWidget() is not None:
+            return True
+        active_window = app.activeWindow()
+        return active_window is not None and active_window is not self.mainWindow
+
+    def _suspend_cursor_lock(self) -> None:
+        if self.cursor_locked and not self._cursor_lock_suspended:
+            self.unlimit_cursor()
+            self._cursor_lock_suspended = True
+
+    def _sync_cursor_lock_with_focus(self) -> None:
+        if not self.cursor_locked:
+            return
+        if self._focus_outside_board_window():
+            self._suspend_cursor_lock()
+        elif self._cursor_lock_suspended:
+            self.limit_cursor()
+            self._cursor_lock_suspended = False
+
+    def refresh_cursor_clip(self) -> None:
+        """棋盘缩放或窗口移动后重新计算裁剪矩形。"""
+        if not self.cursor_locked or self._cursor_lock_suspended:
+            return
+        if self._focus_outside_board_window():
+            self._suspend_cursor_lock()
+            return
+        self.limit_cursor()
+
+    def _on_focus_changed(self, _old, _new):
+        self._restore_saved_cursor_lock()
+        self._sync_cursor_lock_with_focus()
+
+    def _on_application_state_changed(self, state):
+        self._application_active = state == Qt.ApplicationState.ApplicationActive
+        if self._application_active:
+            self._restore_saved_cursor_lock()
+
+    def _on_main_window_deactivated(self):
+        """主动切出棋盘时释放裁剪；锁定时窗口保持置顶，避免被动失焦。"""
+        self._application_active = False
+        self._suspend_cursor_lock()
+
+    def _on_main_window_activated(self):
+        """切回主窗口（含关闭弹窗）后恢复仍启用的锁定。"""
+        self._application_active = True
+        self._restore_saved_cursor_lock()
+        if self.cursor_locked and self._cursor_lock_suspended:
+            self.limit_cursor()
+            self._cursor_lock_suspended = False
+
+    def _restore_saved_cursor_lock(self) -> None:
+        if not self._saved_cursor_lock_pending:
+            return
+        if not self._application_active or self._focus_outside_board_window():
+            return
+        self._saved_cursor_lock_pending = False
+        self.set_cursor_lock(True, persist=False)
+
+    def _save_cursor_limit(self) -> None:
+        self.game_setting.set_value("DEFAULT/cursor_limit", self.cursor_limit)
+        self.game_setting.sync()
+
+    def _mark_cursor_limit_for_new_game(self) -> None:
+        """录像只记录本局是否开启过鼠标锁定。"""
+        self._cursor_limit_used_this_game = self.cursor_locked
+
+    def _recorded_cursor_limit(self) -> bool:
+        return getattr(self, "_cursor_limit_used_this_game", self.cursor_locked)
+
+    def set_cursor_lock(self, locked: bool, persist: bool = True) -> None:
+        locked = bool(locked)
+        self._saved_cursor_lock_pending = False
+        self.cursor_limit = locked
+        if locked and self.game_state in (PLAYING, JOKING, SHOW):
+            self._cursor_limit_used_this_game = True
+        if locked == self.cursor_locked:
+            if persist:
+                self._save_cursor_limit()
+            self._sync_cursor_lock_with_focus()
+            return
+
+        if locked:
+            self.cursor_locked = True
+            if self._focus_outside_board_window():
+                self._suspend_cursor_lock()
+            else:
+                self.limit_cursor()
+                self._cursor_lock_suspended = False
+        else:
+            self.unlimit_cursor()
+            self.cursor_locked = False
+            self._cursor_lock_suspended = False
+        if persist:
+            self._save_cursor_limit()
+
+    def toggle_cursor_limit(self) -> None:
+        self.set_cursor_lock(not self.cursor_locked)
+
     def closeEvent_(self):
         self.unlimit_cursor()
+        self._save_cursor_limit()
         self.game_setting.set_value(
             "DEFAULT/mainwintop", str(self.mainWindow.y()))
         self.game_setting.set_value(
@@ -1744,6 +1877,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         if not dat_path.exists() or dat_path.stat().st_size == 0:
             return set()
         md5s = set()
+        cipher = GCMCipher(superGUI.STATS_DAT_KEY)
         try:
             with open(dat_path, "rb") as f:
                 f.read(1)
@@ -1755,13 +1889,8 @@ class MineSweeperGUI(MainWindowGUIImportExport):
                     blob = f.read(bl)
                     if not blob or len(blob) < bl:
                         break
-                    nonce = blob[:12]
-                    tag = blob[12:28]
-                    ct = blob[28:]
                     try:
-                        cipher = AES.new(superGUI.STATS_DAT_KEY,
-                                         AES.MODE_GCM, nonce=nonce)
-                        pt = cipher.decrypt_and_verify(ct, tag)
+                        pt = cipher.decrypt(blob)
                         md5s.add(utils.StatsRecord.decode(pt).short_md5)
                     except Exception:
                         continue
@@ -1770,6 +1899,8 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         return md5s
 
     def action_OpenPluginDialog(self):
+        if not getattr(self, "plugins_enabled", True):
+            return
         try:
             bridge = GameServerBridge.instance()
             bridge.send_event(ShowPluginManagerEvent())

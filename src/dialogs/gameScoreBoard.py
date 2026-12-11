@@ -3,7 +3,8 @@ import utils
 from ui.ui_score_board import Ui_Form
 from ui.uiComponents import RoundQWidget
 from utils.safe_eval import safe_eval
-from config.constants import BOARD_READY, BOARD_PLAYING, BOARD_WIN, BOARD_LOSS, MIN_PIX_SIZE, MAX_PIX_SIZE
+from config.constants import BOARD_READY, BOARD_PLAYING, BOARD_WIN, BOARD_LOSS, MAX_PIX_SIZE
+from config.key_bindings import wheel_modifier
 from PySide6 import QtWidgets
 from PySide6.QtWidgets import QTableWidgetItem, QAbstractItemDelegate, QApplication
 from PySide6.QtGui import QBrush, QColor, QPixmap, QShortcut, QTransform
@@ -15,9 +16,10 @@ from utils.helpers import place_detached_panel
 class ScoreBoardWidget(RoundQWidget):
     shown = QtCore.Signal()
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, game_setting=None):
         super().__init__(parent)
         self._on_ctrl_wheel = None
+        self._game_setting = game_setting
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -27,7 +29,9 @@ class ScoreBoardWidget(RoundQWidget):
         self._on_ctrl_wheel = handler
 
     def wheelEvent(self, event):
-        if self._on_ctrl_wheel and QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier:
+        modifier = (wheel_modifier(self._game_setting) if self._game_setting
+                    else QtCore.Qt.KeyboardModifier.ControlModifier)
+        if self._on_ctrl_wheel and QApplication.keyboardModifiers() == modifier:
             angle = event.angleDelta().y()
             if angle > 0:
                 self._on_ctrl_wheel(1)
@@ -43,11 +47,16 @@ class ui_Form(Ui_Form):
     # barSetMineNumCalPoss = QtCore.pyqtSignal(int)
     # doubleClick = QtCore.pyqtSignal (int, int)
     # leftClick = QtCore.pyqtSignal (int, int)
-    # 设计基准：主界面 pixSize = 16 时，计时器各尺寸（80,150,25...）为基准值
+    # 设计基准：主界面 pixSize = 26 时，计时器各尺寸（80,150,25...）为基准值
     BASE_PIX = 26
+    # apply_scale 的缩放下限为 10/12（最小号基准字号 12 不小于 10px），
+    # pix_size 低于 BASE_PIX*10/12≈21.7 后所有尺寸都不再变化。
+    # 可交互的最小值直接取该临界点，避免滚轮继续空转到一个看不见的更小值，
+    # 否则反向放大时要先把这段死区滚回来才会变大（表现为“不能立即放大”）。
+    MIN_PIX = (BASE_PIX * 10 + 11) // 12  # 22
 
-    def __init__(self, pix_size, parent):
-        self.QWidget = ScoreBoardWidget(parent)
+    def __init__(self, pix_size, parent, game_setting=None):
+        self.QWidget = ScoreBoardWidget(parent, game_setting)
         self.setupUi(self.QWidget)
         self._skin_colors: dict[str, str | None] = {}
         self._frame_background_active = False
@@ -174,6 +183,8 @@ class ui_Form(Ui_Form):
         self.tableWidget.viewport().update()
 
     def apply_scale(self, pix_size):
+        # 统一兜底：低于可见临界点的值只会产生空转，直接钳到最小可见值
+        pix_size = max(self.MIN_PIX, pix_size)
         self.pix_size = pix_size
         # 最小缩放：最小号基准字号(12) 不小于 10px
         scale = max(pix_size / self.BASE_PIX, 10 / 12)
@@ -226,7 +237,7 @@ class ui_Form(Ui_Form):
     def _fix_widget_size(self):
         self.QWidget.setMinimumSize(0, 0)
         self.QWidget.setMaximumSize(99999, 99999)
-        self.QWidget.layout().setSizeConstraint(QtWidgets.QLayout.SetDefaultConstraint)
+        self.QWidget.layout().setSizeConstraint(QtWidgets.QLayout.SizeConstraint.SetDefaultConstraint)
         m = self.QWidget.layout().contentsMargins()
         sp = self.QWidget.layout().spacing() or 0
         fw = self.tableWidget.frameWidth()
@@ -298,7 +309,7 @@ class gameScoreBoardManager():
         self.namespace = {}
         self.scoreboard_pixsize = game_setting.value(
             "DEFAULT/scoreboard_pixsize", pix_size, int)
-        self.scoreboard_pixsize = max(MIN_PIX_SIZE, min(
+        self.scoreboard_pixsize = max(ui_Form.MIN_PIX, min(
             MAX_PIX_SIZE, self.scoreboard_pixsize))
 
         # 时间与定时器
@@ -334,14 +345,14 @@ class gameScoreBoardManager():
 
         self.update_score_board_items_type()
         self.index_num = len(self.score_board_items_type)
-        self.ui = ui_Form(self.scoreboard_pixsize, parent)
+        self.ui = ui_Form(self.scoreboard_pixsize, parent, self.game_setting)
         self.ui.QWidget.set_ctrl_wheel_handler(self.adjust_scale)
         self.ui.tableWidget.doubleClicked.connect(self.__table_change)
         self.ui.tableWidget.clicked.connect(self.__table_ok)
         # self.ui.tableWidget.cellChanged.connect(self.__cell_changed)
         self.ui.pushButton_add.clicked.connect(self.__add_blank_line)
         self.ui.QWidget.closeEvent_.connect(self.close)
-        QShortcut(QtGui.QKeySequence(QtCore.Qt.Key_Return), self.ui.QWidget).\
+        QShortcut(QtGui.QKeySequence(QtCore.Qt.Key.Key_Return), self.ui.QWidget).\
             activated.connect(self.__table_ok)
         # 无记忆位置时首次启动：贴合主窗口左侧、顶边对齐；有记忆位置时
         # 钳制回主窗口所在屏幕，防止扩展屏断开后面板留在屏幕外不可见
@@ -420,7 +431,7 @@ class gameScoreBoardManager():
 
     def adjust_scale(self, delta: int):
         new_size = self.scoreboard_pixsize + delta
-        new_size = max(MIN_PIX_SIZE, min(MAX_PIX_SIZE, new_size))
+        new_size = max(ui_Form.MIN_PIX, min(MAX_PIX_SIZE, new_size))
         if new_size == self.scoreboard_pixsize:
             return
         self.scoreboard_pixsize = new_size
@@ -508,12 +519,6 @@ class gameScoreBoardManager():
         # self.visible()
         ...
 
-    def time_step(self):
-        # 游戏过程中时间步进
-        self.total_time += 0.001
-
-        self.show()
-
     # 重写窗口的翻译方法。主要是模式的翻译问题
     def retranslateUi(self, Form):
         self.ui.retranslateUi(Form)
@@ -548,7 +553,7 @@ class gameScoreBoardManager():
             if editor is not None and hasattr(editor, 'text'):
                 new_formula = editor.text()
                 self.ui.tableWidget.closeEditor(
-                    editor, QAbstractItemDelegate.SubmitModelCache)
+                    editor, QAbstractItemDelegate.EndEditHint.SubmitModelCache)
             else:
                 item = self.ui.tableWidget.item(
                     self.editing_row, self.editing_column)

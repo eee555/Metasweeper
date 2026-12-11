@@ -8,12 +8,11 @@ from config.constants import (
     FACE_SMILE, FACE_CLICK, BOARD_READY, BOARD_WIN, BOARD_LOSS,
     CELL_UNOPENED, CELL_FLAGGED,
 )
+from config.key_bindings import wheel_modifier
 from shared_types.events import ButtonClickEvent
 from shared_types.enums import ButtonEventType, MouseState
 from plugin_sdk.server_bridge import GameServerBridge
 from utils.app_logger import logger
-
-# 局面中的鼠标和滚轮事件
 
 
 class MineSweeperGUIEvent(superGUI.Ui_MainWindow):
@@ -32,23 +31,27 @@ class MineSweeperGUIEvent(superGUI.Ui_MainWindow):
             logger.warning(
                 "Failed to send button event to plugins", exc_info=True)
 
-    def _step_and_send(self, mouse_event: str, i: int, j: int):
+    def _step_and_send(self, mouse_event: str, i: int, j: int) -> None:
         old = MouseState(self.label.ms_board.mouse_state)
         logger.debug(f"step {mouse_event} @({i},{j}) mouse_state={old.name}")
         self.label.ms_board.step(mouse_event, (i, j))
         self._send_button_event(ButtonEventType.from_display_name(mouse_event), i, j, old,
                                 MouseState(self.label.ms_board.mouse_state))
 
-    def _opened_cell_count(self) -> int:
-        # 统计局面中已开格（数值 0~8）的数量，用于 step 前后做差
-        return sum(1 for row in self.label.ms_board.game_board for v in row
-                   if 0 <= v <= 8)
+    def _opened_count(self) -> int:
+        return sum(0 <= cell <= 8 for row in self.label.ms_board.game_board for cell in row)
 
-    def _shake_if_opened(self, before_count: int):
-        # step 后开格数增加才触发弱档抖动；
-        # 标旗、点已开格、无效点击时开格数不变，自然不触发
-        if self._opened_cell_count() > before_count:
+    def _step_with_shake(self, mouse_event: str, i: int, j: int) -> None:
+        before = self._opened_count()
+        self._step_and_send(mouse_event, i, j)
+        if self._opened_count() > before:
             self.label.start_shake()
+
+    def _finish(self, win: bool) -> None:
+        if win:
+            self.gameWin()
+        else:
+            self.gameFailed()
 
     def mineAreaLeftPressed(self, i, j):
         # print("lc", i, j)
@@ -74,6 +77,7 @@ class MineSweeperGUIEvent(superGUI.Ui_MainWindow):
                         self.label.ms_board.game_board[i // self.pixSize][j // self.pixSize] == CELL_UNOPENED:
                     # 正式埋雷开始
                     self.layMine(i // self.pixSize, j // self.pixSize)
+                    self._mark_cursor_limit_for_new_game()
 
                     if any((self.board_constraint, self._allowed_controls)):
                         self.game_state = JOKING
@@ -86,9 +90,6 @@ class MineSweeperGUIEvent(superGUI.Ui_MainWindow):
                     else:
                         self.enable_screenshot()
 
-                    if self.cursor_limit:
-                        self.limit_cursor()
-
                     # 核实用的时间，防变速齿轮
                     self.start_time_unix_2 = QtCore.QDateTime.currentDateTime().\
                         toMSecsSinceEpoch()
@@ -100,18 +101,16 @@ class MineSweeperGUIEvent(superGUI.Ui_MainWindow):
                 if self.engine.use_pending_boards_flag:
                     self.ai(i // self.pixSize, j // self.pixSize)
 
-                before_opened = self._opened_cell_count()
-                self._step_and_send('lr', i, j)
-                self._shake_if_opened(before_opened)
+                self._step_with_shake('lr', i, j)
 
                 if self.label.ms_board.game_board_state == BOARD_WIN:
                     # 点一下可能获胜
-                    self.gameWin()
+                    self._finish(win=True)
                     self.label.update()
                     return
                 elif self.label.ms_board.game_board_state == BOARD_LOSS:
                     # 点一下可能踩雷（F3重开）
-                    self.gameFailed()
+                    self._finish(win=False)
                     self.label.update()
                     return
                 else:
@@ -120,16 +119,14 @@ class MineSweeperGUIEvent(superGUI.Ui_MainWindow):
             self.set_face(FACE_SMILE)
         elif self.game_state == PLAYING or self.game_state == JOKING:
             # 游戏进行中的左键/双击：无猜、可猜等模式的重排与判负由局面状态机自行处理
-            before_opened = self._opened_cell_count()
-            self._step_and_send('lr', i, j)
-            self._shake_if_opened(before_opened)
+            self._step_with_shake('lr', i, j)
 
             if self.label.ms_board.game_board_state == BOARD_WIN:
-                self.gameWin()
+                self._finish(win=True)
                 self.label.update()
                 return
             elif self.label.ms_board.game_board_state == BOARD_LOSS:
-                self.gameFailed()
+                self._finish(win=False)
                 self.label.update()
                 return
             self.label.update()
@@ -165,15 +162,16 @@ class MineSweeperGUIEvent(superGUI.Ui_MainWindow):
                         self.label.ms_board.mouse_state == MouseState.UpUp.value:
                     self.mineUnFlagedNum -= 1
                     self.showMineNum(self.mineUnFlagedNum)
-            self._step_and_send('rc', i, j)
+            # 递归标雷可同时打开格子，保留这条路径的抖动反馈。
+            self._step_with_shake('rc', i, j)
             # 标雷递归模式（12/13/15/16）下，一次标雷可能经级联直接获胜或踩雷，
             # 必须像 lr 一样检查结局，否则计时器继续走，会被防变速齿轮守卫误判重开
             if self.label.ms_board.game_board_state == BOARD_WIN:
-                self.gameWin()
+                self._finish(win=True)
                 self.label.update()
                 return
             elif self.label.ms_board.game_board_state == BOARD_LOSS:
-                self.gameFailed()
+                self._finish(win=False)
                 self.label.update()
                 return
             self.label.update()
@@ -182,9 +180,7 @@ class MineSweeperGUIEvent(superGUI.Ui_MainWindow):
     def mineAreaRightRelease(self, i, j):
         # print("rr", i, j)
         if self.game_state == READY or self.game_state == PLAYING or self.game_state == JOKING:
-            before_opened = self._opened_cell_count()
-            self._step_and_send('rr', i, j)
-            self._shake_if_opened(before_opened)
+            self._step_with_shake('rr', i, j)
             self.label.update()
             self._send_board_update_event()
             self.set_face(FACE_SMILE)
@@ -224,10 +220,10 @@ class MineSweeperGUIEvent(superGUI.Ui_MainWindow):
                 self.label_info.setText(text4)
 
     def resizeWheel(self, i, x, y):
-        # 按住ctrl滚轮，调整局面大小
+        # 按住可自定义的修饰键+滚轮，调整局面大小
         # study状态下，滚轮修改局面
         # 函数名要改了
-        if QApplication.keyboardModifiers() == Qt.ControlModifier and\
+        if QApplication.keyboardModifiers() == wheel_modifier(self.game_setting) and\
                 self.game_state == READY and self.label.ms_board.game_board_state == BOARD_READY:
             # 调整局面大小需要满足：ui端是ready且状态机是ready
             if i > 0:

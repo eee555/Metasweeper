@@ -1,3 +1,6 @@
+import os
+import sys
+
 from policy_guard import enforce_policy_integrity
 
 if __name__ == "__main__":
@@ -6,13 +9,12 @@ if __name__ == "__main__":
 import time
 from PySide6 import QtCore, QtWidgets
 from PySide6.QtNetwork import QLocalSocket, QLocalServer
-import sys
-import os
 import argparse
 import mainWindowGUI as mainWindowGUI
 import mineSweeperGUI as mineSweeperGUI
 import ms_toollib as ms
 from pathlib import Path
+from typing import cast
 from utils.app_logger import logger
 from app.startup_platform import on_new_connection, configure_capture_guard
 from app.cli_check import cli_check_file
@@ -63,7 +65,7 @@ if __name__ == "__main__":
         # 已有实例在运行时同样由系统把打开事件投递到当前实例。
         class _FileOpenEventFilter(QtCore.QObject):
             def eventFilter(self, obj, event):
-                if event.type() == QtCore.QEvent.FileOpen and event.file():
+                if event.type() == QtCore.QEvent.Type.FileOpen and event.file():
                     for win in QtWidgets.QApplication.topLevelWidgets():
                         if isinstance(win, mainWindowGUI.MainWindow):
                             win.dropFileSignal.emit(event.file())
@@ -88,42 +90,86 @@ if __name__ == "__main__":
         localServer.newConnection.connect(
             lambda: on_new_connection(localServer)
         )
-        # 插件通信端口被占用时（如崩溃残留的进程），降级为禁用插件而不是崩溃
-        plugins_disabled = False
-        try:
-            GameServerBridge.instance().start()
-        except Exception as e:
-            GameServerBridge.instance().stop()  # 清理半初始化状态
-            plugins_disabled = True
-            logger.error(f"GameServerBridge 启动失败: {e}")
-            QtWidgets.QMessageBox.warning(
-                None, "元扫雷",
-                "插件通信端口被占用（可能存在残留的元扫雷进程），"
-                "本次启动插件功能将被禁用。\n"
-                "关闭所有元扫雷相关进程后重新打开即可恢复。")
         mainWindow = mainWindowGUI.MainWindow()
         ui = mineSweeperGUI.MineSweeperGUI(mainWindow, sys.argv)
         ui.mainWindow.show()
 
         # ── 启动 ZMQ Server + 插件管理器 ──
 
-        plugin_process = start_plugin_process(ui, mainWindow, plugins_disabled)
-
-        ui._plugin_process = plugin_process  # 保存引用，防止被 GC
-
-        # 等插件连接后同步初始语言
-        from PySide6.QtCore import QTimer
+        # 子进程可能立即请求快照；先缓存实际语言并注册业务处理器，
+        # 不依赖 PUB/SUB 的连接速度或启动延迟。
         from shared_types.events import LanguageChangeEvent
-        if not plugins_disabled:
-            QTimer.singleShot(2000, lambda: GameServerBridge.instance().send_event(
-                LanguageChangeEvent(language=ui.language)))
+        bridge = GameServerBridge.instance()
+        plugin_state = {
+            "process": None,
+            "running": False,
+            "handlers_registered": False,
+        }
 
-        register_plugin_commands(GameServerBridge.instance(), ui)
-        register_plugin_queries(GameServerBridge.instance(), ui)
+        def _set_bridge_enabled(enabled):
+            setter = getattr(bridge, "set_enabled", None)
+            if callable(setter):
+                setter(enabled)
+
+        def _warn_plugin_start_failure():
+            QtWidgets.QMessageBox.warning(
+                None, "元扫雷",
+                "插件通信端口被占用（可能存在残留的元扫雷进程），"
+                "本次启动插件功能将被禁用。\n"
+                "关闭所有元扫雷相关进程后重新打开即可恢复。")
+
+        def _register_plugin_handlers_once():
+            if plugin_state["handlers_registered"]:
+                return
+            register_plugin_commands(bridge, ui)
+            register_plugin_queries(bridge, ui)
+            plugin_state["handlers_registered"] = True
+
+        def _start_plugin_services():
+            if plugin_state["running"]:
+                return
+            _set_bridge_enabled(True)
+            try:
+                bridge.start()
+            except Exception as e:
+                bridge.stop()  # 清理半初始化状态
+                _set_bridge_enabled(False)
+                logger.error(f"GameServerBridge 启动失败: {e}")
+                _warn_plugin_start_failure()
+                return
+            bridge.send_event(
+                LanguageChangeEvent(language=cast(str, ui.language)))
+            _register_plugin_handlers_once()
+            plugin_state["process"] = start_plugin_process(
+                ui, mainWindow, False)
+            plugin_state["running"] = True
+
+        def _stop_plugin_services():
+            _set_bridge_enabled(False)
+            cleanup_plugin_process(plugin_state["process"])
+            plugin_state["process"] = None
+            plugin_state["running"] = False
+
+        def _apply_plugins_enabled(enabled):
+            if enabled:
+                _start_plugin_services()
+            else:
+                _stop_plugin_services()
+
+        if bool(getattr(ui, "plugins_enabled", True)):
+            _start_plugin_services()
+        else:
+            _set_bridge_enabled(False)
+            logger.info("插件系统已在设置中关闭，未启动插件管理器与通信服务")
+
+        ui._plugin_system_toggle_callback = _apply_plugins_enabled
 
         configure_capture_guard(ui)
 
-        app.aboutToQuit.connect(lambda: cleanup_plugin_process(plugin_process))
+        def _on_about_to_quit():
+            cleanup_plugin_process(plugin_state["process"])
+
+        app.aboutToQuit.connect(_on_about_to_quit)
         sys.exit(app.exec())
 
 # 最高优先级

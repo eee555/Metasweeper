@@ -5,11 +5,12 @@ from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 import os
 import csv
+import tempfile
 from datetime import datetime
 from time import perf_counter
 
 import ms_toollib as ms
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from shared_types.aes_gcm import GCMCipher
 from PySide6.QtCore import QThread, Signal, Qt, Slot
 from PySide6.QtWidgets import QProgressDialog
 
@@ -212,7 +213,7 @@ def export_csv(dat_path, save_path, key, all=False, progress=None, *, threads=No
 
     try:
         with measure("AES 初始化、解密与校验"):
-            cipher = AESGCM(key)
+            cipher = GCMCipher(key)
         with measure("读取并解析 stats.dat（含解密、解码）"):
             with open(dat_path, 'rb') as f:
                 file_size = dat_path.stat().st_size
@@ -227,14 +228,11 @@ def export_csv(dat_path, save_path, key, all=False, progress=None, *, threads=No
                         break
 
                     report("read", f.tell(), file_size)
-                    nonce = blob[:12]
-                    tag = blob[12:28]
-                    ciphertext = blob[28:]
 
                     try:
                         with measure("AES 初始化、解密与校验"):
-                            # stats.dat 存储 nonce + tag + ciphertext；AESGCM 接收 ciphertext + tag。
-                            plaintext = cipher.decrypt(nonce, ciphertext + tag, None)
+                            # stats.dat 存储 nonce + tag + ciphertext，由 GCMCipher 统一解析。
+                            plaintext = cipher.decrypt(blob)
                         with measure("StatsRecord.decode"):
                             records.append(utils.StatsRecord.decode(plaintext))
                     except Exception:
@@ -355,6 +353,47 @@ class CsvExportWorker(QThread):
             self.error = str(exc)
 
 
+class CsvBatchExportWorker(QThread):
+    progress = Signal(int, str, object, object)
+
+    def __init__(self, dat_path, targets, key, parent=None):
+        super().__init__(parent)
+        self.dat_path = dat_path
+        self.targets = targets
+        self.key = key
+        self.results = []
+        self.error = None
+
+    def run(self):
+        temporary = []
+        try:
+            for index, (target, export_all) in enumerate(self.targets):
+                fd, name = tempfile.mkstemp(prefix='.csv-export-', suffix='.tmp',
+                                            dir=str(target.parent))
+                temporary.append(name)
+                os.close(fd)
+                count = export_csv(
+                    self.dat_path, name, self.key, export_all,
+                    lambda phase, current, total: self.progress.emit(
+                        index, phase, current, total),
+                )
+                self.results.append((target, count, False))
+            for index, (target, count, _) in enumerate(self.results):
+                os.replace(temporary[index], target)
+                self.results[index] = (target, count, True)
+            self.progress.emit(1, "done", 1, 1)
+        except Exception as exc:
+            self.error = str(exc)
+        finally:
+            for name in temporary:
+                try:
+                    os.unlink(name)
+                except FileNotFoundError:
+                    pass
+                except OSError:
+                    pass
+
+
 class CsvExportProgressDialog(QProgressDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -366,8 +405,8 @@ class CsvExportProgressDialog(QProgressDialog):
         self.setAutoClose(False)
         self.setAutoReset(False)
         self.setMinimumDuration(0)
-        self.setWindowModality(Qt.WindowModal)
-        self.setWindowFlag(Qt.WindowCloseButtonHint, False)
+        self.setWindowModality(Qt.WindowModality.WindowModal)
+        self.setWindowFlag(Qt.WindowType.WindowCloseButtonHint, False)
 
     def reject(self):
         # 导出结束前不能通过 Esc 关闭，避免销毁仍在运行的线程。
@@ -385,3 +424,17 @@ class CsvExportProgressDialog(QProgressDialog):
                               .replace("{cur}", str(current))
                               .replace("{total}", str(total)))
             self.setValue(300 + int(fraction * 700))
+
+    @Slot(int, str, object, object)
+    def update_batch_progress(self, index, phase, current, total):
+        if phase == "done":
+            self.setValue(1000)
+            return
+        fraction = min(1.0, current / max(total, 1))
+        part = fraction * 0.3 if phase == "read" else 0.3 + fraction * 0.7
+        name = "Stats" if index == 0 else "Textstats"
+        self.setLabelText(self.tr("正在导出 {name}（{stage}/2）... {percent}%")
+                          .replace("{name}", name)
+                          .replace("{stage}", str(index + 1))
+                          .replace("{percent}", str(min(99, int((index + part) * 50)))))
+        self.setValue(min(999, int((index + part) * 500)))

@@ -17,8 +17,8 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QCheckBox, QComboBox,
     QFrame, QHBoxLayout, QLabel, QLineEdit,
-    QPushButton, QSizePolicy, QSpacerItem, QSpinBox,
-    QVBoxLayout, QWidget)
+    QPushButton, QSizePolicy, QSpacerItem,
+    QSpinBox, QVBoxLayout, QWidget)
 
 from ui.uiComponents import CountryComboBox
 
@@ -413,6 +413,13 @@ class Ui_Form(object):
 
         self.verticalLayout_5.addWidget(self.checkBox_auto_notification)
 
+        self.checkBox_plugins_enabled = QCheckBox(self.frame_4)
+        self.checkBox_plugins_enabled.setObjectName(u"checkBox_plugins_enabled")
+        self.checkBox_plugins_enabled.setMinimumSize(QSize(0, 32))
+        self.checkBox_plugins_enabled.setStyleSheet(u"")
+
+        self.verticalLayout_5.addWidget(self.checkBox_plugins_enabled)
+
 
         self.verticalLayout_2.addWidget(self.frame_4)
 
@@ -594,9 +601,13 @@ class Ui_Form(object):
 #endif // QT_CONFIG(tooltip)
         self.checkBox_cursor_limit.setText(QCoreApplication.translate("Form", u"\u5149\u6807\u4e0d\u80fd\u8d85\u51fa\u8fb9\u6846", None))
 #if QT_CONFIG(tooltip)
-        self.checkBox_board_shake.setToolTip(QCoreApplication.translate("Form", u"\u5f00\u51fa\u683c\u5b50\u4e0e\u8e29\u96f7\u65f6\uff0c\u68cb\u76d8\u77ed\u4fc3\u6296\u52a8", None))
+        self.checkBox_board_shake.setToolTip(QCoreApplication.translate("Form", u"\u5f00\u51fa\u683c\u5b50\u4e0e\u8e29\u96f7\u65f6\uff0c\u68cb\u76d8\u77ed\u4fc3\u9707\u52a8", None))
 #endif // QT_CONFIG(tooltip)
-        self.checkBox_board_shake.setText(QCoreApplication.translate("Form", u"\u5f00\u683c\u6296\u52a8\u7279\u6548", None))
+        self.checkBox_board_shake.setText(QCoreApplication.translate("Form", u"\u5f00\u683c\u9707\u52a8\u7279\u6548", None))
+#if QT_CONFIG(tooltip)
+        self.checkBox_hide_status_bar.setToolTip(QCoreApplication.translate("Form", u"\u9690\u85cf\u5e95\u90e8\u73a9\u5bb6\u540d\u4e0e\u56fd\u65d7\u72b6\u6001\u680f\uff0c\u68cb\u76d8\u53ef\u7528\u7a7a\u95f4\u66f4\u5927", None))
+#endif // QT_CONFIG(tooltip)
+        self.checkBox_hide_status_bar.setText(QCoreApplication.translate("Form", u"\u9690\u85cf\u5e95\u90e8\u72b6\u6001\u680f", None))
 #if QT_CONFIG(tooltip)
         self.checkBox_hide_status_bar.setToolTip(QCoreApplication.translate("Form", u"\u9690\u85cf\u5e95\u90e8\u73a9\u5bb6\u540d\u4e0e\u56fd\u65d7\u72b6\u6001\u680f\uff0c\u68cb\u76d8\u53ef\u7528\u7a7a\u95f4\u66f4\u5927", None))
 #endif // QT_CONFIG(tooltip)
@@ -609,6 +620,10 @@ class Ui_Form(object):
         self.checkBox_auto_notification.setToolTip("")
 #endif // QT_CONFIG(tooltip)
         self.checkBox_auto_notification.setText(QCoreApplication.translate("Form", u"\u5141\u8bb8\u7eaa\u5f55\u5f39\u7a97\uff08\u63a8\u8350\uff09", None))
+#if QT_CONFIG(tooltip)
+        self.checkBox_plugins_enabled.setToolTip(QCoreApplication.translate("Form", u"\u5173\u95ed\u540e\u4e0d\u542f\u52a8\u63d2\u4ef6\u7ba1\u7406\u5668\u4e0e\u901a\u4fe1\u670d\u52a1\uff0c\u63d2\u4ef6\u4e8b\u4ef6\u5c06\u4e0d\u518d\u53d1\u9001", None))
+#endif // QT_CONFIG(tooltip)
+        self.checkBox_plugins_enabled.setText(QCoreApplication.translate("Form", u"\u542f\u7528\u63d2\u4ef6\u7cfb\u7edf\uff08\u63a8\u8350\uff09", None))
         self.label_constraint.setText(QCoreApplication.translate("Form", u"\u5c40\u9762\u7ea6\u675f\uff1a", None))
         self.lineEdit_constraint.setText("")
         self.label_attempt_times_limit.setText(QCoreApplication.translate("Form", u"\u5c1d\u8bd5\u6b21\u6570\uff1a", None))

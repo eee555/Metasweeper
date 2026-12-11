@@ -3,12 +3,17 @@ SaoleiWebsite - 插件主类
 """
 from __future__ import annotations
 
+import warnings
+
 from plugin_sdk import BasePlugin, PluginInfo, WindowMode
 
 from plugins.services.saolei_website import SaoleiUserInfo, SaoleiWebsiteService
 
 from .client import SaoleiWebsiteClient
 from .config import DEFAULT_API_BASE_URL, DEFAULT_TIMEOUT_SEC, SaoleiWebsiteConfig
+from utils.plugin_i18n import PluginTranslate
+
+_translate = PluginTranslate("SaoleiWebsite")
 
 
 class SaoleiWebsitePlugin(BasePlugin[SaoleiWebsiteConfig]):
@@ -17,9 +22,11 @@ class SaoleiWebsitePlugin(BasePlugin[SaoleiWebsiteConfig]):
     @classmethod
     def plugin_info(cls) -> PluginInfo:
         return PluginInfo(
+            # name 是配置目录、日志、状态键与授权记录的稳定标识，不随语言变化
             name="SaoleiWebsite",
+            display_name=_translate("SaoleiWebsite", "开源扫雷网"),
             version="1.0.0",
-            description="开源扫雷网 HTTP API 客户端",
+            description=_translate("SaoleiWebsite", "开源扫雷网 HTTP API 客户端"),
             window_mode=WindowMode.CLOSED,
             other_info=SaoleiWebsiteConfig,
         )
@@ -31,7 +38,22 @@ class SaoleiWebsitePlugin(BasePlugin[SaoleiWebsiteConfig]):
         self._client = self._build_client()
         self.register_service(self, protocol=SaoleiWebsiteService)
         self.logger.info("SaoleiWebsiteService 已注册")
+        self._disconnect_config_changed()
         self.config_changed.connect(self._on_config_changed)
+
+    def _disconnect_config_changed(self) -> None:
+        """重复初始化前断开旧槽，兼容测试替身和无连接情况。"""
+        disconnect = getattr(self.config_changed, "disconnect", None)
+        if not callable(disconnect):
+            return
+        with warnings.catch_warnings():
+            warnings.filterwarnings(
+                "ignore", message=".*Failed to disconnect.*",
+                category=RuntimeWarning)
+            try:
+                disconnect(self._on_config_changed)
+            except (RuntimeError, TypeError):
+                pass
 
     def _build_client(self) -> SaoleiWebsiteClient:
         base_url = DEFAULT_API_BASE_URL

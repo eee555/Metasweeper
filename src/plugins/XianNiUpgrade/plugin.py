@@ -19,8 +19,7 @@ from plugins.services.saolei_website import SaoleiWebsiteService
 from shared_types.events import CloseEvent, GameFinishedEvent, LanguageChangeEvent
 from plugin_sdk import BasePlugin, PluginInfo, make_plugin_icon, WindowMode
 import ms_toollib as ms
-from Crypto.Random import get_random_bytes
-from Crypto.Cipher import AES
+from shared_types.aes_gcm import encrypt_gcm, decrypt_gcm
 
 import math
 import json
@@ -30,6 +29,7 @@ import secrets
 import subprocess
 import threading
 import time
+import warnings
 import urllib.error
 import urllib.request
 import webbrowser
@@ -40,7 +40,9 @@ from typing import Any
 from PySide6.QtCore import QCoreApplication, QTimer, Signal, Slot
 from PySide6.QtWidgets import QWidget, QMessageBox
 
-_translate = QCoreApplication.translate
+from utils.plugin_i18n import PluginTranslate
+
+_translate = PluginTranslate("XianNiUpgrade")
 
 
 # 游戏设置默认玩家标识，站点与插件均拒绝以此上传
@@ -107,19 +109,11 @@ _ENCRYPT_KEY = b"f[{gr!%$%^65sr60"
 
 
 def _encrypt(data: bytes) -> bytes:
-    nonce = get_random_bytes(12)
-    cipher = AES.new(_ENCRYPT_KEY, AES.MODE_GCM, nonce=nonce)
-    ciphertext, tag = cipher.encrypt_and_digest(data)
-    return base64.b64encode(nonce + tag + ciphertext)
+    return base64.b64encode(encrypt_gcm(_ENCRYPT_KEY, data))
 
 
 def _decrypt(data: bytes) -> bytes:
-    raw = base64.b64decode(data)
-    nonce = raw[:12]
-    tag = raw[12:28]
-    ciphertext = raw[28:]
-    cipher = AES.new(_ENCRYPT_KEY, AES.MODE_GCM, nonce=nonce)
-    return cipher.decrypt_and_verify(ciphertext, tag)
+    return decrypt_gcm(_ENCRYPT_KEY, base64.b64decode(data))
 
 
 def _total_xp(level: int) -> int:
@@ -139,11 +133,13 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
     @classmethod
     def plugin_info(cls) -> PluginInfo:
         return PluginInfo(
+            # name 是配置目录、日志、状态键与授权记录的稳定标识，不随语言变化
             name="雷修境界",
+            display_name=_translate("XianNiUpgrade", "雷修境界"),
             version="1.0.0",
             author="eee555",
             description=_translate(
-                "Form", "仙逆背景的修炼体系 - 每局扫雷胜利获得经验，从凡人修炼到一招摧毁108颗修正星的绝世强者"),
+                "XianNiUpgrade", "仙逆背景的修炼体系 - 每局扫雷胜利获得经验，从凡人修炼到一招摧毁108颗修正星的绝世强者"),
             icon=make_plugin_icon("#8E24AA", "仙", 64),
             window_mode=WindowMode.TAB,
             other_info=XianNiUpgradeConfig,
@@ -155,15 +151,19 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
         self.subscribe(LanguageChangeEvent, self._on_language_change)
 
     def _create_widget(self) -> QWidget:
-        self._ui = XianNiUpgradeUI()
+        widget = XianNiUpgradeUI()
         assets_path = Path(__file__).parent
-        self._ui.set_image_dir(assets_path)
-        self._ui.set_absorb_callbacks(
+        widget.set_image_dir(assets_path)
+        widget.set_absorb_callbacks(
             self.validate_replays, self.absorb_replays)
-        self._ui.set_save_callbacks(self.validate_save, self.absorb_save)
-        self._ui.set_upload_callback(self.upload_ranking)
-        self._ui.set_first_visible_callback(self._maybe_show_rules_dialog)
-        return self._ui
+        widget.set_save_callbacks(self.validate_save, self.absorb_save)
+        widget.set_upload_callback(self.upload_ranking)
+        widget.set_first_visible_callback(self._maybe_show_rules_dialog)
+        return widget
+
+    def on_widget_created(self, widget: QWidget) -> None:
+        self._push_ui_update()
+        widget.set_upload_enabled(not self._upload_in_progress)
 
     def on_initialized(self) -> None:
         self._guide_dialog_open = False
@@ -174,7 +174,22 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
         self._pending_timer = QTimer(self)
         self._pending_timer.setSingleShot(True)
         self._pending_timer.timeout.connect(self._on_pending_upload_timeout)
+        self._disconnect_schedule_pending()
         self._schedule_pending.connect(self._start_pending_timer)
+
+    def _disconnect_schedule_pending(self) -> None:
+        """重复初始化前精确断开旧计时槽，兼容测试替身和无连接情况。"""
+        disconnect = getattr(self._schedule_pending, "disconnect", None)
+        if not callable(disconnect):
+            return
+        with warnings.catch_warnings():
+            warnings.filterwarnings(
+                "ignore", message=".*Failed to disconnect.*",
+                category=RuntimeWarning)
+            try:
+                disconnect(self._start_pending_timer)
+            except (RuntimeError, TypeError):
+                pass
         self._load_data()
         self._migrate_config_flags()
         self._saolei_service = self.wait_for_service(
@@ -227,7 +242,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
         auto_upload = bool(pending.get("auto_upload", False))
         if auto_upload and identifier in _ANONYMOUS_IDENTIFIERS:
             errors["auto_upload"] = _translate(
-                "Form",
+                "XianNiUpgrade",
                 "当前仍是默认匿名标识，请先在游戏设置中修改玩家标识后再开启自动上传。",
             )
         return errors
@@ -275,50 +290,57 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
         except urllib.error.HTTPError as e:
             if e.code == 403:
                 return _translate(
-                    "Form",
+                    "XianNiUpgrade",
                     "令牌与当前玩家标识不匹配。请确认上传令牌，或更换玩家标识后重试。",
                 )
-            return _translate("Form", "无法校验上传令牌（HTTP %1）").replace(
+            return _translate("XianNiUpgrade", "无法校验上传令牌（HTTP %1）").replace(
                 "%1", str(e.code)
             )
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             self.logger.warning(f"校验上传令牌失败: {e}")
-            return _translate("Form", "无法校验上传令牌，请检查网络。")
+            return _translate("XianNiUpgrade", "无法校验上传令牌，请检查网络。")
         except Exception as e:
             self.logger.warning(f"校验上传令牌异常: {e}")
-            return _translate("Form", "无法校验上传令牌，请检查网络。")
+            return _translate("XianNiUpgrade", "无法校验上传令牌，请检查网络。")
 
         if not (200 <= status < 300):
-            return _translate("Form", "无法校验上传令牌（HTTP %1）").replace(
+            return _translate("XianNiUpgrade", "无法校验上传令牌（HTTP %1）").replace(
                 "%1", str(status)
             )
         # registered: false 或其它 200 均通过
         return None
 
-    def _calc_xp(self, event: GameFinishedEvent) -> int:
-        """每局获得的经验值"""
+    def _calc_xp(self, event: GameFinishedEvent, parts: list[float] | None = None) -> int:
+        """每局获得的经验值；parts 非空时回填 [基础, 稀有, 竞速, 效率] 原始值。
+
+        这里只记录公式各分项的相对大小，不假设它们之和等于最终道行
+        （公式可能整体乘模式系数或施加上限）；展示层按最终道行等比折算。
+        """
         board = ms.Board(event.board)
         ioe = event.bbbv / (event.left + event.right + event.double)
         return self._calc_xp_base(
             event.mode, event.level, event.row, event.column, event.mine_num,
             event.rtime, event.bbbv, board.cell1, board.cell2, board.cell3, board.cell4, board.cell5,
-            board.cell6, board.cell7, board.cell8, board.op, board.isl, ioe, event.rce == 0
+            board.cell6, board.cell7, board.cell8, board.op, board.isl, ioe, event.rce == 0,
+            parts
         )
 
-    def _calc_xp2(self, video: ms.EvfVideo) -> int:
-        """通过录像计算经验值"""
+    def _calc_xp2(self, video: ms.EvfVideo, parts: list[float] | None = None) -> int:
+        """通过录像计算经验值；parts 含义同 _calc_xp，仅供展示层按最终道行折算"""
         board = ms.Board(video.board)
         return self._calc_xp_base(
             video.mode, video.level, video.row, video.column, video.mine_num,
             video.rtime, video.bbbv, board.cell1, board.cell2, board.cell3, board.cell4, board.cell5,
-            board.cell6, board.cell7, board.cell8, board.op, board.isl, video.ioe, video.rce == 0
+            board.cell6, board.cell7, board.cell8, board.op, board.isl, video.ioe, video.rce == 0,
+            parts
         )
 
     def _calc_xp_base(
         self,
         mode: int, level: int, row: int, column: int, mine_num: int,
         rtime: float, bbbv: int, cell1, cell2, cell3, cell4, cell5,
-        cell6: int, cell7: int, cell8: int, op: int, isl: int, ioe: float, nf: bool
+        cell6: int, cell7: int, cell8: int, op: int, isl: int, ioe: float, nf: bool,
+        parts: list[float] | None = None
     ) -> int:
         # ---- 基本经验 ----
         k = _MODE_K.get(mode, 0.0)
@@ -383,6 +405,8 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
                     else:
                         exp_e = 1 * ioe ** 20
 
+        if parts is not None:
+            parts[:] = [exp_b, exp_r, exp_t, exp_e]
         total = int(exp_b + exp_r + exp_t + exp_e)
         total = min(total, 99999)  # 上限经验值，防止极端局面
         # self.logger.info(f"经验计算: 基础 {exp_b:.2f} + 稀有 {exp_r:.2f} + 竞速 {exp_t:.2f} = {total}")
@@ -433,7 +457,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
     def _get_or_create_pid(self, identifier: str) -> int:
         identifier = identifier.strip()
         if not identifier:
-            identifier = _translate("Form", "匿名玩家")
+            identifier = _translate("XianNiUpgrade", "匿名玩家")
         try:
             return self._identifiers.index(identifier)
         except ValueError:
@@ -497,6 +521,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
                     v.parse()
                     v.analyse()
                     key = (str(v.start_time), v.player_identifier)
+                    parts: list[float] = []
                     entry = {
                         "file": fp,
                         "player": v.player_identifier,
@@ -505,7 +530,8 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
                         "mode": getattr(v, "mode", 0),
                         "rtime": getattr(v, "rtime", 0.0),
                         "bbbv": getattr(v, "bbbv", 0),
-                        "xp": self._calc_xp2(v),
+                        "xp": self._calc_xp2(v, parts),
+                        "parts": parts,
                     }
                     if key in self._imported:
                         dup_files.append(entry)
@@ -549,7 +575,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
             if player["xp"] > top:
                 player["xp"] = top
 
-            self._history.append({
+            record = {
                 "pid": pid,
                 "time": int(datetime.now().timestamp()),
                 "level": entry["level"],
@@ -557,7 +583,10 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
                 "rtime": round(entry["rtime"], 2),
                 "bbbv": entry["bbbv"],
                 "xp": xp_per,
-            })
+            }
+            if len(entry.get("parts", ())) == 4:
+                record["parts"] = entry["parts"]
+            self._history.append(record)
 
         if len(self._history) > 1000:
             self._history = self._history[-1000:]
@@ -713,9 +742,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
     def upload_ranking(self) -> None:
         """由「上传排行」按钮回调。不受 60 秒客户端跳过限制。"""
         if getattr(self, "_upload_in_progress", False):
-            ui = getattr(self, "_ui", None)
-            if ui is not None:
-                ui.set_upload_enabled(True)
+            self.run_on_widget(lambda widget: widget.set_upload_enabled(True))
             return
         self._start_upload(silent=False, bypass_throttle=True)
 
@@ -773,9 +800,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
         """准备 payload 并在后台线程 POST。silent 时成功不弹窗、不打开浏览器。"""
         if getattr(self, "_upload_in_progress", False):
             if not silent:
-                ui = getattr(self, "_ui", None)
-                if ui is not None:
-                    self.run_on_gui(ui.set_upload_enabled, True)
+                self.run_on_widget(lambda widget: widget.set_upload_enabled(True))
             else:
                 self._pending_upload = True
             return
@@ -797,7 +822,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
                     self._show_upload_result,
                     False,
                     _translate(
-                        "Form",
+                        "XianNiUpgrade",
                         "当前玩家标识为空或仍是默认「匿名玩家」，无法上传排行。请先在游戏设置中修改玩家标识。",
                     ),
                     False,
@@ -868,7 +893,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
             self.run_on_gui(
                 self._show_upload_result,
                 False,
-                _translate("Form", "上传失败: %1").replace("%1", str(e)),
+                _translate("XianNiUpgrade", "上传失败: %1").replace("%1", str(e)),
                 False,
             )
 
@@ -901,7 +926,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
                     self.run_on_gui(
                         self._show_upload_result,
                         True,
-                        _translate("Form", "排行已上传。"),
+                        _translate("XianNiUpgrade", "排行已上传。"),
                         silent,
                     )
                     return
@@ -909,7 +934,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
                 self.run_on_gui(
                     self._show_upload_result,
                     False,
-                    _translate("Form", "上传失败（HTTP %1）").replace(
+                    _translate("XianNiUpgrade", "上传失败（HTTP %1）").replace(
                         "%1", str(status)),
                     silent,
                 )
@@ -935,17 +960,17 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
             )
             if timed_out:
                 self.logger.warning("排行上传超时")
-                msg = _translate("Form", "上传超时，请检查网络或排行站地址。")
+                msg = _translate("XianNiUpgrade", "上传超时，请检查网络或排行站地址。")
             else:
                 self.logger.warning(f"排行上传无法连接: {reason}")
-                msg = _translate("Form", "无法连接排行站，请检查网络或 API 地址。")
+                msg = _translate("XianNiUpgrade", "无法连接排行站，请检查网络或 API 地址。")
             self.run_on_gui(self._show_upload_result, False, msg, silent)
         except TimeoutError:
             self.logger.warning("排行上传超时")
             self.run_on_gui(
                 self._show_upload_result,
                 False,
-                _translate("Form", "上传超时，请检查网络或排行站地址。"),
+                _translate("XianNiUpgrade", "上传超时，请检查网络或排行站地址。"),
                 silent,
             )
         except Exception as e:
@@ -953,7 +978,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
             self.run_on_gui(
                 self._show_upload_result,
                 False,
-                _translate("Form", "上传失败: %1").replace("%1", str(e)),
+                _translate("XianNiUpgrade", "上传失败: %1").replace("%1", str(e)),
                 silent,
             )
 
@@ -968,7 +993,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
                               or parsed.get("detail") or "")
                     if parsed.get("error_code") == 1010 or parsed.get("error_name") == "browser_signature_banned":
                         return _translate(
-                            "Form",
+                            "XianNiUpgrade",
                             "排行站 Cloudflare 拦截了上传（1010）。请在 Pages 项目关闭 Bot Fight Mode 后重试。",
                         )
             except Exception:
@@ -976,22 +1001,22 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
         if code == 403:
             if "令牌" in err or "token" in err.lower():
                 return _translate(
-                    "Form",
+                    "XianNiUpgrade",
                     "令牌不匹配，无法更新该标识。请确认上传令牌，或更换玩家标识后重试。",
                 )
             if err:
-                return _translate("Form", "上传被拒绝：%1").replace("%1", err)
+                return _translate("XianNiUpgrade", "上传被拒绝：%1").replace("%1", err)
             return _translate(
-                "Form",
+                "XianNiUpgrade",
                 "令牌不匹配，无法更新该标识。请确认上传令牌，或更换玩家标识后重试。",
             )
         if code == 429:
-            return _translate("Form", "上传过于频繁，请稍后再试。")
+            return _translate("XianNiUpgrade", "上传过于频繁，请稍后再试。")
         if code == 400:
             if err:
-                return _translate("Form", "服务器拒绝了本次数据：%1").replace("%1", err)
-            return _translate("Form", "服务器拒绝了本次数据（校验失败）。")
-        return _translate("Form", "上传失败（HTTP %1）").replace("%1", str(code))
+                return _translate("XianNiUpgrade", "服务器拒绝了本次数据：%1").replace("%1", err)
+            return _translate("XianNiUpgrade", "服务器拒绝了本次数据（校验失败）。")
+        return _translate("XianNiUpgrade", "上传失败（HTTP %1）").replace("%1", str(code))
 
     def _schedule_pending_after_result(self) -> None:
         if getattr(self, "_pending_upload", False):
@@ -1014,20 +1039,20 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
                 self.logger.warning(f"自动上传失败: {message}")
             return
 
-        parent = getattr(self, "_ui", None)
-        try:
-            if success:
-                QMessageBox.information(
-                    parent, _translate("Form", "上传排行"), message
-                )
-                self._maybe_open_site()
-            else:
-                QMessageBox.warning(
-                    parent, _translate("Form", "上传排行"), message
-                )
-        finally:
-            if parent is not None:
-                parent.set_upload_enabled(True)
+        widget = self._widget
+        if widget is None:
+            self.logger.info("上传结果窗口已关闭，跳过弹窗：%s", message)
+            return
+        self.run_on_widget(lambda ui: ui.set_upload_enabled(True))
+        if success:
+            QMessageBox.information(
+                widget, _translate("XianNiUpgrade", "上传排行"), message
+            )
+            self._maybe_open_site()
+        else:
+            QMessageBox.warning(
+                widget, _translate("XianNiUpgrade", "上传排行"), message
+            )
 
     def _maybe_open_site(self) -> None:
         if not self.other_info or not self.other_info.open_site_after_upload:
@@ -1050,7 +1075,8 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
         self._current_pid = pid
         player = self._players[pid]
 
-        xp_gained = self._calc_xp(event)
+        xp_parts: list[float] = []
+        xp_gained = self._calc_xp(event, xp_parts)
 
         if xp_gained > 0:
             player["xp"] += xp_gained
@@ -1073,6 +1099,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
                 "rtime": round(event.rtime, 2),
                 "bbbv": event.bbbv,
                 "xp": xp_gained,
+                "parts": xp_parts,
             })
 
             if len(self._history) > 1000:
@@ -1087,11 +1114,17 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
         self._save_data()
 
     def _on_language_change(self, event: LanguageChangeEvent) -> None:
-        self.run_on_gui(self._ui.retranslateUi)
-        self._push_ui_update()
+        def retranslate(widget):
+            widget.retranslateUi()
+            self._push_ui_update_for(widget)
+
+        self.run_on_widget(retranslate)
 
     def _push_ui_update(self):
-        self._ui._signal_update.emit(self._build_update_data())
+        self.run_on_widget(self._push_ui_update_for)
+
+    def _push_ui_update_for(self, widget):
+        widget._signal_update.emit(self._build_update_data())
 
     def _resolve_rank_display_name(self, identifier: str) -> str:
         key = (identifier or "").strip()
@@ -1125,12 +1158,14 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
             return
         if getattr(self, "_guide_dialog_open", False):
             return
-        ui = getattr(self, "_ui", None)
-        if ui is None or not ui.isVisible():
+        widget = getattr(self, "_widget", None)
+        if widget is None:
+            widget = getattr(self, "_ui", None)  # 兼容旧测试替身
+        if widget is None or not widget.isVisible():
             return
         self._guide_dialog_open = True
         try:
-            RulesDialog(parent=ui).exec()
+            RulesDialog(parent=widget).exec()
             self.other_info.rules_dialog_seen = True
             self.save_config()
         finally:

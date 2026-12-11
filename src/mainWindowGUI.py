@@ -2,7 +2,7 @@ from PySide6 import QtCore, QtWidgets
 from PySide6.QtCore import Qt
 from PySide6.QtCore import QTimer, QFileInfo
 from PySide6.QtWidgets import QApplication
-from PySide6.QtGui import QDragEnterEvent, QDropEvent
+from PySide6.QtGui import QDragEnterEvent, QDropEvent, QKeySequence
 import sys
 # 重写QMainWindow
 
@@ -28,6 +28,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def __init__(self):
         super(MainWindow, self).__init__()
         self.setAcceptDrops(True)
+        self._probability_sequence = QKeySequence("Space")
         # macOS cocoa 平台上优先用 NSWindow.setAspectRatio 让窗口管理器
         # 在拖拽期间原生强制等比缩放；没有 pyobjc 或非 cocoa 平台
         # （offscreen 测试平台的 winId 不是真实 NSView，不能强转）时退回
@@ -62,8 +63,14 @@ class MainWindow(QtWidgets.QMainWindow):
     def closeEvent(self, event):
         self.closeEvent_.emit()
 
+    def set_probability_key(self, key_text):
+        """显示概率的按键（按下显示、松开隐藏）支持用户自定义。"""
+        self._probability_sequence = QKeySequence(key_text)
+
     def keyReleaseEvent(self, event):
-        if event.key() == Qt.Key_Space and not event.isAutoRepeat():
+        # 修饰键可能先于主键释放；仅用主键识别释放，避免概率显示卡住。
+        if (not event.isAutoRepeat() and not self._probability_sequence.isEmpty()
+                and event.key() == self._probability_sequence[0].key()):
             self.keyRelease.emit('Space')
 
     def resizeEvent(self, event):
@@ -83,6 +90,11 @@ class MainWindow(QtWidgets.QMainWindow):
             # timer 尚未收敛时用户就抓住边缘），必须立刻解除抑制并按
             # 拖拽处理——否则 resize 被吞、dragResize 不发、pixSize 不
             # 跟随，窗口还会被吸附 timer 弹回旧尺寸（拖不动+界面抖动）。
+            # 例外：窗口尚未显示时的 resize 不是拖拽（首次 show() 时 Qt
+            # 会投递一个 oldSize=-1x-1 的初始几何事件）。用户拖边缘时
+            # 窗口必然已经可见，据此排除，否则启动即被误判为拖拽。
+            if not self.isVisible():
+                return
             self._suppress_drag = False
         if not self.flag_drag_border:
             self.flag_drag_border = True

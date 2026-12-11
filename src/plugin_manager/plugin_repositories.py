@@ -70,6 +70,14 @@ class PluginRepository:
         return PROVIDERS[self.platform]
 
     @property
+    def plugin_identity(self) -> str:
+        """Return a stable market identity for GitHub/Gitee mirrors."""
+        repository_name = self.path.rsplit("/", 1)[-1].casefold()
+        if repository_name.startswith("metasweeper-"):
+            return repository_name
+        return self.url.casefold()
+
+    @property
     def module_name(self) -> str:
         host = urlsplit(self.origin).netloc
         if host == "codeberg.org":
@@ -105,7 +113,27 @@ class HostingProvider:
         # Some installations cap the requested page size or omit pagination headers.
         return bool(items)
 
+    @staticmethod
+    def validate_commit(commit: str) -> str:
+        """归档链接只允许不可变的十六进制 commit，拒绝 main / v1.0 等可变引用。"""
+        if not isinstance(commit, str) or not re.fullmatch(
+            r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", commit
+        ):
+            raise ValueError(_tr("标签对应的 commit 不是有效的十六进制哈希，拒绝下载可变引用。"))
+        return commit
+
     def archive_request(self, repository: PluginRepository, tag: RepositoryTag) -> tuple[str, dict]:
+        raise NotImplementedError
+
+    def raw_file_request(
+        self, repository: PluginRepository, filename: str,
+    ) -> tuple[str, dict]:
+        """读取仓库默认分支上的单个文件；索引只需要一个小型 JSON。"""
+        raise NotImplementedError
+
+    def raw_branch_file_url(
+        self, repository: PluginRepository, branch: str, filename: str,
+    ) -> str:
         raise NotImplementedError
 
 
@@ -120,7 +148,21 @@ class GitHubProvider(HostingProvider):
         return "next" in response.links
 
     def archive_request(self, repository: PluginRepository, tag: RepositoryTag) -> tuple[str, dict]:
-        return self.api_url(repository) + "/zipball/" + quote(tag.commit, safe=""), {}
+        self.validate_commit(tag.commit)
+        path = quote(repository.path, safe="/")
+        return f"https://codeload.github.com/{path}/zip/{tag.commit}", {}
+
+    def raw_file_request(
+        self, repository: PluginRepository, filename: str,
+    ) -> tuple[str, dict]:
+        return self.raw_branch_file_url(repository, "HEAD", filename), {}
+
+    def raw_branch_file_url(
+        self, repository: PluginRepository, branch: str, filename: str,
+    ) -> str:
+        owner_repo = quote(repository.path, safe="/")
+        return (f"https://raw.githubusercontent.com/{owner_repo}/"
+                f"{quote(branch, safe='')}/{quote(filename, safe='/')}")
 
 
 class GitLabProvider(HostingProvider):
@@ -139,14 +181,34 @@ class GitLabProvider(HostingProvider):
         return super().has_next_page(response, items)
 
     def archive_request(self, repository: PluginRepository, tag: RepositoryTag) -> tuple[str, dict]:
+        self.validate_commit(tag.commit)
         return self.api_url(repository) + "/archive.zip", {"sha": tag.commit}
+
+    def raw_file_request(
+        self, repository: PluginRepository, filename: str,
+    ) -> tuple[str, dict]:
+        url = (self.api_url(repository) + "/files/"
+               + quote(filename, safe="/") + "/raw")
+        return url, {"ref": "HEAD"}
 
 
 class GiteeProvider(HostingProvider):
     api_prefix = "/api/v5/repos/"
 
     def archive_request(self, repository: PluginRepository, tag: RepositoryTag) -> tuple[str, dict]:
+        self.validate_commit(tag.commit)
         return self.api_url(repository) + "/zipball", {"ref": tag.commit}
+
+    def raw_file_request(
+        self, repository: PluginRepository, filename: str,
+    ) -> tuple[str, dict]:
+        return self.raw_branch_file_url(repository, "HEAD", filename), {}
+
+    def raw_branch_file_url(
+        self, repository: PluginRepository, branch: str, filename: str,
+    ) -> str:
+        return (f"https://gitee.com/{quote(repository.path, safe='/')}/raw/"
+                f"{quote(branch, safe='')}/{quote(filename, safe='/')}")
 
 
 class GiteaProvider(HostingProvider):
@@ -155,7 +217,15 @@ class GiteaProvider(HostingProvider):
     page_size = 50
 
     def archive_request(self, repository: PluginRepository, tag: RepositoryTag) -> tuple[str, dict]:
+        self.validate_commit(tag.commit)
         return self.api_url(repository) + "/archive/" + quote(tag.commit, safe="") + ".zip", {}
+
+    def raw_file_request(
+        self, repository: PluginRepository, filename: str,
+    ) -> tuple[str, dict]:
+        url = (self.api_url(repository) + "/raw/"
+               + quote(filename, safe="/"))
+        return url, {}
 
 
 PUBLIC_HOSTS = {"github.com": "github", "gitlab.com": "gitlab",
