@@ -444,6 +444,16 @@ The dropdown only shows plugins that declare the permission.</translation>
         <translation>Cell-open shake effect&gt;</translation>
     </message>
     <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="840"/>
+        <source>隐藏底部玩家名与国旗状态栏，棋盘可用空间更大</source>
+        <translation>Hides the player name and flag bar at the bottom to free up board space</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="846"/>
+        <source>隐藏底部状态栏</source>
+        <translation>Hide bottom status bar</translation>
+    </message>
+    <message>
         <location filename="../../uiFiles/ui_gs.ui" line="933"/>
         <source>自动重开：</source>
         <translation>Auto restart:</translation>
@@ -452,6 +462,16 @@ The dropdown only shows plugins that declare the permission.</translation>
         <location filename="../../uiFiles/ui_gs.ui" line="1045"/>
         <source>允许纪录弹窗（推荐）</source>
         <translation>Allow popovers for best scores (recommended)</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="1008"/>
+        <source>关闭后不启动插件管理器与通信服务，插件事件将不再发送</source>
+        <translation>When disabled, the plugin manager and communication service will not start, and plugin events will no longer be sent</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="1014"/>
+        <source>启用插件系统（推荐）</source>
+        <translation>Enable plugin system (recommended)</translation>
     </message>
     <message>
         <location filename="../../uiFiles/ui_gs.ui" line="1156"/>

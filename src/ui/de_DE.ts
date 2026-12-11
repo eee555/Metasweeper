@@ -444,6 +444,16 @@ Die Liste zeigt nur Plugins mit Berechtigung.</translation>
         <translation>Zitter-Effekt beim Öffnen&gt;</translation>
     </message>
     <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="840"/>
+        <source>隐藏底部玩家名与国旗状态栏，棋盘可用空间更大</source>
+        <translation>Blendet die Leiste mit Spielername und Flagge unten aus, um mehr Platz für das Spielfeld zu schaffen</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="846"/>
+        <source>隐藏底部状态栏</source>
+        <translation>Untere Statusleiste ausblenden</translation>
+    </message>
+    <message>
         <location filename="../../uiFiles/ui_gs.ui" line="1156"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="504"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="929"/>
@@ -630,6 +640,16 @@ Die Liste zeigt nur Plugins mit Berechtigung.</translation>
         <location filename="../../uiFiles/ui_gs.ui" line="1045"/>
         <source>允许纪录弹窗（推荐）</source>
         <translation>Popup für Aufzeichnung zulassen (empfohlen)</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="1008"/>
+        <source>关闭后不启动插件管理器与通信服务，插件事件将不再发送</source>
+        <translation>Bei Deaktivierung werden der Plugin-Manager und der Kommunikationsdienst nicht gestartet, und Plugin-Ereignisse werden nicht mehr gesendet</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="1014"/>
+        <source>启用插件系统（推荐）</source>
+        <translation>Plugin-System aktivieren (empfohlen)</translation>
     </message>
     <message>
         <location filename="../../uiFiles/ui_gs.ui" line="413"/>

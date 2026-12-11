@@ -1,4 +1,4 @@
-APP_VERSION = "3.4.0-alpha"
+APP_VERSION = "3.4.0beta"
 
 # ── 游戏状态 ──────────────────────────────────────────────
 READY = 'ready'

@@ -444,6 +444,16 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <translation>Efekt drżenia przy odkrywaniu&gt;</translation>
     </message>
     <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="840"/>
+        <source>隐藏底部玩家名与国旗状态栏，棋盘可用空间更大</source>
+        <translation>Ukrywa dolny pasek z nazwą gracza i flagą, zwiększając miejsce na planszy</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="846"/>
+        <source>隐藏底部状态栏</source>
+        <translation>Ukryj dolny pasek stanu</translation>
+    </message>
+    <message>
         <location filename="../../uiFiles/ui_gs.ui" line="1156"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="504"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="929"/>
@@ -630,6 +640,16 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <location filename="../../uiFiles/ui_gs.ui" line="1045"/>
         <source>允许纪录弹窗（推荐）</source>
         <translation>Zezwól na powiadomienia wyskakujące (zalecane)</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="1008"/>
+        <source>关闭后不启动插件管理器与通信服务，插件事件将不再发送</source>
+        <translation>Po wyłączeniu menedżer wtyczek i usługa komunikacji nie zostaną uruchomione, a zdarzenia wtyczek nie będą wysyłane</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_gs.ui" line="1014"/>
+        <source>启用插件系统（推荐）</source>
+        <translation>Włącz system wtyczek (zalecane)</translation>
     </message>
     <message>
         <location filename="../../uiFiles/ui_gs.ui" line="413"/>

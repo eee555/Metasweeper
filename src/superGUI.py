@@ -28,6 +28,7 @@ from config.constants import (
 )
 from config.key_bindings import apply_bindings, load_bindings
 from utils.app_logger import logger
+from utils.locale_detect import apply_first_launch_detection
 from plugin_sdk import GameServerBridge
 
 version = f"元{APP_VERSION}"
@@ -197,6 +198,56 @@ class Ui_MainWindow(Ui_MainWindow):
     minimum_counter = 0  # 最小化展示窗口有关
     # windowSizeState = 'loose'  # loose or tight
 
+    @staticmethod
+    def _adopt_legacy_data_dir(appdata_dir: Path, target: Path) -> None:
+        """把旧版带版本号的数据目录（如 Metasweeper3.3.4）迁移为无版本目录。
+
+        历史版本的数据目录名形如 Metasweeper<版本号>，每个版本各建一份，
+        升级后数据"看似丢失"。从旧目录中挑选一份迁移到 target：有实际
+        录像的优先 → 体积大的优先 → 版本号高的优先，避免把新版本首次
+        启动生成的空壳目录误当成真数据。
+
+        target 可能已被插件管理器提前创建（只含 .metasweeper 指针文件等
+        隐藏文件），此时把旧目录内容逐项并入；target 已有实际数据则不动。
+        """
+        import re
+        if target.exists():
+            has_data = any(
+                p.is_file() and not p.name.startswith('.')
+                for p in target.iterdir())
+            if not has_data and (target / 'replay').is_dir():
+                has_data = any((target / 'replay').iterdir())
+            if has_data:
+                return  # 已有实际数据，不迁移
+
+        candidates = []
+        for path in appdata_dir.glob('Metasweeper[0-9]*'):
+            if not path.is_dir():
+                continue
+            replay = path / 'replay'
+            has_replay = replay.is_dir() and any(replay.iterdir())
+            size = sum(f.stat().st_size for f in path.rglob('*') if f.is_file())
+            # 目录名里的数字转成元组用于版本比较（"3.10" > "3.4"）
+            nums = tuple(int(n) for n in re.findall(r'\d+', path.name))
+            candidates.append((has_replay, size, nums, path))
+        if not candidates:
+            return
+        best = max(candidates, key=lambda c: (c[0], c[1], c[2]))
+        try:
+            if target.exists():
+                # 目录已存在（如插件管理器的指针目录）：逐项并入，同名跳过
+                for item in best[3].iterdir():
+                    dst = target / item.name
+                    if not dst.exists():
+                        item.rename(dst)
+                # 旧目录迁空后清理掉
+                if not any(best[3].iterdir()):
+                    best[3].rmdir()
+            else:
+                best[3].rename(target)
+        except OSError:
+            pass  # 迁移失败则按全新目录处理，不影响启动
+
     def __init__(self, MainWindow, args):
         self.mainWindow = MainWindow
         self.setupUi(self.mainWindow)
@@ -208,7 +259,10 @@ class Ui_MainWindow(Ui_MainWindow):
             # macOS：可写数据统一放 ~/Library/Application Support，
             # 避免写入 .app 包内破坏代码签名封印
             appdata_dir = Path.home() / 'Library' / 'Application Support'
-            self.setting_path = appdata_dir / ('Metasweeper' + version[1:])
+            # 数据目录不带版本号：升级、重装后原有数据不丢
+            self.setting_path = appdata_dir / 'Metasweeper'
+            # 一次性迁移：把旧版带版本号的目录（如 Metasweeper3.3.4）整体迁过来
+            self._adopt_legacy_data_dir(appdata_dir, self.setting_path)
             self.setting_path.mkdir(parents=True, exist_ok=True)
             # 一次性迁移旧版本写在 .app 包内的设置与录像
             for _name in ('gameSetting.ini', 'record.ini', 'scoreBoardSetting.ini'):
@@ -225,7 +279,10 @@ class Ui_MainWindow(Ui_MainWindow):
         else:
             # 没权限，改用系统应用数据目录（Windows: %APPDATA%）
             appdata_dir = Path(os.environ['APPDATA'])
-            self.setting_path = appdata_dir / ('Metasweeper' + version[1:])
+            # 数据目录不带版本号：升级、重装后原有数据不丢
+            self.setting_path = appdata_dir / 'Metasweeper'
+            # 一次性迁移：把旧版带版本号的目录（如 Metasweeper3.3.4）整体迁过来
+            self._adopt_legacy_data_dir(appdata_dir, self.setting_path)
             self.setting_path.mkdir(parents=True, exist_ok=True)
         # r_path是打包后_internal外面那一层，和exe同一级
         self.r_path = r_path
@@ -715,15 +772,22 @@ class Ui_MainWindow(Ui_MainWindow):
         # 是否永远使用筛选法取得无猜局面
         self.filter_forever = self.game_setting.get_or_set_value(
             "DEFAULT/filter_forever", False, bool)
+        # 首次启动（设置文件中尚无 language 键）时自动检测语言/地区；
+        # 必须先取 has_option 再调 get_or_set_value，否则默认值会先被写入
+        first_launch = not self.game_setting.config.has_option(
+            "DEFAULT", "language")
         self.language = self.game_setting.get_or_set_value(
             "DEFAULT/language", "en_US", str)
+        if first_launch:
+            self.language = apply_first_launch_detection(self.game_setting)
         self.end_then_flag = self.game_setting.get_or_set_value(
             "DEFAULT/end_then_flag", True, bool)
         self.cursor_limit = self.game_setting.get_or_set_value(
             "DEFAULT/cursor_limit", False, bool)
         self.double_click_restart = self.game_setting.get_or_set_value(
             'DEFAULT/double_click_restart', False, bool)
-        # 开格震动特效，默认关闭
+        # 开格打击感：棋盘抖动特效，默认关闭（2026-11-12 张老师要求：
+        # 低分屏 DPR=1 时弱档 1 物理像素振幅=1 整逻辑像素，观感明显）
         self.board_shake = self.game_setting.get_or_set_value(
             "DEFAULT/board_shake", False, bool)
         self.label.shake_enabled = self.board_shake

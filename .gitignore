@@ -169,6 +169,7 @@ old/
 发布流程.txt
 src/plugins/*/*.json
 src/plugins/*/*.db
+src/plugins/*/api_key.txt
 .vscode/
 data/*
 src/stats.dat
