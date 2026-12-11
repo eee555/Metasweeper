@@ -779,11 +779,7 @@ class Ui_MainWindow(Ui_MainWindow):
         self.language = self.game_setting.get_or_set_value(
             "DEFAULT/language", "en_US", str)
         if first_launch:
-            self.language = apply_first_launch_detection(
-                self.game_setting, self.country)
-            if not self.country:
-                self.country = self.game_setting.get_or_set_value(
-                    "DEFAULT/country", "", str)
+            self.language = apply_first_launch_detection(self.game_setting)
         self.end_then_flag = self.game_setting.get_or_set_value(
             "DEFAULT/end_then_flag", True, bool)
         self.cursor_limit = self.game_setting.get_or_set_value(
