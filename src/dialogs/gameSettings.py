@@ -3,7 +3,7 @@ import configparser
 import sys
 from ui.ui_gameSettings import Ui_Form
 from ui.uiComponents import RoundQDialog
-from country_name import country_name
+from country_name import country_name, sorted_country_names
 from PySide6.QtGui import QPixmap
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtCore import QSortFilterProxyModel
@@ -176,7 +176,7 @@ class ui_Form(Ui_Form):
         self.pushButton_yes.clicked.connect(self.processParameter)
         self.pushButton_no.clicked.connect(self.Dialog.close)
         # self.comboBox_country.activated['QString'].connect(lambda x: self.onchange_combobox_country(x))
-        self.country_name = list(country_name.keys())
+        self.country_name = sorted_country_names()
         self.comboBox_country.lineEdit().setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.comboBox_country.editTextChanged.connect(
             self.onchange_combobox_country)
