@@ -559,6 +559,14 @@ class Ui_MainWindow(Ui_MainWindow):
         if layout is not None:
             layout.invalidate()
             layout.activate()
+            # invalidate/activate 不足以击穿缓存：setFixedSize 触发的
+            # updateGeometry 以「投递 LayoutRequest 事件」方式异步生效，
+            # macOS 上该事件可能滞后 1~2 轮 tick 才被处理，此间
+            # minimumSizeHint 仍是旧棋盘的缓存值（已实测复现）。直接把
+            # 挂起的 LayoutRequest 同步冲刷掉，保证本轮测量拿到的是
+            # 新棋盘的正确 hint
+            QtCore.QCoreApplication.sendPostedEvents(
+                None, QtCore.QEvent.Type.LayoutRequest)
         hint = mw.minimumSizeHint()
         if hint.isValid():
             delta_w = (self.pixSize - MIN_PIX_SIZE) * self.column
@@ -571,6 +579,24 @@ class Ui_MainWindow(Ui_MainWindow):
             mw._programmatic = True
             mw.resize(hint)
             mw._programmatic = False
+            # resize 后再测一次：若与本轮用于 resize 的 hint 不一致，说明
+            # 本轮拿到的是滞后缓存（或布局在 resize 后又发生了变化）。
+            # 此时绝不能据旧 hint 判定收敛——否则窗口会停留在错误尺寸
+            # （切换级别后随机出现多余空白 / 棋盘显示不全 / 反复变形的
+            # 根因），必须继续下一轮 tick 用修正后的 hint 重新吸附
+            if layout is not None:
+                layout.activate()
+                QtCore.QCoreApplication.sendPostedEvents(
+                    None, QtCore.QEvent.Type.LayoutRequest)
+            fresh = mw.minimumSizeHint()
+            if fresh.isValid() and (fresh.width() != hint.width()
+                                    or fresh.height() != hint.height()):
+                self.minimum_counter += 1
+                if self.minimum_counter >= 100:
+                    self.minimum_counter = 0
+                    self.timer_.stop()
+                    mw._suppress_drag = False
+                return
         self.minimum_counter += 1
         # 收敛判定：窗口已与界面精确贴合（resize 后未被外力改走），提前
         # 结束吸附并复位拖拽抑制。此前固定跑满 100 轮，期间 _suppress_drag
