@@ -1,19 +1,26 @@
 from PySide6 import QtGui
 import configparser
+import sys
+from pathlib import Path
 from ui.ui_gameSettings import Ui_Form
 from ui.uiComponents import RoundQDialog
 from country_name import country_name
 from PySide6.QtGui import QPixmap
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QCoreApplication
 from PySide6.QtCore import QSortFilterProxyModel
-from PySide6.QtWidgets import QAbstractSpinBox, QComboBox, QSpinBox
+from PySide6.QtWidgets import (
+    QAbstractSpinBox, QComboBox, QSpinBox, QGroupBox, QHBoxLayout, QLabel,
+    QLineEdit, QPushButton, QVBoxLayout, QFileDialog, QMessageBox,
+)
 from config.constants import BOARD_BEGINNER, BOARD_INTERMEDIATE, BOARD_EXPERT
 from utils.path_utils import resource_path
+from app import data_paths
 
 
 class ui_Form(Ui_Form):
     def __init__(self, mainWindow):
         # 设置界面的参数，不能用快捷键修改的从配置文件里来；能用快捷键修改的从mainWindow来
+        self.mainWindow = mainWindow
         self.game_setting = mainWindow.game_setting
         # config = configparser.ConfigParser()
         # config.read(self.game_setting_path, encoding='utf-8')
@@ -49,11 +56,19 @@ class ui_Form(Ui_Form):
             'DEFAULT/board_shake', False, bool)
         self.board_constraint = mainWindow.board_constraint
         self.attempt_times_limit = mainWindow.attempt_times_limit
+        # 文件位置：设置目录固定（由安装规则决定），数据目录可配置（仅 Windows）
+        self.current_data_dir = Path(mainWindow.data_path)
+        self.data_dir = self.current_data_dir
+        self.data_dir_changed = False
+        self.default_data_dir = (
+            Path(mainWindow.setting_path) if sys.platform == 'win32'
+            else self.data_dir)
 
         self.alter = False
 
         self.Dialog = RoundQDialog(mainWindow.mainWindow)
         self.setupUi(self.Dialog)
+        self._build_location_ui()
         # NoButtons 配合全局 QSS 会将内部文本区挤成 1px；使用标准按钮布局，
         # 再隐藏按钮子控件，维持无箭头的外观并让数值正常显示。
         for spin_box in self.Dialog.findChildren(QSpinBox):
@@ -92,6 +107,79 @@ class ui_Form(Ui_Form):
         self.comboBox_country.addItems(self.country_name)
 
         self.setParameter()
+
+    # ── 文件位置 ──────────────────────────────────────
+
+    def _build_location_ui(self):
+        """在按钮行之前插入“文件位置”分组。"""
+        group = QGroupBox(QCoreApplication.translate("Form", "文件位置"))
+        layout = QVBoxLayout(group)
+        layout.setContentsMargins(0, 6, 0, 0)
+        layout.setSpacing(6)
+
+        # 数据目录指针只在 Windows 生效；macOS 保持既有行为，不显示该项
+        if sys.platform == 'win32':
+            self.lineEdit_data_dir = QLineEdit(group)
+            self.lineEdit_data_dir.setReadOnly(True)
+            self.lineEdit_data_dir.setMinimumHeight(32)
+            self.lineEdit_data_dir.setToolTip(QCoreApplication.translate(
+                "Form",
+                "录像、统计、插件数据与 onnx 模型的保存位置；"
+                "录像位于其下的 replay 文件夹。修改后重启生效。"))
+            self.pushButton_data_dir = QPushButton(
+                QCoreApplication.translate("Form", "选择…"), group)
+            self.pushButton_data_dir.setMinimumWidth(64)
+            self.pushButton_data_dir.clicked.connect(self._choose_data_dir)
+            self.pushButton_data_dir_reset = QPushButton(
+                QCoreApplication.translate("Form", "默认"), group)
+            self.pushButton_data_dir_reset.setMinimumWidth(64)
+            self.pushButton_data_dir_reset.clicked.connect(self._reset_data_dir)
+
+            data_row = QHBoxLayout()
+            data_row.setSpacing(6)
+            data_label = QLabel(QCoreApplication.translate("Form", "数据目录"), group)
+            data_label.setMinimumWidth(120)
+            data_row.addWidget(data_label)
+            data_row.addWidget(self.lineEdit_data_dir, 1)
+            data_row.addWidget(self.pushButton_data_dir)
+            data_row.addWidget(self.pushButton_data_dir_reset)
+            layout.addLayout(data_row)
+
+        # verticalLayout 的最后一项是“确定/取消”按钮行
+        self.verticalLayout.insertWidget(
+            max(0, self.verticalLayout.count() - 1), group)
+
+    def _choose_data_dir(self):
+        directory = QFileDialog.getExistingDirectory(
+            self.Dialog, QCoreApplication.translate("Form", "选择数据目录"),
+            self.lineEdit_data_dir.text() or str(self.default_data_dir))
+        if not directory:
+            return
+        if not data_paths.is_dir_writable(Path(directory)):
+            QMessageBox.warning(
+                self.Dialog, QCoreApplication.translate("Form", "目录不可写"),
+                QCoreApplication.translate(
+                    "Form", "该目录不可写，请选择其他位置。"))
+            return
+        if not self._warn_if_browser_blocked(Path(directory)):
+            return
+        self.lineEdit_data_dir.setText(directory)
+
+    def _reset_data_dir(self):
+        self.lineEdit_data_dir.setText(str(self.default_data_dir))
+
+    def _warn_if_browser_blocked(self, directory: Path) -> bool:
+        """选中 Chromium 受保护目录时警告，用户确认后仍放行。"""
+        reason = data_paths.browser_blocked_reason(directory)
+        if not reason:
+            return True
+        answer = QMessageBox.warning(
+            self.Dialog, QCoreApplication.translate("Form", "浏览器无法访问的位置"),
+            reason + "\n\n" + QCoreApplication.translate(
+                "Form", "是否仍要使用该位置？"),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No)
+        return answer == QMessageBox.StandardButton.Yes
 
     def set_country_flag(self, flag_name):
         # 设置国旗图案
@@ -153,6 +241,8 @@ class ui_Form(Ui_Form):
         # 双击递归、标雷递归、双击标雷递归、无猜双击递归、无猜标雷递归、无猜双击标雷递归
         self.comboBox_gamemode.setCurrentIndex(
             [0, 999, 999, 999, 1, 4, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13][self.gameMode])
+        if sys.platform == 'win32':
+            self.lineEdit_data_dir.setText(str(self.data_dir))
 
     def processParameter(self):
         # 只有点确定才能进来
@@ -175,6 +265,12 @@ class ui_Form(Ui_Form):
         self.cursor_limit = self.checkBox_cursor_limit.isChecked()
         self.double_click_restart = self.checkBox_double_click_restart.isChecked()
         self.board_shake = self.checkBox_board_shake.isChecked()
+        if sys.platform == 'win32':
+            data_text = self.lineEdit_data_dir.text().strip()
+            self.data_dir = (
+                Path(data_text) if data_text else Path(self.default_data_dir))
+            self.data_dir_changed = not data_paths.same_path(
+                self.data_dir, self.current_data_dir)
         self.gameMode = [0, 4, 6, 7, 5, 8, 9,
                          10, 11, 12, 13, 14, 15, 16][self.comboBox_gamemode.currentIndex()]
         # gameMode = 0，4, 5, 6, 7, 8, 9, 10, 11–16代表：

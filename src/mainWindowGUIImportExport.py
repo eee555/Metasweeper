@@ -167,14 +167,14 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
         """导入旧版 stats.dat 并合并到当前"""
         file_path, _ = QFileDialog.getOpenFileName(
             self.mainWindow, _translate("MainWindow", "选择旧版 stats.dat"),
-            str(self.setting_path),
+            str(self.data_path),
             _translate("MainWindow", "DAT 文件 (stats.dat *.dat);;所有文件 (*)")
         )
         if not file_path:
             return
 
         old_path = Path(file_path)
-        if old_path == self.setting_path / "stats.dat":
+        if old_path == self.stats_path:
             QMessageBox.warning(self.mainWindow, _translate(
                 "MainWindow", "导入失败"), _translate("MainWindow", "不能导入当前正在使用的 stats.dat"))
             return
@@ -251,7 +251,7 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
 
     def _do_import_entries(self, records: list) -> int:
         """将记录列表写入当前 stats.dat，返回成功条数"""
-        dat_path = self.setting_path / "stats.dat"
+        dat_path = self.stats_path
         count = 0
         for rec in records:
             binary_data = rec.encode()
@@ -273,7 +273,7 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
         from utils.csv_export import CsvExportWorker, CsvExportProgressDialog
 
         started = perf_counter()
-        dat_path = self.setting_path / 'stats.dat'
+        dat_path = self.stats_path
         if not dat_path.exists() or dat_path.stat().st_size == 0:
             QMessageBox.warning(self.mainWindow, _translate(
                 "MainWindow", "导出失败"), _translate("MainWindow", "stats.dat 不存在或为空"))
@@ -286,7 +286,7 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
             save_path, _ = QFileDialog.getSaveFileName(
                 self.mainWindow, _translate(
                     "MainWindow", "导出 Arbiter Textstats CSV（全部）"),
-                str(self.setting_path / default_name),
+                str(self.data_path / default_name),
                 _translate("MainWindow", "Textstats CSV 文件 (*.csv)")
             )
         else:
@@ -294,7 +294,7 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
             save_path, _ = QFileDialog.getSaveFileName(
                 self.mainWindow, _translate(
                     "MainWindow", "导出 Arbiter Stats CSV"),
-                str(self.setting_path / default_name),
+                str(self.data_path / default_name),
                 _translate("MainWindow", "Stats CSV 文件 (*.csv)")
             )
         print(f"[_export_csv] 保存对话框（含用户等待）: {perf_counter() - dialog_started:.6f} s")
@@ -326,14 +326,14 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
         """选择目录后一次导出两种现有 CSV 格式。"""
         from utils.csv_export import CsvBatchExportWorker, CsvExportProgressDialog
 
-        dat_path = self.setting_path / 'stats.dat'
+        dat_path = self.stats_path
         if not dat_path.exists() or dat_path.stat().st_size == 0:
             QMessageBox.warning(self.mainWindow, _translate("MainWindow", "导出失败"),
                                 _translate("MainWindow", "stats.dat 不存在或为空"))
             return
         directory = QFileDialog.getExistingDirectory(
             self.mainWindow, _translate("MainWindow", "选择 CSV 导出目录"),
-            str(self.setting_path))
+            str(self.data_path))
         if not directory:
             return
         safe_name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', '_', self.player_identifier).strip(' .') or 'player'
@@ -373,7 +373,7 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
             QMessageBox.information(self.mainWindow, _translate("MainWindow", "导出成功"), details)
 
     def _export_meta_dat(self, all=False):
-        dat_path = self.setting_path / 'stats.dat'
+        dat_path = self.stats_path
         if not dat_path.exists() or dat_path.stat().st_size == 0:
             QMessageBox.warning(self.mainWindow, _translate(
                 "MainWindow", "导出失败"), _translate("MainWindow", "stats.dat 不存在或为空"))
@@ -384,14 +384,14 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
             default_name = f"{safe_name}_meta_all.dat"
             save_path, _ = QFileDialog.getSaveFileName(
                 self.mainWindow, _translate("MainWindow", "导出 meta.all.dat"),
-                str(self.setting_path / default_name),
+                str(self.data_path / default_name),
                 _translate("MainWindow", "Meta All DAT 文件 (*.all.dat)")
             )
         else:
             default_name = f"{safe_name}_meta.dat"
             save_path, _ = QFileDialog.getSaveFileName(
                 self.mainWindow, _translate("MainWindow", "导出 meta.dat"),
-                str(self.setting_path / default_name),
+                str(self.data_path / default_name),
                 _translate("MainWindow", "Meta DAT 文件 (*.dat)")
             )
         if not save_path:

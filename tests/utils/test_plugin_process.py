@@ -35,7 +35,7 @@ def test_start_passes_endpoints_and_data_dir_and_cleanup_stops_child(monkeypatch
         return Process(len(commands))
 
     monkeypatch.setattr(plugin_process.subprocess, 'Popen', popen)
-    ui = SimpleNamespace(setting_path=tmp_path)
+    ui = SimpleNamespace(data_path=tmp_path)
     process = plugin_process.start_plugin_process(ui, None, False)
     command, _ = commands[0]
     assert command[command.index('--data-dir') + 1] == str(tmp_path / 'data')
@@ -54,7 +54,7 @@ def test_start_does_not_duplicate_running_manager(monkeypatch, tmp_path):
     started = []
     monkeypatch.setattr(plugin_process.subprocess, 'Popen',
                         lambda *args, **kwargs: started.append(args) or object())
-    ui = SimpleNamespace(setting_path=tmp_path)
+    ui = SimpleNamespace(data_path=tmp_path)
     assert plugin_process.start_plugin_process(ui, None, False) is None
     assert started == []
     assert mutex_calls == ['checked']

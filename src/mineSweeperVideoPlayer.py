@@ -68,7 +68,7 @@ class MineSweeperVideoPlayer(MineSweeperGUIEvent):
             if not openfile_name:
                 _translate = QCoreApplication.translate
                 openfile_name = QFileDialog.\
-                    getOpenFileName(self.mainWindow, _translate("Form", "打开文件"), str(self.setting_path / 'replay'),
+                    getOpenFileName(self.mainWindow, _translate("Form", "打开文件"), str(self.replay_path),
                                     _translate("Form", "All(*.avf *.evf *.rmv *.mvf *.evfs);;Arbiter video(*.avf);;Metasweeper video(*.evf);;Vienna MineSweeper video(*.rmv);;Minesweeper Clone 0.97(*.mvf);;Metasweeper video set(*.evfs)"))
                 openfile_name = openfile_name[0]
             # 实例化

@@ -1,7 +1,7 @@
 import base64
 from PySide6 import QtCore
 from PySide6.QtCore import QTimer, QCoreApplication, Qt, QRect, QUrl
-from PySide6.QtGui import QPixmap, QDesktopServices
+from PySide6.QtGui import QPixmap, QDesktopServices, QAction
 import msgspec
 from dialogs import gameDefinedParameter
 from plugin_sdk.server_bridge import GameServerBridge
@@ -199,12 +199,14 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         self.japanese_action.triggered.connect(
             lambda: self.trans_language("ja_JP"))
 
-        # 查看菜单
-        self.action_open_replay.triggered.connect(
-            lambda: QDesktopServices.openUrl(
-                QUrl.fromLocalFile(str(self.setting_path / 'replay'))))
-        self.action_open_ini.triggered.connect(
-            lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.setting_path))))
+        # 查看菜单：录像目录 = <数据目录>/replay；数据目录可配置；设置目录固定
+        self.action_open_data = QAction(
+            _translate("MainWindow", "数据目录"), self.mainWindow)
+        self.action_open_data.setObjectName("action_open_data")
+        self.menu_4.insertAction(self.action_open_ini, self.action_open_data)
+        self.action_open_replay.triggered.connect(self._open_replay_folder)
+        self.action_open_data.triggered.connect(self._open_data_folder)
+        self.action_open_ini.triggered.connect(self._open_setting_folder)
 
         self.frameShortcut1.activated.connect(lambda: self.predefined_Board(1))
         self.frameShortcut2.activated.connect(lambda: self.predefined_Board(2))
@@ -547,7 +549,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         binary_data = record.encode()
         # 密文布局：[12字节nonce][16字节tag][ciphertext]
         blob = encrypt_gcm(superGUI.STATS_DAT_KEY, binary_data)
-        dat_file_path = self.setting_path / 'stats.dat'
+        dat_file_path = self.stats_path
         if (not dat_file_path.exists()) or dat_file_path.stat().st_size == 0:
             with open(dat_file_path, 'wb') as f:
                 # 文件版本号
@@ -877,8 +879,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
     # 菜单保存的回调。以及游戏结束自动保存。
     # 返回保存的文件绝对路径
     def save_evf_file(self) -> str:
-        if not os.path.exists(self.replay_path):
-            os.mkdir(self.replay_path)
+        os.makedirs(self.replay_path, exist_ok=True)
 
         file_name = self.cal_evf_filename()
         # 加上后缀和重复标识数字
@@ -911,8 +912,8 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         else:
             now = datetime.now()
             date_str = now.strftime("_%Y%m%d_%H%M%S_")
-            file_name = self.replay_path + '\\' +\
-                self.label.ms_board.player_identifier + date_str
+            file_name = os.path.join(self.replay_path,
+                                     self.label.ms_board.player_identifier + date_str)
             self.evfs.save_evfs_file(file_name + "1")
             self.old_evfs_filename = file_name
 
@@ -1297,6 +1298,39 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             self.gameRestart()
         self.score_board_manager.show(self.label.ms_board, index_type=1)
 
+    def _open_replay_folder(self):
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.replay_path)))
+
+    def _open_data_folder(self):
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.data_path)))
+
+    def _open_setting_folder(self):
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.setting_path)))
+
+    def _prompt_data_dir_change(self, new_dir):
+        """用户改了数据目录：询问是否迁移现有数据，成功后提示重启。"""
+        answer = QMessageBox.question(
+            self.mainWindow, _translate("MainWindow", "更改数据目录"),
+            _translate(
+                "MainWindow",
+                "是否把现有统计、插件数据与录像迁移到新目录？\n\n{path}\n\n"
+                "选择“否”则新目录只使用默认设置。").replace("{path}", str(new_dir)),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Yes)
+        if answer == QMessageBox.StandardButton.Cancel:
+            return
+        ok, message = self.change_data_dir(
+            new_dir, answer == QMessageBox.StandardButton.Yes)
+        if not ok:
+            QMessageBox.critical(
+                self.mainWindow, _translate("MainWindow", "更改数据目录"), message)
+            return
+        QMessageBox.information(
+            self.mainWindow, _translate("MainWindow", "更改数据目录"),
+            _translate("MainWindow", "数据目录已设为：\n{path}\n\n重启元扫雷后生效。")
+            .replace("{path}", message))
+
     def action_NEvent(self):
         # 游戏设置
         ui = gameSettings.ui_Form(self)
@@ -1347,6 +1381,9 @@ class MineSweeperGUI(MainWindowGUIImportExport):
 
             if ui.plugins_enabled != self.plugins_enabled:
                 self._set_plugin_system_enabled(ui.plugins_enabled)
+
+            if getattr(ui, "data_dir_changed", False):
+                self._prompt_data_dir_change(ui.data_dir)
 
     def _set_plugin_system_enabled(self, enabled):
         self.plugins_enabled = bool(enabled)
@@ -1849,7 +1886,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
 
     def _read_stats_dat_short_md5s(self) -> set[bytes]:
         """读取 stats.dat 中所有记录的 short_md5"""
-        dat_path = self.setting_path / "stats.dat"
+        dat_path = self.stats_path
         if not dat_path.exists() or dat_path.stat().st_size == 0:
             return set()
         md5s = set()

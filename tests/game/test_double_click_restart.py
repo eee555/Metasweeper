@@ -144,6 +144,11 @@ def settings_window(qtbot, tmp_path):
     window = SimpleNamespace(
         game_setting=config, mainWindow=parent, label=Mock(),
         row=16, column=30, minenum=99,
+        r_path=tmp_path / 'metasweeper.exe',
+        setting_path=tmp_path,
+        data_path=tmp_path,
+        replay_path=str(tmp_path / 'replay'),
+        stats_path=tmp_path / 'stats.dat',
     )
     Ui_MainWindow.read_or_create_game_setting(window)
     assert window.double_click_restart is False

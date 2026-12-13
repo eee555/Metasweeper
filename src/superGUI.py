@@ -29,6 +29,7 @@ from config.constants import (
 from config.key_bindings import apply_bindings, load_bindings
 from utils.app_logger import logger
 from plugin_sdk import GameServerBridge
+from app import data_paths
 
 version = f"元{APP_VERSION}"
 # AES-GCM 加密。请勿开发恶意篡改历史记录的工具，可以开发有益的应用。
@@ -220,23 +221,41 @@ class Ui_MainWindow(Ui_MainWindow):
             _new_replay.mkdir(parents=True, exist_ok=True)
             if _old_replay.is_dir() and not any(_new_replay.iterdir()):
                 shutil.copytree(_old_replay, _new_replay, dirs_exist_ok=True)
-        elif self._can_write_to(r_path.with_name('gameSetting.ini')):
-            self.setting_path = r_path.parent
+            # macOS 不区分设置目录与数据目录，保持既有布局
+            self.data_path = self.setting_path
         else:
-            # 没权限，改用系统应用数据目录（Windows: %APPDATA%）
-            appdata_dir = Path(os.environ['APPDATA'])
-            self.setting_path = appdata_dir / ('Metasweeper' + version[1:])
+            # 设置目录由安装规则决定，数据目录默认等于它、可配置（详见 app/data_paths.py）
+            self.setting_path = data_paths.resolve_setting_dir(r_path)
             self.setting_path.mkdir(parents=True, exist_ok=True)
+            self.data_path = data_paths.resolve_data_dir(self.setting_path)
+            self.data_path.mkdir(parents=True, exist_ok=True)
         # r_path是打包后_internal外面那一层，和exe同一级
         self.r_path = r_path
+        logger.info("设置目录：{}；数据目录：{}", self.setting_path, self.data_path)
 
-        # 录像保存位置
-        replay_path_dir = self.setting_path / 'replay'
-        self.replay_path = str(replay_path_dir)
-        replay_path_dir.mkdir(parents=True, exist_ok=True)
+        # 旧数据迁移：设置目录还没有迁移标记时执行一次
+        self._migration_pending = False
+        self._migration_sources: List[Path] = []
+        self._migration_report = None
+        if sys.platform != 'darwin' and data_paths.needs_migration(self.setting_path):
+            self._migration_pending = True
+            self._migration_sources = data_paths.legacy_data_dirs(
+                r_path.parent, self.setting_path)
+            self._migration_report = data_paths.migrate_settings(
+                self.setting_path, self._migration_sources)
+            _payload_report = data_paths.migrate_payload(
+                self.data_path, self._migration_sources)
+            if _payload_report.errors:
+                logger.warning("数据迁移有 {} 个错误：{}",
+                               len(_payload_report.errors),
+                               _payload_report.errors[:3])
+
         # 记录了全局游戏设置
         game_setting_path = str(self.setting_path / 'gameSetting.ini')
         self.game_setting = IniConfig(game_setting_path)
+        # 录像目录、统计记录与插件数据都在数据目录下
+        self._refresh_storage_paths()
+        self._finish_data_migration()
         # 个人记录，用来弹窗
         record_path = str(self.setting_path / 'record.ini')
         self.record_setting = IniConfig(record_path)
@@ -798,18 +817,63 @@ class Ui_MainWindow(Ui_MainWindow):
         self.label_flag.setPixmap(pixmap)
         self.label_flag.update()
 
-    def _can_write_to(self, path: Path) -> bool:
-        """检查是否有权限写入目标路径"""
-        try:
-            # 若文件不存在则尝试新建
-            if not path.exists():
-                path.touch(exist_ok=True)
-                path.unlink()  # 删掉临时文件
-            else:
-                # 若文件存在则尝试写入一行
-                with open(path, 'a', encoding='utf-8') as f:
-                    f.write('')
-            return True
-        except Exception as e:
-            logger.exception("Failed to write to path: %s", path)
-            return False
+    def _refresh_storage_paths(self) -> None:
+        """按数据目录重新计算录像目录与统计记录位置。
+
+        录像恒为 ``<数据目录>/replay``；数据目录失效（如移动盘拔出）时，
+        启动阶段已回退到设置目录，这里再做一次可写性兜底。
+        """
+        self.replay_path = str(self._ensure_dir(
+            data_paths.replay_dir(self.data_path),
+            data_paths.replay_dir(self.setting_path)))
+        self.stats_path = self.data_path / data_paths.STATS_FILE
+
+    def _ensure_dir(self, preferred: Path, fallback: Path) -> Path:
+        if data_paths.is_dir_writable(preferred):
+            return Path(preferred)
+        logger.warning("目录不可写，回退到 %s（原路径 %s）", fallback, preferred)
+        Path(fallback).mkdir(parents=True, exist_ok=True)
+        return Path(fallback)
+
+    def change_data_dir(self, new_dir: Path, migrate: bool) -> Tuple[bool, str]:
+        """切换数据目录并写入指针（重启后生效）。
+
+        ``migrate`` 为真时把 stats.dat / data/ / replay/ / onnx 复制到新目录；
+        复制或写指针失败时返回 False 并保持原目录继续可用（源文件不会被删除
+        或修改）。指针写在设置目录里，不随数据目录移动。
+        """
+        new_dir = Path(new_dir)
+        current = Path(self.data_path)
+        if data_paths.same_path(new_dir, current):
+            return True, "数据目录未变化。"
+        if not data_paths.is_dir_writable(new_dir):
+            return False, f"新数据目录不可写：{new_dir}"
+        if migrate:
+            report = data_paths.migrate_data_dir(current, new_dir)
+            if report.errors:
+                logger.warning("数据目录迁移有 {} 个错误，保持原目录", len(report.errors))
+                return False, ("迁移失败，仍使用原数据目录：\n"
+                               + "\n".join(report.errors[:5]))
+        else:
+            report = data_paths.MigrationReport(data_dir=new_dir, skipped=True)
+        data_paths.write_migration_marker(new_dir, report)
+        if data_paths.same_path(new_dir, self.setting_path):
+            data_paths.clear_data_dir_pointer(self.setting_path)
+        elif not data_paths.write_data_dir_pointer(self.setting_path, new_dir):
+            return False, "无法写入数据目录指针，仍使用原数据目录。"
+        logger.info("数据目录已切换到 {}（重启后生效）", new_dir)
+        return True, str(new_dir)
+
+    def _finish_data_migration(self) -> None:
+        """启动迁移只做一次：写入标记，避免重复复制。"""
+        if not self._migration_pending:
+            return
+        report = self._migration_report or data_paths.MigrationReport(
+            data_dir=self.setting_path)
+        report.sources = list(self._migration_sources)
+        data_paths.write_migration_marker(self.setting_path, report)
+        if report.sources or report.replay_count:
+            logger.info(
+                "数据迁移完成：来源 %s，复制录像 %s 个",
+                [str(path) for path in report.sources], report.replay_count)
+        self._migration_pending = False

@@ -181,7 +181,7 @@ def test_finished_event_is_sent_before_record_is_saved(monkeypatch, tmp_path):
     seen = []
     monkeypatch.setattr(GameServerBridge, 'instance', lambda: SimpleNamespace(
         send_event=lambda event: seen.append((event.pluck, path.exists()))))
-    gui = SimpleNamespace(setting_path=tmp_path)
+    gui = SimpleNamespace(setting_path=tmp_path, stats_path=tmp_path / 'stats.dat')
     event = SimpleNamespace(pluck=0.75)
     record = SimpleNamespace(pluck=0.75, encode=lambda: b'record')
     MineSweeperGUI._save_finished_record(gui, event, record)
@@ -194,7 +194,7 @@ def test_finished_record_keeps_unknown_pluck(monkeypatch, tmp_path):
     from mineSweeperGUI import GameServerBridge
 
     monkeypatch.setattr(GameServerBridge, 'instance', lambda: SimpleNamespace(send_event=lambda event: None))
-    gui = SimpleNamespace(setting_path=tmp_path)
+    gui = SimpleNamespace(setting_path=tmp_path, stats_path=tmp_path / 'stats.dat')
     MineSweeperGUI._save_finished_record(
         gui, SimpleNamespace(pluck=math.nan), SimpleNamespace(pluck=math.nan, encode=lambda: b'record'))
     assert (tmp_path / 'stats.dat').exists()
