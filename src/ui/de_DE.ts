@@ -835,7 +835,7 @@ Die Liste zeigt nur Plugins mit Berechtigung.</translation>
     <message>
         <location filename="../mineSweeperGUI.py" line="928"/>
         <source>标准（盲扫）</source>
-        <translation>Standard (Blindräumung)</translation>
+        <translation>Standard (NF)</translation>
     </message>
     <message>
         <location filename="../mineSweeperGUIEvent.py" line="309"/>
