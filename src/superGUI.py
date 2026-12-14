@@ -1,9 +1,10 @@
-from PySide6 import QtCore, QtGui, QtWidgets
-from PySide6.QtCore import Qt, QSize, QTimer
+﻿from PySide6 import QtCore, QtGui, QtWidgets
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtCore import QTranslator
 
 from PySide6.QtWidgets import QApplication
 import configparser
+import math
 import shutil
 import tempfile
 from PySide6.QtGui import QPalette, QPixmap, QIcon
@@ -195,8 +196,6 @@ class IniConfig:
 
 
 class Ui_MainWindow(Ui_MainWindow):
-    minimum_counter = 0  # 最小化展示窗口有关
-    # windowSizeState = 'loose'  # loose or tight
 
     def __init__(self, MainWindow, args):
         self.mainWindow = MainWindow
@@ -388,8 +387,7 @@ class Ui_MainWindow(Ui_MainWindow):
     def initMineArea(self):
 
         # self.label.set_rcp(self.row, self.column, self.pixSize)
-        self.label.setMinimumSize(
-            QSize(self.pixSize*self.column + 8, self.pixSize*self.row + 8))
+        self.label.setMinimumSize(self.label.board_pixel_size())
         self.label.leftPressed.connect(self.mineAreaLeftPressed)
         self.label.leftRelease.connect(self.mineAreaLeftRelease)
         self.label.leftDoubleRelease.connect(self.mineAreaLeftDoubleRelease)
@@ -544,56 +542,107 @@ class Ui_MainWindow(Ui_MainWindow):
             v, str) and v.isdigit() else v for (k, v) in s}
 
     def minimumWindow(self):
-        # 收缩窗口至与界面精确贴合；不再锁定窗口尺寸，允许拖拽边缘缩放
-        self.label.setFixedSize(QtCore.QSize(self.pixSize*self.column,
-                                             self.pixSize*self.row))
-        self.windowSizeState = 'tight'
-        # 允许窗口向缩小方向拖拽到格子为最小尺寸(MIN_PIX_SIZE)为止
-        mw = self.mainWindow
-        # 吸附/布局自适应期间抑制拖拽判定，避免滚轮缩放引发的
-        # 程序化窗口变化被误判为用户拖拽
-        mw._suppress_drag = True
-        # 停掉上一轮吸附 timer：每次调用都新建而不停旧的话，旧 timer
-        # 泄漏且所有 timer 共享 minimum_counter，互相干扰吸附与状态清除
-        if getattr(self, "timer_", None) is not None:
-            self.timer_.stop()
-        self.timer_ = QTimer()
-        self.timer_.timeout.connect(self.__minimumWindow)
-        self.timer_.start(1)
+        """历史调用名：所有尺寸同步统一走 apply_board_geometry()。"""
+        self.apply_board_geometry()
 
-    def __minimumWindow(self):
-        # 拖拽边缘期间不打断用户调整，松手后由 dragResizeFinished 吸附
-        if self.mainWindow.flag_drag_border:
-            return
-        # minimumSizeHint 依赖布局缓存：棋盘刚 setFixedSize 过时直接取值
-        # 会拿到旧棋盘（如高级）的滞后尺寸，据此抬高窗口 minimumSize 会把
-        # 后续吸附 resize(新 hint) 卡死（窗口不贴合、拖拽失效）。先强制
-        # 同步重算布局再测量
+    def board_pixel_size(self, pixSize=None):
+        """棋盘控件的目标尺寸（按绘制格距向上取整，避免末尾裁切）。"""
+        return self.label.board_pixel_size(pixSize)
+
+    def _pix_size_for(self, width, height, hint):
+        """给定窗口可用宽高，反推能放得下的最大格子边长。"""
+        chrome_w = hint.width() - self.label.width()
+        chrome_h = hint.height() - self.label.height()
+        usable_w = width - chrome_w
+        usable_h = height - chrome_h
+        if usable_w <= 0 or usable_h <= 0:
+            return MIN_PIX_SIZE
+        pix = min(usable_w // self.column, usable_h // self.row)
+        return max(MIN_PIX_SIZE, min(MAX_PIX_SIZE, int(pix)))
+
+    def _apply_clamped_pix_size(self, pix, reason):
+        """窗口放不下目标尺寸时反向收紧格子，保证窗口与棋盘不脱钩。"""
+        if pix >= self.pixSize or getattr(self, "_geometry_clamping", False):
+            return False
+        self.last_geometry_clamp = (reason, self.pixSize, pix)
+        self._geometry_clamping = True
+        try:
+            self.pixSize = pix  # 走 setter 重出图并再次同步尺寸
+        finally:
+            self._geometry_clamping = False
+        return True
+
+    def _sync_layout(self):
+        """同步刷新整条布局链，避免 minimumSizeHint() 取到上一帧的缓存。
+
+        棋盘 setFixedSize 后，LayoutRequest 是逐层异步上抛的（label→frame→
+        frame_1→centralwidget→主窗口），一次 sendPostedEvents 只推进一层，
+        多轮之后 hint 才稳定。只 invalidate/activate 顶层布局拿到的仍是旧
+        hint，窗口会比棋盘慢一步：放大时棋盘被框裁掉一条、缩小时右侧留白。
+        """
+        layout = self.mainWindow.layout()
+        for _ in range(6):
+            QApplication.sendPostedEvents(None, QEvent.Type.LayoutRequest)
+            if layout is not None:
+                layout.invalidate()
+                layout.activate()
+
+    def apply_board_geometry(self):
+        """唯一尺寸入口：一次调用内同步棋盘控件与主窗口尺寸。
+
+        给定 pixSize，先按绘制格距算出棋盘控件尺寸，再据布局 hint 直接
+        resize 窗口。不置抑制标志、不起 timer，滚轮缩放 / 拖拽 / 切级别 /
+        DPR 变化都走这里，因此不存在「格子变了窗口没吸附」的中间态。
+        窗口被屏幕或窗口管理器钳制时反向收紧 pixSize，避免两者脱钩。
+        """
         mw = self.mainWindow
-        layout = mw.layout()
-        if layout is not None:
-            layout.invalidate()
-            layout.activate()
-        hint = mw.minimumSizeHint()
-        if hint.isValid():
-            delta_w = (self.pixSize - MIN_PIX_SIZE) * self.column
-            delta_h = (self.pixSize - MIN_PIX_SIZE) * self.row
+        pixSize = self.pixSize
+        mw._programmatic = True
+        try:
+            self.label.setFixedSize(self.board_pixel_size(pixSize))
+            self._sync_layout()
+            hint = mw.minimumSizeHint()
+            if not hint.isValid():
+                return
+            if not getattr(self, "_geometry_clamping", False):
+                screen = mw.screen() or QApplication.primaryScreen()
+                if screen is not None:
+                    avail = screen.availableGeometry()
+                    if avail.width() > 0 and avail.height() > 0 and (
+                            hint.width() > avail.width()
+                            or hint.height() > avail.height()):
+                        fit = self._pix_size_for(
+                            avail.width(), avail.height(), hint)
+                        if self._apply_clamped_pix_size(fit, "screen"):
+                            return
+            delta_w = (pixSize - MIN_PIX_SIZE) * self.column
+            delta_h = (pixSize - MIN_PIX_SIZE) * self.row
+            # 允许窗口向缩小方向拖到 MIN_PIX_SIZE，放大方向由 hint 定
             mw.setMinimumSize(max(1, hint.width() - delta_w),
                               max(1, hint.height() - delta_h))
             # 让窗口管理器按界面固有比例约束拖拽（macOS 原生等比锁）
             mw.set_interface_aspect(hint.width(), hint.height())
-            # 程序化吸附打标记，避免被误判为用户拖拽
-            mw._programmatic = True
             mw.resize(hint)
+            if mw.flag_drag_border:
+                # 同步拖拽基准，避免下一帧把这次吸附算成用户拖拽增量
+                mw._last_drag_w, mw._last_drag_h = mw.width(), mw.height()
+        finally:
             mw._programmatic = False
-        self.minimum_counter += 1
-        if self.minimum_counter >= 100:
-            self.minimum_counter = 0
-            self.timer_.stop()
-            mw._suppress_drag = False
+        if mw.flag_drag_border or mw.isMaximized() or mw.isFullScreen():
+            return
+        if (mw.width(), mw.height()) != (hint.width(), hint.height()):
+            # 窗口管理器仍钳制（屏幕边界/系统上限）：按实际尺寸反钳
+            fit = self._pix_size_for(mw.width(), mw.height(), hint)
+            if self._apply_clamped_pix_size(fit, "window"):
+                return
+            self.last_geometry_mismatch = (
+                hint.width(), hint.height(), mw.width(), mw.height())
 
     def __drag_scale_target(self):
-        # 按棋盘框当前可容纳的空间，换算出整数格子边长
+        # 按棋盘框当前可容纳的空间，换算出整数格子边长。
+        # 必须以设备像素为基准换算：绘制格距是 round(pixSize*dpr)/dpr，
+        # 若直接用 avail//column（逻辑像素）反推，非整数 DPR 下会比当前
+        # pixSize 少 1，吸附后再触发拖拽事件就会出现无谓的来回抖动。
         layout = self.mainWindow.layout()
         if layout is not None:
             layout.activate()  # 立即重算布局，避免测量到滞后的棋盘框尺寸
@@ -602,7 +651,11 @@ class Ui_MainWindow(Ui_MainWindow):
         avail_h = self.frame.height() - border
         if avail_w <= 0 or avail_h <= 0:
             return None
-        pix = min(avail_w // self.column, avail_h // self.row)
+        dpr = self.label.devicePixelRatioF() or 1.0
+        pitch_dev = min(math.floor(avail_w * dpr) // self.column,
+                        math.floor(avail_h * dpr) // self.row)
+        # round(pixSize*dpr) <= pitch_dev  =>  pixSize <= (pitch_dev+0.5)/dpr
+        pix = int(math.floor((pitch_dev + 0.5) / dpr))
         return max(MIN_PIX_SIZE, min(MAX_PIX_SIZE, pix))
 
     def apply_drag_scale(self):
@@ -877,3 +930,4 @@ class Ui_MainWindow(Ui_MainWindow):
                 "数据迁移完成：来源 %s，复制录像 %s 个",
                 [str(path) for path in report.sources], report.replay_count)
         self._migration_pending = False
+

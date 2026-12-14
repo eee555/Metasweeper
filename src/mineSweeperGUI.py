@@ -138,6 +138,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         self._cursor_geometry_filter = _CursorGeometryFilter(self)
         self.label.installEventFilter(self._cursor_geometry_filter)
         self.mainWindow.installEventFilter(self._cursor_geometry_filter)
+        self.mainWindow.dprChanged.connect(self.refresh_dpr_pixmaps)
         if self._saved_cursor_lock_pending:
             QTimer.singleShot(0, self._restore_saved_cursor_lock)
 
@@ -329,6 +330,26 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         self.showTime(0)
         # 放大和缩小都要让窗口贴合界面，否则放大后格子会被窗口裁剪
         self._pixSize = pixSize
+        self.minimumWindow()
+
+    def refresh_dpr_pixmaps(self):
+        """屏幕 DPR 变化（跨屏拖动、改显示缩放）后按新比例重出所有图元。
+
+        图元带 devicePixelRatio 标记，按创建时的比例 1:1 直出；换了缩放
+        比例的屏幕后不重出图就会被二次缩放（发糊、与命中格距不一致）。
+        pixSize 没有变化，不能走 pixSize setter（相同值会提前 return），
+        这里直接复用各控件自己的重出图入口。
+        """
+        pixSize = self.pixSize
+        self.label.reloadCellPic(pixSize)
+        self.reimportLEDPic(pixSize)
+        self.label_2.reloadFace(pixSize)
+        self.label.update()
+        self.set_face(FACE_SMILE)
+        self.showMineNum(self.mineUnFlagedNum)
+        self.showTime(self.time_10ms // 100)
+        # 新 DPR 下 cell_pitch 也变了，棋盘控件与窗口尺寸要一起重算，
+        # 否则会出现「图元清晰了但末尾被裁/右侧留白」
         self.minimumWindow()
 
     @property

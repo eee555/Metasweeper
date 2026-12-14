@@ -128,3 +128,29 @@ def test_mouse_click_command_rejects_empty_or_malformed_batch_without_touching_g
         response = handler(MouseClickCommand(cells=cells))
         assert response.success is False
     assert calls == []
+
+
+def test_enter_bundle_dir_only_for_frozen_macos(monkeypatch, tmp_path):
+    """打包模式切工作目录只允许 macOS：Windows 改了会让 -c 相对路径失效。"""
+    from app import startup_platform
+
+    main_file = tmp_path / "bundle" / "main.py"
+    main_file.parent.mkdir(parents=True)
+    main_file.write_text("", encoding="utf-8")
+    chdir_calls = []
+    monkeypatch.setattr(startup_platform.os, "chdir", chdir_calls.append)
+    monkeypatch.setattr(startup_platform.sys, "frozen", True, raising=False)
+
+    monkeypatch.setattr(startup_platform.sys, "platform", "win32")
+    startup_platform.enter_bundle_dir(str(main_file))
+    assert chdir_calls == []
+
+    monkeypatch.setattr(startup_platform.sys, "platform", "darwin")
+    startup_platform.enter_bundle_dir(str(main_file))
+    assert chdir_calls == [str(main_file.parent)]
+
+    chdir_calls.clear()
+    monkeypatch.delattr(startup_platform.sys, "frozen", raising=False)
+    startup_platform.enter_bundle_dir(str(main_file))
+    assert chdir_calls == []
+

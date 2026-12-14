@@ -1,7 +1,8 @@
 from PySide6 import QtWidgets, QtCore
 from PySide6.QtGui import QPolygonF, QPainter, QPixmap, QPainterPath, QColor, QPen, QFont
 import ms_toollib as ms
-from PySide6.QtCore import QPoint, QPointF, Qt, QRect, QPropertyAnimation, QEasingCurve
+from PySide6.QtCore import QPoint, QPointF, QRectF, QSize, Qt, QPropertyAnimation, QEasingCurve
+import math
 from config.constants import BOARD_READY, BOARD_PLAYING, CELL_UNOPENED
 from shared_types.enums import MouseState
 from shared_types.commands import SKIN_CELL_KEYS
@@ -194,11 +195,10 @@ class mineLabel(QtWidgets.QLabel):
         if self.pixSize != pixSize:
             self.pixSize = pixSize
             self.importCellPic(pixSize)
-            # self.resize(QtCore.QSize(pixSize * column + 8, pixSize * row + 8))
-            self.setMinimumSize(QtCore.QSize(
-                pixSize * column, pixSize * row))
-            self.setMaximumSize(QtCore.QSize(
-                pixSize * column, pixSize * row))
+            # 棋盘尺寸必须按绘制格距算，否则非整数 DPR 下末尾被裁/右侧留白
+            board = self.board_pixel_size(pixSize)
+            self.setMinimumSize(board)
+            self.setMaximumSize(board)
             # self.current_x = self.row # 鼠标坐标，和高亮的展示有关
             # self.current_y = self.column
 
@@ -213,21 +213,55 @@ class mineLabel(QtWidgets.QLabel):
             self.mouse = QPainterPath()
             self.mouse.addPolygon(mouse_)
 
+    def _cell_pitch(self, pixSize=None):
+        """绘制用的格距（逻辑像素），必须与 paintEvent 的取整方式一致。"""
+        if pixSize is None:
+            pixSize = self.pixSize
+        dpr = self.devicePixelRatioF()
+        if dpr <= 0:
+            return float(pixSize)
+        return round(pixSize * dpr) / dpr
+
+    def board_pixel_size(self, pixSize=None):
+        """棋盘控件应有的逻辑尺寸。
+
+        绘制按 cell_pitch 排布、每格位图的逻辑宽度也是 cell_pitch，
+        因此控件必须覆盖 column × cell_pitch；按 pixSize 定尺寸在非整数
+        DPR 下会差出几像素（末尾被裁或右侧留白）。向上取整保证不裁切，
+        余量 < 1 逻辑像素且由面板底色覆盖。
+        """
+        pitch = self._cell_pitch(pixSize)
+        return QSize(math.ceil(pitch * self.column),
+                     math.ceil(pitch * self.row))
+
+    def _pos_to_board_pixels(self, x, y):
+        """把鼠标事件的逻辑坐标换算成与绘制一致的像素坐标。
+
+        绘制格距 cell_pitch 是「按物理像素取整后再折回逻辑单位」，
+        DPR 非整数且 pixSize 为奇数时 cell_pitch != pixSize。若仍按
+        pixSize 整除，点击区域会随列号累积偏移，点格边缘会落到相邻格。
+        这里先按 cell_pitch 定位格子，再合成 pixSize 的整数倍坐标，
+        使下游 i // pixSize、pos_is_in_board 以及录像/插件坐标语义不变。
+
+        返回 (行像素坐标, 列像素坐标)；越界时返回局面外的哨兵坐标。
+        """
+        board_h = self.row * self.pixSize
+        board_w = self.column * self.pixSize
+        if x < 0 or y < 0 or x >= board_w or y >= board_h:
+            return board_h, board_w
+        pitch = self._cell_pitch()
+        if pitch <= 0:
+            return board_h, board_w
+        i = min(self.row - 1, int(y // pitch))
+        j = min(self.column - 1, int(x // pitch))
+        return i * self.pixSize, j * self.pixSize
+
     def mousePressEvent(self, e):
         # 重载一下鼠标点击事件
         self._left_double_click = False
-        xx = int(e.localPos().x())
-        yy = int(e.localPos().y())
-        # print("press: ", xx, yy)
-        if yy < 0 or xx < 0 or yy >= self.row * self.pixSize or\
-                xx >= self.column * self.pixSize:
-            self.current_x = self.row * self.pixSize
-            self.current_y = self.column * self.pixSize
-        else:
-            self.current_x = yy
-            self.current_y = xx
-
         # xx和yy是反的，列、行
+        self.current_x, self.current_y = self._pos_to_board_pixels(
+            e.localPos().x(), e.localPos().y())
         # 忠实记录左/右键按下：双键时 e.button() 即后按下的键，按原样转发，
         # 状态机会自然合成双击（UpUp+rc 或 UpDown+lc 都进入 Chording）。
         # 不再合并发 'cc'：状态机对 (残留 MouseState, 'cc') 有硬 Err 分支，
@@ -246,17 +280,8 @@ class mineLabel(QtWidgets.QLabel):
     def mouseReleaseEvent(self, e):
         # 每个标签的鼠标事件发射给槽的都是自身的坐标
         # 所以获取释放点相对本标签的偏移量，矫正发射的信号
-        xx = int(e.localPos().x())
-        yy = int(e.localPos().y())
-        # print("release: ", xx, yy)
-
-        if yy < 0 or xx < 0 or yy >= self.row * self.pixSize or\
-                xx >= self.column * self.pixSize:
-            self.current_x = self.row * self.pixSize
-            self.current_y = self.column * self.pixSize
-        else:
-            self.current_x = yy
-            self.current_y = xx
+        self.current_x, self.current_y = self._pos_to_board_pixels(
+            e.localPos().x(), e.localPos().y())
 
         left_double_click = self._left_double_click
         self._left_double_click = False
@@ -269,30 +294,22 @@ class mineLabel(QtWidgets.QLabel):
             self.rightRelease.emit(self.current_x, self.current_y)
 
     def mouseMoveEvent(self, e):
-        xx = int(e.localPos().x())
-        yy = int(e.localPos().y())
-        # print('移动位置{}, {}'.format(xx, yy))
-        if yy < 0 or xx < 0 or yy >= self.row * self.pixSize or\
-                xx >= self.column * self.pixSize:
-            self.current_x = self.row * self.pixSize
-            self.current_y = self.column * self.pixSize
-        else:
-            self.current_x = yy
-            self.current_y = xx
+        self.current_x, self.current_y = self._pos_to_board_pixels(
+            e.localPos().x(), e.localPos().y())
         self.mouseMove.emit(self.current_x, self.current_y)
 
     def wheelEvent(self, event):
         # 滚轮事件
         angle = event.angleDelta()
         angle_y = angle.y()
-        xx = int(event.position().x())  # 距离左侧
-        yy = int(event.position().y())  # 距离上方
-        if yy < 0 or xx < 0 or yy >= self.row * self.pixSize or\
-                xx >= self.column * self.pixSize:
+        row_px, col_px = self._pos_to_board_pixels(
+            event.position().x(), event.position().y())
+        if row_px >= self.row * self.pixSize or\
+                col_px >= self.column * self.pixSize:
             self.mousewheelEvent.emit(angle_y, self.row, self.column)
         else:
             self.mousewheelEvent.emit(
-                angle_y, yy // self.pixSize, xx // self.pixSize)
+                angle_y, row_px // self.pixSize, col_px // self.pixSize)
 
     def compute_openings(self):
         gb = self.ms_board.game_board
@@ -344,7 +361,8 @@ class mineLabel(QtWidgets.QLabel):
         self.opening_count = opening_count
 
     def draw_openings(self, painter):
-        pix_size = self.pixSize
+        # 与格子同一格距，否则非整数 DPR 下随列号累积错位
+        pix_size = self._cell_pitch()
         row = len(self.opening_ops)
         col = len(self.opening_ops[0])
         nums = self.opening_nums
@@ -430,7 +448,7 @@ class mineLabel(QtWidgets.QLabel):
                 my = ys[len(ys) // 2]
                 cx = my * pix_size
                 cy = mx * pix_size
-                painter.drawText(QRect(cx, cy, pix_size, pix_size),
+                painter.drawText(QRectF(cx, cy, pix_size, pix_size),
                                  Qt.AlignmentFlag.AlignCenter, str(k + 1))
 
     def highlight_cells(self, cells):
@@ -452,25 +470,26 @@ class mineLabel(QtWidgets.QLabel):
         if not self.hover_highlight_cells:
             return
 
-        pix_size = self.pixSize
+        # 与格子同一格距，否则非整数 DPR 下随列号累积错位
+        pix_size = self._cell_pitch()
         painter.save()
         painter.setBrush(QColor(255, 235, 59, 90))
-        painter.setPen(QPen(QColor("#ff9800"), max(2, pix_size // 12)))
+        painter.setPen(QPen(QColor("#ff9800"), max(2, int(pix_size) // 12)))
+        side = max(1.0, pix_size - 2)
         for row, column in self.hover_highlight_cells:
-            painter.drawRect(column * pix_size + 1, row * pix_size + 1,
-                             max(1, pix_size - 2), max(1, pix_size - 2))
+            painter.drawRect(QRectF(column * pix_size + 1, row * pix_size + 1,
+                                    side, side))
         painter.restore()
 
     def paintEvent(self, event):
         super().paintEvent(event)
-        pix_size = self.pixSize
         # 格子间距取整到整数物理像素（再转回逻辑单位）。DPR 为非整数
         # （如 4K 缩放模式的 8/3）时，pixSize × DPR 会带小数，格子原点
         # 落在不同的小数物理像素位置上，整张位图被双线性重采样——表现为
         # 以小数周期（如每 3 列）出现的细线。取整后绘制坐标 × DPR 恒为
         # 整数，位图严格 1:1 直出，任何缩放档位都无重采样。
-        dpr = self.devicePixelRatioF()
-        cell_pitch = round(pix_size * dpr) / dpr if dpr > 0 else pix_size
+        # 命中判定必须用同一个格距，见 _pos_to_board_pixels()。
+        cell_pitch = self._cell_pitch()
         painter = QPainter()
         game_board = self.ms_board.game_board
         mouse_state = self.ms_board.mouse_state

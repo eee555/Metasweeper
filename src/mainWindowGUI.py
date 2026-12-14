@@ -15,10 +15,11 @@ class MainWindow(QtWidgets.QMainWindow):
     dragResize = QtCore.Signal()
     # 拖拽结束：吸附到与界面比例精确匹配的窗口尺寸
     dragResizeFinished = QtCore.Signal()
+    # 屏幕 DPR 变化（跨屏拖动、改显示缩放）：界面图元需要按新比例重出
+    dprChanged = QtCore.Signal()
     flag_drag_border = False
     _aspect_fixing = False
     _programmatic = False
-    _suppress_drag = False
     _drag_aspect = 1.0
     _last_drag_w = 0
     _last_drag_h = 0
@@ -29,6 +30,8 @@ class MainWindow(QtWidgets.QMainWindow):
         super(MainWindow, self).__init__()
         self.setAcceptDrops(True)
         self._probability_sequence = QKeySequence("Space")
+        self._last_dpr = self.devicePixelRatioF()
+        self._screen_hooked = False
         # macOS cocoa 平台上优先用 NSWindow.setAspectRatio 让窗口管理器
         # 在拖拽期间原生强制等比缩放；没有 pyobjc 或非 cocoa 平台
         # （offscreen 测试平台的 winId 不是真实 NSView，不能强转）时退回
@@ -81,8 +84,25 @@ class MainWindow(QtWidgets.QMainWindow):
         #    其余 resize 一律视为用户拖拽；
         # 2) 实时拖拽期间事件循环处于 tracking 模式，QTimer 不触发，
         #    缩放处理必须在 resizeEvent 里直接做。
-        if self._aspect_fixing or self._programmatic or self._suppress_drag:
+        if self._aspect_fixing or self._programmatic:
             return
+        if sys.platform != "darwin":
+            # Windows/Linux 的原生拖拽会经过 Qt，按左键判定；否则最大化、
+            # Aero Snap 贴边、跨屏 DPI 变化等 resize 会被误当成拖拽，
+            # 比例被强改、格子尺寸被改大。
+            if self.isMaximized() or self.isFullScreen():
+                return
+            if not (QApplication.mouseButtons() & Qt.MouseButton.LeftButton):
+                # 原生边框拖拽在部分 Windows 组合下不上报按键状态，
+                # 再按「连续小步变化」兜底：最大化/贴边/换屏是一次跳变，
+                # 真实拖拽每帧只有几个像素。
+                old = event.oldSize()
+                if not old.isValid():
+                    return
+                if (abs(self.width() - old.width()) > max(48, old.width() // 3)
+                        or abs(self.height() - old.height()) > max(
+                            48, old.height() // 3)):
+                    return
         if not self.flag_drag_border:
             self.flag_drag_border = True
             self._drag_aspect = self.width() / max(1, self.height())
@@ -97,6 +117,32 @@ class MainWindow(QtWidgets.QMainWindow):
             self._drag_idle_timer.setSingleShot(True)
             self._drag_idle_timer.timeout.connect(self.__finish_drag)
         self._drag_idle_timer.start(300)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        # windowHandle() 只有在 show 之后才存在，此时才能接屏幕切换信号
+        if not self._screen_hooked:
+            handle = self.windowHandle()
+            if handle is not None:
+                handle.screenChanged.connect(self._on_screen_changed)
+                self._screen_hooked = True
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        # 同一块屏上改显示缩放时不会触发 screenChanged，只有这个事件
+        if event.type() == QtCore.QEvent.Type.DevicePixelRatioChange:
+            self._emit_dpr_changed()
+
+    def _on_screen_changed(self, screen):
+        self._emit_dpr_changed()
+
+    def _emit_dpr_changed(self):
+        # 界面图元按创建时的 DPR 栅格化，比例真的变化时才重出图
+        dpr = self.devicePixelRatioF()
+        if dpr == self._last_dpr:
+            return
+        self._last_dpr = dpr
+        self.dprChanged.emit()
 
     def __finish_drag(self):
         if self._drag_idle_timer is not None:

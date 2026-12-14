@@ -109,11 +109,28 @@ def test_get_pointer_path_win32_uses_appdata(paths):
     assert p == Path(os.environ["APPDATA"]) / app_paths._POINTER_FILENAME
 
 
-def test_get_pointer_path_non_win32_uses_home(paths, monkeypatch):
-    monkeypatch.setattr(sys, "platform", _NON_WIN32_PLATFORM)
+def test_get_pointer_path_darwin_uses_home_library(paths, monkeypatch):
+    monkeypatch.setattr(sys, "platform", "darwin")
     p = app_paths._get_pointer_path()
     assert p == (paths.tmp_path / "fakehome" / "Library" / "Application Support" /
                  "Metasweeper" / app_paths._POINTER_FILENAME)
+
+
+def test_get_pointer_path_linux_uses_xdg_config_home(paths, monkeypatch):
+    # 非 Windows 不再一律套 macOS 路径；Linux 遵循 XDG 规范
+    monkeypatch.setattr(sys, "platform", _NON_WIN32_PLATFORM)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(paths.tmp_path / "xdg"))
+    p = app_paths._get_pointer_path()
+    assert p == (paths.tmp_path / "xdg" / "Metasweeper" /
+                 app_paths._POINTER_FILENAME)
+
+
+def test_get_pointer_path_linux_falls_back_to_dot_config(paths, monkeypatch):
+    monkeypatch.setattr(sys, "platform", _NON_WIN32_PLATFORM)
+    monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
+    p = app_paths._get_pointer_path()
+    assert p == (paths.tmp_path / "fakehome" / ".config" / "Metasweeper" /
+                 app_paths._POINTER_FILENAME)
 
 
 def test_write_pointer_file_success(paths, monkeypatch):

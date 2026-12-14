@@ -13,10 +13,10 @@ import argparse
 import mainWindowGUI as mainWindowGUI
 import mineSweeperGUI as mineSweeperGUI
 import ms_toollib as ms
-from pathlib import Path
 from typing import cast
 from utils.app_logger import logger
-from app.startup_platform import on_new_connection, configure_capture_guard
+from app.startup_platform import (
+    on_new_connection, configure_capture_guard, enter_bundle_dir)
 from app.cli_check import cli_check_file
 from app.plugin_process import start_plugin_process, cleanup_plugin_process
 from app.plugin_commands import register_plugin_commands
@@ -33,9 +33,11 @@ from config.constants import GAME_EVENT_STATE_MAP
 
 os.environ["QT_FONT_DPI"] = "96"
 
-# 打包模式下，把工作目录切到资源目录，保证相对路径（media/ 等）可用
-if getattr(sys, "frozen", False):
-    os.chdir(str(Path(__file__).resolve().parent))
+# 打包模式下（仅 macOS 的 .app 包内资源按相对路径组织），把工作目录切到
+# 资源目录，保证相对路径可用。Windows 打包产物用 PyInstaller onedir，
+# 资源统一经 resource_path()（sys._MEIPASS）解析，不能改工作目录，
+# 否则 -c 等命令行相对路径会解析到 _internal 下。
+enter_bundle_dir(__file__)
 
 
 if __name__ == "__main__":

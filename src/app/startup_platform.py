@@ -1,7 +1,9 @@
 """平台相关的启动辅助功能。"""
 
 import ctypes
+import os
 import sys
+from pathlib import Path
 
 from PySide6.QtNetwork import QLocalSocket
 from PySide6.QtWidgets import QApplication
@@ -9,6 +11,18 @@ from PySide6.QtWidgets import QApplication
 import mainWindowGUI
 from utils.app_logger import logger
 from utils.capture_guard import macos_capture_guard
+
+
+def enter_bundle_dir(main_file: str) -> None:
+    """打包模式下把工作目录切到资源目录（仅 macOS 需要）。
+
+    macOS 的 .app 依赖「当前工作目录 = 资源目录」来解析相对路径；
+    Windows 的 PyInstaller onedir 资源统一由 sys._MEIPASS 解析，
+    若同样 chdir 到 _internal，会让 -c 等命令行相对路径解析到 _internal。
+    """
+    if not getattr(sys, "frozen", False) or sys.platform != "darwin":
+        return
+    os.chdir(str(Path(main_file).resolve().parent))
 
 
 def on_new_connection(local_server):

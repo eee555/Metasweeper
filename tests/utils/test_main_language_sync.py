@@ -37,6 +37,7 @@ def test_main_seeds_language_and_registers_handlers_before_spawning_manager(monk
         "app.startup_platform": SimpleNamespace(
             on_new_connection=lambda *args: None,
             configure_capture_guard=lambda value: None,
+            enter_bundle_dir=lambda value: None,
         ),
         "app.cli_check": SimpleNamespace(cli_check_file=lambda value: 0),
         "app.plugin_process": SimpleNamespace(

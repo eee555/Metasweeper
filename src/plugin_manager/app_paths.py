@@ -68,8 +68,12 @@ def _get_pointer_path() -> Path:
     """应用数据目录下的 .metasweeper 指针文件路径"""
     if sys.platform == "win32":
         base = Path(os.environ["APPDATA"])
-    else:
+    elif sys.platform == "darwin":
         base = Path.home() / "Library" / "Application Support" / "Metasweeper"
+    else:
+        # Linux 等：遵循 XDG 规范，不能套用 macOS 的路径
+        base = Path(os.environ.get(
+            "XDG_CONFIG_HOME") or Path.home() / ".config") / "Metasweeper"
     return base / _POINTER_FILENAME
 
 
