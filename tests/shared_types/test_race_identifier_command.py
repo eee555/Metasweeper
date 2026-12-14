@@ -30,7 +30,7 @@ def host(tmp_path, monkeypatch):
         race_identifier="old-race", game_setting=settings,
         game_state="ready", _allowed_controls=set(),
         label=SimpleNamespace(ms_board=board),
-        score_board_manager=SimpleNamespace(with_namespace=Mock(), show=Mock()),
+        score_board_manager=SimpleNamespace(show=Mock()),
         gameRestart=Mock(),
     )
     handlers = {}
@@ -62,8 +62,7 @@ def test_command_roundtrip_and_host_persists_identifier(host, identifier, expect
     reloaded = IniConfig(ui.game_setting.file_path)
     assert reloaded.value("DEFAULT/race_identifier") == expected
     assert reloaded.value("DEFAULT/player_identifier") == "unchanged-player"
-    ui.score_board_manager.with_namespace.assert_called_once_with(
-        {"race_identifier": expected})
+    # 计数器变量由 gui 侧取值表按需拉取，不再整包注入
     ui.score_board_manager.show.assert_called_once_with(ui.label.ms_board, index_type=1)
     assert ui.label.ms_board.race_identifier == "old-board-race"
     assert ui.label.ms_board.raw_data == b"saved"
@@ -88,7 +87,6 @@ def test_rejects_changes_outside_ready_without_side_effects(host, state):
     assert ui.race_identifier == "old-race" and ui.game_state == state
     assert ui.game_setting.file_path.read_bytes() == before
     assert ui.game_setting.value("DEFAULT/race_identifier") == "old-race"
-    ui.score_board_manager.with_namespace.assert_not_called()
     ui.score_board_manager.show.assert_not_called()
     ui.gameRestart.assert_not_called()
 
@@ -110,7 +108,6 @@ def test_invalid_identifier_is_rejected_on_wire_and_in_process(host, identifier)
     assert not response.success and "字符串" in response.error
     assert ui.race_identifier == "old-race"
     assert ui.game_setting.file_path.read_bytes() == before
-    ui.score_board_manager.with_namespace.assert_not_called()
 
 
 def test_persistence_failure_does_not_change_runtime_or_cached_setting(host, monkeypatch):
@@ -129,7 +126,6 @@ def test_persistence_failure_does_not_change_runtime_or_cached_setting(host, mon
     assert ui.race_identifier == "old-race"
     assert ui.game_setting.value("DEFAULT/race_identifier") == "old-race"
     assert ui.game_setting.file_path.read_bytes() == before
-    ui.score_board_manager.with_namespace.assert_not_called()
     ui.score_board_manager.show.assert_not_called()
 
 

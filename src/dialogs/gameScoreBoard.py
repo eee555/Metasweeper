@@ -1,8 +1,8 @@
 # 左侧计时器
-import utils
 from ui.ui_score_board import Ui_Form
 from ui.uiComponents import RoundQWidget
-from utils.safe_eval import safe_eval
+from utils.safe_eval import VariableNotReady, referenced_names, safe_eval
+from utils.app_logger import logger
 from config.constants import BOARD_READY, BOARD_PLAYING, BOARD_WIN, BOARD_LOSS, MAX_PIX_SIZE
 from config.key_bindings import wheel_modifier
 from PySide6 import QtWidgets
@@ -11,6 +11,93 @@ from PySide6.QtGui import QBrush, QColor, QPixmap, QShortcut, QTransform
 from PySide6 import QtCore, QtGui
 from utils.path_utils import resource_path
 from utils.helpers import place_detached_panel
+
+
+# 只有结算后（index_type >= 2）才有值的指标；其余名字在游戏中随时可取。
+# mine_num / optimal_clicks 也放在这里：避免游戏中每次刷新都去算 optimal_clicks。
+DEFERRED_NAMES = frozenset({
+    "rtime", "etime", "bbbv", "bbbv_s", "zini", "hzini", "bbbv_solved",
+    "op", "isl", "stnb", "ioe", "thrp", "corr", "ce", "ce_s", "rce",
+    "lce", "dce", "rqp", "qg", "pluck", "mine_num", "optimal_clicks",
+})
+
+
+def get_optimal_clicks_or_skip(board):
+    """已结算局面的 optimal clicks；只有 16×30-99 及以下尺寸才计算，超出返回 '--'。"""
+    if board.row > 16 or board.column > 30 or board.mine_num > 99:
+        return '--'
+    try:
+        return board.optimal_clicks
+    except Exception:
+        return '--'
+
+
+def evaluate_row(expression, namespace):
+    '''求值一行公式，返回 (显示文案, 是否永久错误)。
+
+    变量暂时没有值（VariableNotReady）只显示 '--'，不算错误：
+    等数据齐了这一行会自己恢复，不会像旧实现那样被永久打成 error。
+    '''
+    try:
+        return str(safe_eval(expression, namespace)), False
+    except VariableNotReady:
+        return '--', False
+    except Exception:
+        return 'error', True
+
+
+class ScoreBoardNamespace:
+    """计数器的选择性命名空间：只取公式真正引用到的变量。
+
+    自由变量由 `safe_eval.referenced_names` 静态收集（含 f-string 里的替换域），
+    取值函数由 GUI 注册成「名字 -> f(board)」。一屏公式用不到的重指标
+    （pluck、optimal_clicks 等）连 getter 都不会被调用。
+    """
+
+    def __init__(self, deferred_names=DEFERRED_NAMES):
+        self.values = {}
+        self.providers = {}
+        self.deferred_names = frozenset(deferred_names)
+        self.required_names = frozenset()
+
+    @staticmethod
+    def collect(expressions):
+        """收集一批表达式引用到的名字；语法不合法的行直接跳过。"""
+        names = set()
+        for expression in expressions:
+            try:
+                names |= referenced_names(expression)
+            except Exception:
+                continue
+        return frozenset(names)
+
+    def set_providers(self, providers):
+        """注册「名字 -> f(board)」。必须在 refresh 之前完成。"""
+        self.providers = dict(providers)
+
+    def set_expressions(self, expressions):
+        """公式集变化（初始化、编辑、增删行）时重算并集。"""
+        self.required_names = self.collect(expressions)
+
+    def refresh(self, board, index_type):
+        """按需刷新：只构造 required_names 里、当前 index_type 可用的键。"""
+        for name in self.required_names:
+            if index_type < 2 and name in self.deferred_names:
+                continue
+            provider = self.providers.get(name)
+            if provider is None:
+                continue
+            try:
+                self.values[name] = provider(board)
+            except Exception:
+                # 取值失败等同「暂时没有」，求值时表现为 VariableNotReady
+                continue
+        return self.values
+
+    def unknown_names(self, expressions=None):
+        """公式引用了、但没人提供取值函数的名字（保存时提示用）。"""
+        names = self.collect(expressions if expressions is not None else ())
+        return sorted(names - set(self.providers))
 
 
 class ScoreBoardWidget(RoundQWidget):
@@ -299,14 +386,15 @@ class gameScoreBoardManager():
                    "cell4", "cell5", "cell6", "cell7", "cell8", "fps", "etime",
                    "stnb", "rqp", "qg", "ioe", "thrp", "corr", "ce",
                    "ce_s", "bbbv_solved", "bbbv_s", "op_solved", "isl_solved",
-                   "pluck", "zini", "hzini"]
+                   "pluck", "zini", "hzini", "optimal_clicks"]
 
     # is_visible = False
     # 5、错误的表达式，一旦算出报错，永远不再算，显示error
     def __init__(self, score_board_setting, game_setting, pix_size, parent):
         # 从文件中读取指标并设置
         # self.ms_board = None
-        self.namespace = {}
+        self.namespace_provider = ScoreBoardNamespace(DEFERRED_NAMES)
+        self.namespace = self.namespace_provider.values
         self.scoreboard_pixsize = game_setting.value(
             "DEFAULT/scoreboard_pixsize", pix_size, int)
         self.scoreboard_pixsize = max(ui_Form.MIN_PIX, min(
@@ -325,7 +413,7 @@ class gameScoreBoardManager():
             ("Est RTime", "f'{etime:.3f}'"),
             ("3BV", "f'{bbbv_solved}/{bbbv}'"),
             ("3BV/s", "f'{bbbv_s:.3f}'"),
-            ("ZiNi", "f'{zini}@{zini/max(etime,1e-6):.3f}'"),
+            ("OC", "'--' if row>16 or column>30 or mine_num>99 else optimal_clicks"),
             ("Ops", "op"),
             ("Isls", "isl"),
             ("Left", "f'{left}@{left_s:.3f}'"),
@@ -374,19 +462,24 @@ class gameScoreBoardManager():
                     break
             else:
                 self.score_board_items_type.append(1)
+        # 公式变了，重新收集自由变量并集：命名空间只取这些名字
+        self.namespace_provider.set_expressions(
+            [expression for _, expression in self.score_board_items])
 
-    def with_namespace(self, namespace: dict):
-        '''
-        给计数器添加变量和值。非覆盖，而是可以叠加。
-        '''
-        if "mode" in namespace:
-            self._game_mode_code: int = namespace["mode"]
-            namespace["mode"] = utils.trans_game_mode(namespace["mode"])
-        self.namespace.update(namespace)
-        # race_designator, mode .etc
-        # self.ms_board = ms.BaseVideo(board, pix_size)
-        # self.initialized = True
-        ...
+    def set_variable_providers(self, providers: dict):
+        '''注册「变量名 -> f(board)」取值表。取名只发生在被公式引用时。'''
+        self.namespace_provider.set_providers(providers)
+        self.namespace_provider.set_expressions(
+            [expression for _, expression in self.score_board_items])
+
+    def warn_unknown_names(self, expression):
+        '''公式里出现了没有取值函数的名字时记一笔，避免只能在运行时才发现。'''
+        unknown = self.namespace_provider.unknown_names([expression])
+        if unknown:
+            logger.warning(
+                "计数器公式引用了未知变量，将显示 '--'：%s | %s",
+                ", ".join(unknown), expression)
+        return unknown
 
     def reset(self):
         # 清零到默认
@@ -401,15 +494,10 @@ class gameScoreBoardManager():
             _type = self.score_board_items_type[idx]
             expression = self.score_board_items[idx][1]
             if _type <= index_type:
-                # print(expression)
-                try:
-                    expression_result = safe_eval(expression, self.namespace)
-                except Exception:
+                text, fatal = evaluate_row(expression, self.namespace)
+                if fatal:
                     self.score_board_items_type[idx] = 5
-                    index_value.append('error')
-                else:
-                    index_value.append(str(expression_result))
-                ...
+                index_value.append(text)
             elif _type == 5:
                 index_value.append('error')
             else:
@@ -440,49 +528,8 @@ class gameScoreBoardManager():
             self.reshow(self.ms_board)
 
     def update_namespace(self, ms_board, index_type):
-        # 全部更新，以后优化方向就是部分更新, index_type现在没用
-        self.namespace.update({
-            "time": ms_board.time,
-            "left": ms_board.left,
-            "right": ms_board.right,
-            "double": ms_board.double,
-            "cl": ms_board.cl,
-            "left_s": ms_board.left_s,
-            "right_s": ms_board.right_s,
-            "double_s": ms_board.double_s,
-            "cl_s": ms_board.cl_s,
-            "path": ms_board.path,
-            "flag": ms_board.flag,
-            "flag_s": ms_board.flag_s,
-        })
-        if index_type >= 2:
-            self.namespace.update({
-                "rtime": ms_board.rtime,
-                "etime": ms_board.etime,
-                "bbbv": ms_board.bbbv,
-                "bbbv_s": ms_board.bbbv_s,
-                "zini": ms_board.zini,
-                "hzini": ms_board.hzini,
-                "bbbv_solved": ms_board.bbbv_solved,
-                "op": ms_board.op,
-                "isl": ms_board.isl,
-                "stnb": ms_board.stnb,
-                "ioe": ms_board.ioe,
-                "thrp": ms_board.thrp,
-                "corr": ms_board.corr,
-                "ce": ms_board.ce,
-                "ce_s": ms_board.ce_s,
-                "rce": ms_board.rce,
-                "lce": ms_board.lce,
-                "dce": ms_board.dce,
-                "rqp": ms_board.rqp,
-                "qg": ms_board.qg,
-                "pluck": ms_board.pluck,
-            })
-        # if index_type >= 3:
-        #     self.namespace.update({
-        #         "pluck": ms_board.pluck,
-        #         })
+        # 选择性更新：只取本屏公式引用到、且当前 index_type 可用的名字
+        self.namespace_provider.refresh(ms_board, index_type)
 
     def show(self, ms_board, index_type):
         # 刷新，指标数量不变。游戏过程中用。index_type是2
@@ -523,9 +570,7 @@ class gameScoreBoardManager():
     def retranslateUi(self, Form):
         self.ui.retranslateUi(Form)
         if hasattr(self, "ms_board"):
-            self.with_namespace({
-                "mode": self._game_mode_code,
-            })
+            # mode 由取值表实时翻译，这里只要重画一次
             self.show(self.ms_board, index_type=1)
 
     def __table_change(self, e):
@@ -573,6 +618,7 @@ class gameScoreBoardManager():
                 self.score_board_items[self.editing_row] = (
                     self.score_board_items[self.editing_row][0], new_formula)
                 self.update_score_board_items_type()
+                self.warn_unknown_names(new_formula)
             self.reshow(self.ms_board)
             self.editing_row = -1
             self.editing_column = -1

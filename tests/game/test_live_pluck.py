@@ -95,7 +95,10 @@ def test_scoreboard_uses_legacy_sync_property():
         def __getattr__(self, name):
             return 0.4 if name == 'pluck' else 0
 
-    manager = SimpleNamespace(namespace={})
+    provider = gameScoreBoard.ScoreBoardNamespace()
+    provider.set_providers({'pluck': lambda board: board.pluck})
+    provider.set_expressions(["f'{pluck:.3f}'"])
+    manager = SimpleNamespace(namespace_provider=provider, namespace=provider.values)
     gameScoreBoard.gameScoreBoardManager.update_namespace(manager, Board(), 2)
     assert manager.namespace['pluck'] == 0.4
 
@@ -111,9 +114,11 @@ def test_scoreboard_uses_finished_result_without_sync_calculation():
         def __getattr__(self, name):
             return 0
 
-    board = Board()
-    manager = SimpleNamespace(namespace={})
-    wrapped = live_pluck._FinishedScoreBoard(board, 0.5)
+    wrapped = live_pluck._FinishedScoreBoard(Board(), 0.5, '--')
+    provider = gameScoreBoard.ScoreBoardNamespace()
+    provider.set_providers({'pluck': lambda board: board.pluck})
+    provider.set_expressions(['pluck'])
+    manager = SimpleNamespace(namespace_provider=provider, namespace=provider.values)
     gameScoreBoard.gameScoreBoardManager.update_namespace(manager, wrapped, 2)
     gameScoreBoard.gameScoreBoardManager.update_namespace(manager, wrapped, 2)
     assert manager.namespace['pluck'] == 0.5
@@ -143,6 +148,9 @@ def test_start_and_restart_enable_live_pluck_after_reset(method):
 def test_finished_view_uses_waited_result():
     class Board:
         game_board_state = 3
+        row = 2
+        column = 2
+        mine_num = 1
 
         @property
         def pluck(self):
@@ -153,7 +161,7 @@ def test_finished_view_uses_waited_result():
     noop = lambda *args, **kwargs: None
     gui = SimpleNamespace(
         label=SimpleNamespace(ms_board=board, update=noop), end_then_flag=False,
-        _finished_score_board=live_pluck._FinishedScoreBoard(board, 0.75),
+        _finished_score_board=live_pluck._FinishedScoreBoard(board, 0.75, '--'),
         timeCount=noop, is_official=lambda: True, is_fair=lambda: True,
         score_board_manager=SimpleNamespace(with_namespace=noop,
                                             show=lambda b, **kw: displayed.append(b.pluck)),

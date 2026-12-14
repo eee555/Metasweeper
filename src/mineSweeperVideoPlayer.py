@@ -5,7 +5,9 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QProgressDialog, QWidget
 from dialogs import gameDefinedParameter
 from dialogs import videoControl
+from dialogs.gameScoreBoard import get_optimal_clicks_or_skip
 import ms_toollib as ms
+import utils
 from config.constants import DISPLAY, FACE_SMILE, FACE_CLICK
 from shared_types.enums import MouseState
 from mineSweeperGUIEvent import MineSweeperGUIEvent
@@ -17,6 +19,21 @@ _translate = QCoreApplication.translate
 
 
 class MineSweeperVideoPlayer(MineSweeperGUIEvent):
+    def scoreboard_variable_providers(self) -> dict:
+        '''计数器变量名 -> f(board)：录像的值直接读录像对象，按需取。'''
+        providers = super().scoreboard_variable_providers()
+        providers.update({
+            "mode": lambda board: utils.trans_game_mode(board.mode),
+            "is_official": lambda board: board.is_official,
+            "is_fair": lambda board: board.is_fair,
+            "row": lambda board: board.row,
+            "column": lambda board: board.column,
+            "minenum": lambda board: board.mine_num,
+            "mine_num": lambda board: board.mine_num,
+            "optimal_clicks": lambda board: get_optimal_clicks_or_skip(board),
+        })
+        return providers
+
     def __init__(self, MainWindow: MainWindow, args):
         super(MineSweeperVideoPlayer, self).__init__(MainWindow, args)
         self.ui_video_control = videoControl.ui_Form(self.game_setting,
@@ -276,14 +293,7 @@ class MineSweeperVideoPlayer(MineSweeperGUIEvent):
         #     self.score_board_manager.with_namespace({
         #         "checksum_ok": False,
         #     })
-        self.score_board_manager.with_namespace({
-            "is_official": video.is_official,
-            "is_fair": video.is_fair,
-            "mode": video.mode,
-            "row": video.row,
-            "column": video.column,
-            "minenum": video.mine_num,
-        })
+        # 计数器变量改由 scoreboard_variable_providers 按需提供，这里不再整包塞值
         # 调整窗口
         if (video.row, video.column) != (self.row, self.column):
             self.set_board_params(video.row, video.column, video.mine_num)

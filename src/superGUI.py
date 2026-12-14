@@ -37,6 +37,22 @@ version = f"元{APP_VERSION}"
 STATS_DAT_KEY = bytes([173, 239, 218, 129, 84, 35, 95, 237,
                       23, 47, 166, 30, 121, 187, 124, 187])  # 16字节 AES-128 key
 
+# 计数器里直接从当前局面上读同名属性的指标。gui 侧只需补上「不是局面属性」的那些名字。
+BOARD_METRIC_NAMES = (
+    "time", "left", "right", "double", "cl", "left_s", "right_s", "double_s",
+    "cl_s", "path", "flag", "flag_s",
+    "rtime", "etime", "bbbv", "bbbv_s", "zini", "hzini", "bbbv_solved",
+    "op", "isl", "stnb", "ioe", "thrp", "corr", "ce", "ce_s", "rce", "lce",
+    "dce", "rqp", "qg", "pluck",
+)
+
+
+def board_attribute_getter(name):
+    """名字 -> f(board)：直接读局面上同名的属性。"""
+    def read(board):
+        return getattr(board, name)
+    return read
+
 
 class IniConfig:
     def __init__(self, file_path):
@@ -204,6 +220,7 @@ class Ui_MainWindow(Ui_MainWindow):
         # 设置全局路径，需要读写权限
         # WindowsPath('f:/path/solvable-minesweeper/src/main.py')
         r_path = Path(args[0])
+        bootstrap_report = None
         if sys.platform == 'darwin':
             # macOS：可写数据统一放 ~/Library/Application Support，
             # 避免写入 .app 包内破坏代码签名封印
@@ -223,38 +240,29 @@ class Ui_MainWindow(Ui_MainWindow):
             # macOS 不区分设置目录与数据目录，保持既有布局
             self.data_path = self.setting_path
         else:
-            # 设置目录由安装规则决定，数据目录默认等于它、可配置（详见 app/data_paths.py）
-            self.setting_path = data_paths.resolve_setting_dir(r_path)
-            self.setting_path.mkdir(parents=True, exist_ok=True)
-            self.data_path = data_paths.resolve_data_dir(self.setting_path)
-            self.data_path.mkdir(parents=True, exist_ok=True)
+            # 设置目录按写权限判定（详见 app/data_paths.py）：exe 同级可写走绿色模式，
+            # 否则落到 %LOCALAPPDATA%\Metasweeper 并按需迁入 %APPDATA% 的旧配置
+            bootstrap_report = data_paths.bootstrap(r_path)
+            self.setting_path = bootstrap_report.setting_dir
+            self.data_path = bootstrap_report.data_dir
         # r_path是打包后_internal外面那一层，和exe同一级
         self.r_path = r_path
         logger.info("设置目录：{}；数据目录：{}", self.setting_path, self.data_path)
-
-        # 旧数据迁移：设置目录还没有迁移标记时执行一次
-        self._migration_pending = False
-        self._migration_sources: List[Path] = []
-        self._migration_report = None
-        if sys.platform != 'darwin' and data_paths.needs_migration(self.setting_path):
-            self._migration_pending = True
-            self._migration_sources = data_paths.legacy_data_dirs(
-                r_path.parent, self.setting_path)
-            self._migration_report = data_paths.migrate_settings(
-                self.setting_path, self._migration_sources)
-            _payload_report = data_paths.migrate_payload(
-                self.data_path, self._migration_sources)
-            if _payload_report.errors:
-                logger.warning("数据迁移有 {} 个错误：{}",
-                               len(_payload_report.errors),
-                               _payload_report.errors[:3])
+        if bootstrap_report is not None:
+            logger.info("配置模式：{}；本次迁入：{}；补入录像：{} 个",
+                        bootstrap_report.mode,
+                        bootstrap_report.migrated_files() or "无",
+                        bootstrap_report.replay_count)
+            if bootstrap_report.errors:
+                logger.warning("配置解析有 {} 个错误：{}",
+                               len(bootstrap_report.errors),
+                               bootstrap_report.errors[:3])
 
         # 记录了全局游戏设置
         game_setting_path = str(self.setting_path / 'gameSetting.ini')
         self.game_setting = IniConfig(game_setting_path)
         # 录像目录、统计记录与插件数据都在数据目录下
         self._refresh_storage_paths()
-        self._finish_data_migration()
         # 个人记录，用来弹窗
         record_path = str(self.setting_path / 'record.ini')
         self.record_setting = IniConfig(record_path)
@@ -319,6 +327,9 @@ class Ui_MainWindow(Ui_MainWindow):
         self.score_board_manager = gameScoreBoardManager(self.score_board_setting,
                                                          self.game_setting,
                                                          self.pixSize, MainWindow)
+        # 计数器变量名 -> 取值函数；只有被公式引用到的名字才会被真正调用
+        self.score_board_manager.set_variable_providers(
+            self.scoreboard_variable_providers())
         # self.score_board_manager.ui.QWidget.move(_scoreBoardTop, _scoreBoardLeft)
 
         self.label_2.leftRelease.connect(self.gameRestart)
@@ -383,6 +394,10 @@ class Ui_MainWindow(Ui_MainWindow):
         QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
         self.minimumWindow()
+
+    def scoreboard_variable_providers(self) -> dict:
+        """计数器变量名 -> f(board)。子类在此基础上补「不是局面属性」的名字。"""
+        return {name: board_attribute_getter(name) for name in BOARD_METRIC_NAMES}
 
     def initMineArea(self):
 
@@ -907,27 +922,10 @@ class Ui_MainWindow(Ui_MainWindow):
                 logger.warning("数据目录迁移有 {} 个错误，保持原目录", len(report.errors))
                 return False, ("迁移失败，仍使用原数据目录：\n"
                                + "\n".join(report.errors[:5]))
-        else:
-            report = data_paths.MigrationReport(data_dir=new_dir, skipped=True)
-        data_paths.write_migration_marker(new_dir, report)
         if data_paths.same_path(new_dir, self.setting_path):
             data_paths.clear_data_dir_pointer(self.setting_path)
         elif not data_paths.write_data_dir_pointer(self.setting_path, new_dir):
             return False, "无法写入数据目录指针，仍使用原数据目录。"
         logger.info("数据目录已切换到 {}（重启后生效）", new_dir)
         return True, str(new_dir)
-
-    def _finish_data_migration(self) -> None:
-        """启动迁移只做一次：写入标记，避免重复复制。"""
-        if not self._migration_pending:
-            return
-        report = self._migration_report or data_paths.MigrationReport(
-            data_dir=self.setting_path)
-        report.sources = list(self._migration_sources)
-        data_paths.write_migration_marker(self.setting_path, report)
-        if report.sources or report.replay_count:
-            logger.info(
-                "数据迁移完成：来源 %s，复制录像 %s 个",
-                [str(path) for path in report.sources], report.replay_count)
-        self._migration_pending = False
 

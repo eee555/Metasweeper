@@ -183,7 +183,7 @@ def register_plugin_commands(bridge, ui):
                 request_id=cmd.request_id, success=False,
                 error=f"保存比赛标识失败: {exc}")
         ui.race_identifier = identifier
-        ui.score_board_manager.with_namespace({"race_identifier": identifier})
+        # 计数器变量由 gui 的取值表按需拉取，这里不用再注入
         ui.score_board_manager.show(ui.label.ms_board, index_type=1)
         return CommandResponse(request_id=cmd.request_id, success=True)
 

@@ -18,6 +18,7 @@ from utils.board_format import (copy_board_to_clipboard,
 import captureScreen
 import mine_num_bar
 from dialogs import gameRecordPop
+from dialogs.gameScoreBoard import get_optimal_clicks_or_skip
 from dialogs.CheckUpdateGui import CheckUpdateGui
 from network.githubApi import GitHub, SourceManager
 import utils
@@ -77,10 +78,11 @@ def wait_for_pluck(snapshot: Any) -> float:
 
 
 class _FinishedScoreBoard:
-    """计分板读取已完成的 pluck，其他指标仍来自原棋盘。"""
-    def __init__(self, board, pluck):
+    """计分板读取已完成的 pluck、optimal clicks，其他指标仍来自原棋盘。"""
+    def __init__(self, board, pluck, optimal_clicks):
         self._board = board
         self.pluck = pluck
+        self.optimal_clicks = optimal_clicks
 
     def __getattr__(self, name):
         return getattr(self._board, name)
@@ -111,6 +113,8 @@ def _enable_live_pluck(board):
 
 
 class MineSweeperGUI(MainWindowGUIImportExport):
+    # 结算后才把 is_official/is_fair/mine_num/optimal_clicks 从 '--' 换成实际值
+    _board_finalized = False
 
     def __init__(self, MainWindow: MainWindow, args):
         self.mainWindow = MainWindow
@@ -244,16 +248,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             self.action_OpenFile(openfile_name=args[1])
 
         self.trans_language()
-        self.score_board_manager.with_namespace({
-            "race_identifier": self.race_identifier,
-            "mode": self.gameMode,
-            "is_official": "--",
-            "is_fair": "--",
-            "row": self.row,
-            "column": self.column,
-            "minenum": self.minenum,
-            "max_block_len": 0,
-        })
         self.score_board_manager.reshow(self.label.ms_board, index_type=1)
         self.score_board_manager.visible()
 
@@ -409,14 +403,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
                         self.ui_video_control.pushButton_op.setChecked(False)
                         self.ui_video_control.pushButton_op.blockSignals(False)
                     self.set_country_flag()
-                    self.score_board_manager.with_namespace({
-                        "is_official": "--",
-                        "is_fair": "--",
-                        "mode": self.gameMode,
-                        "row": self.row,
-                        "column": self.column,
-                        "minenum": self.minenum,
-                    })
                     self.score_board_manager.show(
                         self.label.ms_board, index_type=1)
             case "study":
@@ -441,9 +427,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
 
     @row.setter
     def row(self, row):
-        self.score_board_manager.with_namespace({
-            "row": row,
-        })
         self._row = row
 
     @property
@@ -452,9 +435,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
 
     @column.setter
     def column(self, column):
-        self.score_board_manager.with_namespace({
-            "column": column,
-        })
         self._column = column
 
     @property
@@ -463,9 +443,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
 
     @minenum.setter
     def minenum(self, minenum):
-        self.score_board_manager.with_namespace({
-            "minenum": minenum,
-        })
         self._minenum = minenum
 
     # 生命周期函数，正式的游戏结束时调用。由游戏状态的变更触发，当且仅当由playing变为其他状态
@@ -490,7 +467,8 @@ class MineSweeperGUI(MainWindowGUIImportExport):
                     raise ValueError(f"live pluck 结果无效: {pluck}")
         except Exception as exc:
             raise RuntimeError(f"游戏结束时计算 pluck 失败: {exc}") from exc
-        self._finished_score_board = _FinishedScoreBoard(finished_board, pluck)
+        self._finished_score_board = _FinishedScoreBoard(
+            finished_board, pluck, get_optimal_clicks_or_skip(finished_board))
         event = GameFinishedEvent(
             game_state=GAME_STATE_ORDER.index(new_game_state),
             nf=self.label.ms_board.rce == 0,
@@ -600,9 +578,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         self.engine.layMine(i, j)
         if self.engine.use_pending_boards_flag:
             self.gameMode = self.engine.gameMode
-            self.score_board_manager.with_namespace({
-                "mode": self.gameMode,
-            })
             self.score_board_manager.show(
                 self.label.ms_board, index_type=1)
         # 把游戏模式告诉局面状态机，由它自行推衍无猜/可猜等模式
@@ -638,9 +613,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
     def ai(self, i, j):
         self._sync_engine()
         self.engine.ai(i, j)
-        self.score_board_manager.with_namespace({
-            "max_block_len": self.engine._max_block_len,
-        })
 
     def mineNumWheel(self, i):
         if self.game_state == 'ready':
@@ -748,6 +720,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             self.label.ms_board.mode = self.gameMode
         self.label_info.setText(self.player_identifier)
         self.game_state = 'ready'
+        self._board_finalized = False
         self.enable_screenshot()
 
         self.time_10ms = 0
@@ -782,9 +755,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         })
         # F3重开后，强无猜、弱无猜下雷数可能不一样
         self.minenum = sum(1 for row in board for cell in row if cell == -1)
-        self.score_board_manager.with_namespace({
-            "minenum": self.minenum,
-        })
         self.score_board_manager.show(self.label.ms_board, index_type=1)
         self.gameRestart()
 
@@ -798,16 +768,10 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         self.label.update()
         # 刷新计数器数值
         self.timeCount()
-        self.score_board_manager.with_namespace({
-            "is_official": self.is_official(),
-            "is_fair": self.is_fair(),
-            # "row": self.row,
-            # "column": self.column,
-            # "minenum": self.minenum,
-        })
-
         finished = getattr(self, '_finished_score_board', None)
         board = finished if finished is not None and finished._board is self.label.ms_board else self.label.ms_board
+        # 结算后 is_official/is_fair/mine_num/optimal_clicks 才从 '--' 变成实际值
+        self._board_finalized = True
         self.score_board_manager.show(board, index_type=2)
         self.enable_screenshot()
 
@@ -1244,12 +1208,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
                 [[0] * column for _ in range(row)], self.pixSize)
         _enable_live_pluck(self.label.ms_board)
         self.gameMode = self.predefinedBoardPara[k]['gamemode']
-        self.score_board_manager.with_namespace({
-            "mode": self.gameMode,
-            # "row": self.row,
-            # "column": self.column,
-            # "minenum": self.minenum,
-        })
         self.score_board_manager.show(self.label.ms_board, index_type=1)
         self.board_constraint = self.predefinedBoardPara[k]['board_constraint']
         self.attempt_times_limit = self.predefinedBoardPara[k]['attempt_times_limit']
@@ -1395,9 +1353,6 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             self.predefinedBoardPara[idx]['board_constraint'] = self.board_constraint
             self.predefinedBoardPara[idx]['gamemode'] = ui.gameMode
 
-            self.score_board_manager.with_namespace({
-                "mode": self.gameMode,
-            })
             self.score_board_manager.show(self.label.ms_board, index_type=1)
 
             if ui.plugins_enabled != self.plugins_enabled:
@@ -1637,6 +1592,30 @@ class MineSweeperGUI(MainWindowGUIImportExport):
                 self.label.paintProbability = False
                 self.label_info.setText(self.player_identifier)
                 self.label.update()
+
+    def scoreboard_variable_providers(self) -> dict:
+        '''计数器变量名 -> f(board)：按需取值，没被公式引用的名字一次都不取。'''
+        def optional(getter):
+            # 结算前保持占位 '--'，与旧的注入时序一致
+            def read(board):
+                return getter() if self._board_finalized else '--'
+            return read
+
+        providers = super().scoreboard_variable_providers()
+        providers.update({
+            "mode": lambda board: utils.trans_game_mode(self.gameMode),
+            "race_identifier": lambda board: self.race_identifier,
+            "is_official": optional(self.is_official),
+            "is_fair": optional(self.is_fair),
+            "checksum_ok": lambda board: self.checksum_module_ok(),
+            "row": lambda board: self.row,
+            "column": lambda board: self.column,
+            "minenum": lambda board: self.minenum,
+            "max_block_len": lambda board: getattr(self.engine, "_max_block_len", 0),
+            "mine_num": lambda board: board.mine_num,
+            "optimal_clicks": lambda board: get_optimal_clicks_or_skip(board),
+        })
+        return providers
 
     def is_official(self) -> bool:
         if not self.is_fair():

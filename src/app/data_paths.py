@@ -1,48 +1,60 @@
 """设置目录、数据目录与录像/统计文件的路径决策。
 
-设置目录（不可配置，由安装规则决定，目录名不含版本号）：
-1. exe 位于系统盘 → ``%LOCALAPPDATA%\\Metasweeper``；
-2. exe 位于非系统盘且 exe 同级可写 → exe 同级（绿色软件形态）；
-3. 否则 → ``%LOCALAPPDATA%\\Metasweeper``。
+设置目录按“exe 同级是否可写”决定，不看盘符，也不假设管理员权限：
+
+1. exe 同级可写且已有配置文件（见 ``has_config_files``）→ 绿色模式，就地沿用，
+   不迁入任何旧文件；
+2. exe 同级可写但没有配置文件 → 绿色模式，就地新建；
+3. exe 同级不可写（典型：装在 Program Files 且非管理员运行）→ 设置目录固定为
+   ``%LOCALAPPDATA%\\Metasweeper``：``%APPDATA%\\Metasweeper<版本号>`` 里有旧配置
+   就迁入，没有就新建；
+4. 程序文件目录（exe 同级）永不写入，除非命中第 1、2 条的可写情形。
+
+“可写”一律实测（``is_dir_writable``：建目录 → 写临时文件 → 删除），不读盘符、
+不查权限位。迁移源只保留 ``%APPDATA%\\Metasweeper<版本号>``。
 
 数据目录（可配置，默认等于设置目录）统一存放 ``replay/``、``stats.dat``、
 ``data/``、onnx 模型等可变内容。它的位置记在 ``<设置目录>/location.ini``，
-指针永远能在设置目录里找到，不会因为数据目录自己挪走而丢失。
+指针永远能在设置目录里找到，不会因为数据目录自己挪走而丢失。绿色模式下数据
+目录默认就是 exe 同级；录像目录恒为数据目录下的 ``replay``。
+
+单个配置文件的判定（``bootstrap``）只以“目标位置是否已有该文件”为依据：
+目标已有 → 直接使用；目标没有 → 从旧位置迁入；两处都没有 → 新建。
+整个流程幂等，不使用任何“已迁移”标记文件。
 
 macOS 的可写目录仍由 superGUI 的既有分支决定，本模块不改变其行为。
 """
 from __future__ import annotations
 
-import json
 import os
 import shutil
 import sys
 import tempfile
 from dataclasses import dataclass, field
-from datetime import datetime
 from pathlib import Path
 
 from utils.app_logger import logger
 
 APP_DIR_NAME = "Metasweeper"
-MIGRATION_MARKER = ".migrated"
 LOCATION_FILE_NAME = "location.ini"
 SETTING_FILES = ("gameSetting.ini", "record.ini", "scoreBoardSetting.ini")
 STATS_FILE = "stats.dat"
 REPLAY_DIR_NAME = "replay"
 DATA_DIR_NAME = "data"
 ONNX_SUFFIX = ".onnx"
+# “已有配置文件”算这几个：三个设置 ini + 统计库 + 数据目录指针。
+# replay/、data/ 是数据不是配置，不作为“已有配置”的证据（见 has_config_files）。
+CONFIG_FILE_NAMES = (*SETTING_FILES, STATS_FILE, LOCATION_FILE_NAME)
 
 
 # ── 基础工具 ──────────────────────────────────────────
 
-def _drive_of(path: Path) -> str:
-    drive = Path(path).drive
-    return drive.rstrip("\\/").upper()
-
-
-def system_drive() -> str:
-    return (os.environ.get("SystemDrive") or "C:").rstrip("\\/").upper()
+def _path_key(path: Path) -> str:
+    """用于比较/去重的规范化绝对路径。"""
+    try:
+        return os.path.normcase(str(Path(path).resolve()))
+    except OSError:
+        return os.path.normcase(str(path))
 
 
 def local_appdata_dir() -> Path:
@@ -68,26 +80,20 @@ def is_dir_writable(directory: Path) -> bool:
 
 
 def same_path(a: Path, b: Path) -> bool:
-    try:
-        return os.path.normcase(str(Path(a).resolve())) == os.path.normcase(
-            str(Path(b).resolve()))
-    except OSError:
-        return os.path.normcase(str(a)) == os.path.normcase(str(b))
+    return _path_key(a) == _path_key(b)
 
 
-# ── 设置目录（固定，不可配置） ────────────────────────
+# ── 设置目录（按写权限判定） ──────────────────────────
 
-def resolve_setting_dir(exe_path: Path) -> Path:
-    """按安装位置给出设置目录（与启动权限无关）。"""
-    exe_dir = Path(exe_path).parent
-    fallback = local_appdata_dir() / APP_DIR_NAME
-    if sys.platform != "win32":
-        return exe_dir if is_dir_writable(exe_dir) else fallback
-    if _drive_of(exe_dir) == system_drive():
-        return fallback
-    if is_dir_writable(exe_dir):
-        return exe_dir
-    return fallback
+def has_config_files(directory: Path) -> bool:
+    """目录里是否已有任一配置文件（绿色模式的判定依据）。
+
+    算数的是 ``CONFIG_FILE_NAMES``：gameSetting.ini / record.ini /
+    scoreBoardSetting.ini / stats.dat / location.ini 中任一存在即算“有配置”。
+    ``replay/``、``data/`` 只是数据目录内容，不作为已有配置的证据。
+    """
+    directory = Path(directory)
+    return any((directory / name).is_file() for name in CONFIG_FILE_NAMES)
 
 
 # ── 数据目录指针（存放在设置目录内） ──────────────────
@@ -157,10 +163,56 @@ def replay_dir(data_dir: Path) -> Path:
     return Path(data_dir) / REPLAY_DIR_NAME
 
 
-# ── 旧数据发现与迁移 ──────────────────────────────────
+# ── 旧数据发现与逐个文件的配置判定 ────────────────────
+
+KEEP = "keep"            # 目标已有，直接使用，不迁移不覆盖
+MIGRATED = "migrated"    # 目标没有、旧位置有，已复制过来
+CREATED = "created"      # 两处都没有，已新建（ini 为空文件）
+PENDING = "pending"      # 两处都没有，交给应用在需要时创建（stats.dat 等）
+
+# 本次启动命中的判定分支，对应模块文档里的 1/2/3a/3b 四种情形
+MODE_GREEN_EXISTING = "green_existing"    # 绿色模式且已有配置：就地沿用
+MODE_GREEN_NEW = "green_new"              # 绿色模式且无配置：就地新建
+MODE_LEGACY_EXISTING = "legacy_existing"  # 不可写且 LOCALAPPDATA 已有配置：沿用
+MODE_LEGACY_MIGRATED = "legacy_migrated"  # 不可写，本次从 %APPDATA% 旧目录迁入
+MODE_LEGACY_NEW = "legacy_new"            # 不可写，两处都没有：新建
+
+
+@dataclass
+class ConfigDecision:
+    """单个配置文件的判定结果。"""
+    name: str
+    target: Path
+    action: str
+    source: Path | None = None
+
+
+@dataclass
+class BootstrapReport:
+    """启动时逐个配置文件的判定汇总。"""
+    setting_dir: Path
+    data_dir: Path
+    green: bool = False
+    mode: str = ""  # 见 MODE_*，由 bootstrap 填写
+    sources: list[Path] = field(default_factory=list)
+    decisions: list[ConfigDecision] = field(default_factory=list)
+    data_entries: list[str] = field(default_factory=list)
+    replay_count: int = 0
+    errors: list[str] = field(default_factory=list)
+
+    def action_of(self, name: str) -> str | None:
+        for decision in self.decisions:
+            if decision.name == name:
+                return decision.action
+        return None
+
+    def migrated_files(self) -> list[str]:
+        return [str(d.target) for d in self.decisions if d.action == MIGRATED]
+
 
 @dataclass
 class MigrationReport:
+    """用户主动切换数据目录时的搬运结果。"""
     data_dir: Path
     sources: list[Path] = field(default_factory=list)
     files: list[str] = field(default_factory=list)
@@ -170,10 +222,6 @@ class MigrationReport:
     skipped: bool = False
 
 
-def needs_migration(setting_dir: Path) -> bool:
-    return not (Path(setting_dir) / MIGRATION_MARKER).exists()
-
-
 def _looks_like_data_dir(path: Path) -> bool:
     try:
         if not path.is_dir():
@@ -181,7 +229,9 @@ def _looks_like_data_dir(path: Path) -> bool:
         names = {child.name for child in path.iterdir()}
     except OSError:
         return False
-    return bool(names & set(SETTING_FILES)) or REPLAY_DIR_NAME in names or DATA_DIR_NAME in names
+    markers = set(SETTING_FILES) | {
+        LOCATION_FILE_NAME, STATS_FILE, REPLAY_DIR_NAME, DATA_DIR_NAME}
+    return bool(names & markers)
 
 
 def _settings_mtime(path: Path) -> float:
@@ -191,45 +241,46 @@ def _settings_mtime(path: Path) -> float:
         return 0.0
 
 
-def legacy_data_dirs(exe_dir: Path, target_dir: Path) -> list[Path]:
-    """按优先级列出可能存放旧数据的目录。
+def legacy_setting_dirs(*excluded: Path) -> list[Path]:
+    """旧版本存放设置的目录：``%APPDATA%\\Metasweeper<版本号>``。
 
-    覆盖：exe 同级（绿色版/旧版直接写安装目录）、``%APPDATA%\\Metasweeper*``
-    （历史版本目录、名称带版本号）、UAC VirtualStore 里的写入重定向残留。
+    只认 Windows 的带版本号目录（旧代码 ``appdata_dir / ('Metasweeper' +
+    version[1:])`` 写出的位置）；``%LOCALAPPDATA%\\Metasweeper*``、VirtualStore
+    重定向残留、exe 同级都不再作为迁移源。``excluded`` 是本次的目标目录。
     """
-    target_dir = Path(target_dir).resolve()
+    if sys.platform != "win32":
+        return []
+    base = os.environ.get("APPDATA")
+    if not base:
+        return []
+    blocked = {_path_key(path) for path in excluded}
     candidates: list[Path] = []
-    seen: set[Path] = set()
-
-    def add(path: Path) -> None:
+    seen: set[str] = set()
+    try:
+        entries = list(Path(base).glob(f"{APP_DIR_NAME}*"))
+    except OSError:
+        return []
+    for entry in entries:
+        # 版本号目录才可能是旧设置目录，光秃秃的 Metasweeper 不是
+        suffix = entry.name[len(APP_DIR_NAME):]
+        if not suffix or not suffix[0].isdigit():
+            continue
         try:
-            resolved = Path(path).resolve()
+            resolved = entry.resolve()
         except OSError:
-            return
-        if resolved == target_dir or resolved in seen:
-            return
-        if _looks_like_data_dir(resolved):
-            seen.add(resolved)
-            candidates.append(resolved)
-
-    add(exe_dir)
-    if sys.platform == "win32":
-        roaming = os.environ.get("APPDATA")
-        if roaming:
-            for path in Path(roaming).glob(f"{APP_DIR_NAME}*"):
-                add(path)
-        local = os.environ.get("LOCALAPPDATA")
-        if local:
-            virtual_store = Path(local) / "VirtualStore"
-            for parent in ("Program Files", "Program Files (x86)"):
-                for path in (virtual_store / parent).glob(f"{APP_DIR_NAME}*"):
-                    add(path)
-    # 最新的设置文件优先：复制“缺失文件”时由它提供基准配置。
+            continue
+        key = _path_key(resolved)
+        if key in blocked or key in seen or not _looks_like_data_dir(resolved):
+            continue
+        seen.add(key)
+        candidates.append(resolved)
+    # 最新的设置文件优先：缺文件时由它提供基准配置。
     candidates.sort(key=_settings_mtime, reverse=True)
     return candidates
 
 
-def _copy_missing_tree(src: Path, dst: Path, report: MigrationReport,
+def _copy_missing_tree(src: Path, dst: Path,
+                       report: MigrationReport | BootstrapReport,
                        skip_names: tuple[str, ...] = ()) -> None:
     """递归复制缺失的文件，不覆盖目标已存在的文件。"""
     try:
@@ -253,21 +304,107 @@ def _copy_missing_tree(src: Path, dst: Path, report: MigrationReport,
             report.errors.append(f"{child}: {exc}")
 
 
-def migrate_settings(setting_dir: Path, sources: list[Path]) -> MigrationReport:
-    """把旧目录的 ini 设置复制到设置目录（只补缺失文件）。"""
-    setting_dir = Path(setting_dir)
-    setting_dir.mkdir(parents=True, exist_ok=True)
-    report = MigrationReport(data_dir=setting_dir, sources=list(sources))
+def _first_existing(sources: list[Path], name: str) -> Path | None:
+    """按优先级返回旧位置里第一个存在的同名文件。"""
     for src in sources:
-        for name in SETTING_FILES:
-            source = Path(src) / name
-            target = setting_dir / name
-            if source.is_file() and not target.exists():
-                try:
-                    shutil.copy2(source, target)
-                    report.files.append(str(target))
-                except OSError as exc:
-                    report.errors.append(f"{source}: {exc}")
+        candidate = Path(src) / name
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _adopt_file(name: str, target: Path, sources: list[Path],
+                report: BootstrapReport, create_empty: bool = False) -> ConfigDecision:
+    """判定单个配置文件：目标已有 → 用；旧位置有 → 迁入；都没有 → 新建。"""
+    target = Path(target)
+    if target.exists():
+        return ConfigDecision(name=name, target=target, action=KEEP)
+    source = _first_existing(sources, name)
+    if source is not None:
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+            return ConfigDecision(name=name, target=target,
+                                  action=MIGRATED, source=source)
+        except OSError as exc:
+            report.errors.append(f"{source}: {exc}")
+            return ConfigDecision(name=name, target=target, action=PENDING)
+    if create_empty:
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b"")
+            return ConfigDecision(name=name, target=target, action=CREATED)
+        except OSError as exc:
+            report.errors.append(f"{target}: {exc}")
+    return ConfigDecision(name=name, target=target, action=PENDING)
+
+
+def bootstrap(exe_path: Path) -> BootstrapReport:
+    """按写权限决定设置目录，并逐个配置文件判定。
+
+    设置目录的判定顺序（严格按此）：
+
+    1. exe 同级可写且已有配置（``has_config_files``）→ 绿色模式，就地沿用；
+       绝不去 ``%APPDATA%`` 找旧文件，所以删掉某个 ini 后得到的是全新默认值；
+    2. exe 同级可写但没有配置 → 绿色模式，就地新建；
+    3. exe 同级不可写 → 设置目录固定为 ``%LOCALAPPDATA%\\Metasweeper``，
+       ``%APPDATA%\\Metasweeper<版本号>`` 里找到配置就迁入，找不到就新建；
+    4. 程序文件目录永不写入，除非命中第 1、2 条（可写）。
+
+    单个文件的判定：``location.ini`` 最先（决定数据目录），随后三个设置 ini、
+    ``stats.dat``；每个文件都是“目标已有 → 保留；旧位置有 → 迁入；都没有 →
+    新建”（ini 建空文件，``stats.dat`` 留给首次保存成绩）。录像 ``replay/`` 与
+    插件数据 ``data/`` 只补缺失文件、不覆盖同名文件。
+
+    绿色模式下 ``sources`` 为空，因此不会从任何旧目录迁入文件或录像。
+    """
+    exe_path = Path(exe_path)
+    exe_dir = exe_path.parent
+    green = is_dir_writable(exe_dir)
+    setting_dir = exe_dir if green else local_appdata_dir() / APP_DIR_NAME
+    setting_dir.mkdir(parents=True, exist_ok=True)
+    existing_config = has_config_files(setting_dir)
+    report = BootstrapReport(
+        setting_dir=setting_dir, data_dir=setting_dir, green=green)
+    report.sources = [] if green else legacy_setting_dirs(setting_dir)
+
+    # 数据目录的位置依赖指针，指针必须最先判定
+    report.decisions.append(_adopt_file(
+        LOCATION_FILE_NAME, location_file(setting_dir), report.sources, report))
+    data_dir = resolve_data_dir(setting_dir)
+    data_dir.mkdir(parents=True, exist_ok=True)
+    report.data_dir = data_dir
+    # 数据目录本身是本次目标，不能再被当成旧位置
+    report.sources = [src for src in report.sources
+                      if not same_path(src, data_dir)]
+
+    for name in SETTING_FILES:
+        report.decisions.append(_adopt_file(
+            name, setting_dir / name, report.sources, report, create_empty=True))
+
+    report.decisions.append(_adopt_file(
+        STATS_FILE, data_dir / STATS_FILE, report.sources, report))
+
+    for src in report.sources:
+        src = Path(src)
+        source_data = src / DATA_DIR_NAME
+        if source_data.is_dir():
+            target_data = data_dir / DATA_DIR_NAME
+            target_data.mkdir(parents=True, exist_ok=True)
+            _copy_missing_tree(source_data, target_data, report)
+        count, errors = _copy_replay_files(
+            src / REPLAY_DIR_NAME, replay_dir(data_dir))
+        report.replay_count += count
+        report.errors.extend(errors)
+
+    if green:
+        report.mode = MODE_GREEN_EXISTING if existing_config else MODE_GREEN_NEW
+    elif existing_config:
+        report.mode = MODE_LEGACY_EXISTING
+    elif any(d.action == MIGRATED for d in report.decisions):
+        report.mode = MODE_LEGACY_MIGRATED
+    else:
+        report.mode = MODE_LEGACY_NEW
     return report
 
 
@@ -298,32 +435,6 @@ def _copy_replay_files(source_replay: Path, replay_target: Path) -> tuple[int, l
         except OSError as exc:
             errors.append(f"{entry}: {exc}")
     return copied, errors
-
-
-def migrate_payload(data_dir: Path, sources: list[Path]) -> MigrationReport:
-    """把旧目录的 stats.dat / data/ / replay/ 复制到数据目录。"""
-    data_dir = Path(data_dir)
-    data_dir.mkdir(parents=True, exist_ok=True)
-    report = MigrationReport(data_dir=data_dir, sources=list(sources))
-    for src in sources:
-        src = Path(src)
-        stats = src / STATS_FILE
-        if stats.is_file() and not (data_dir / STATS_FILE).exists():
-            try:
-                shutil.copy2(stats, data_dir / STATS_FILE)
-                report.files.append(str(data_dir / STATS_FILE))
-            except OSError as exc:
-                report.errors.append(f"{stats}: {exc}")
-        source_data = src / DATA_DIR_NAME
-        if source_data.is_dir():
-            target_data = data_dir / DATA_DIR_NAME
-            target_data.mkdir(parents=True, exist_ok=True)
-            _copy_missing_tree(source_data, target_data, report)
-        count, errors = _copy_replay_files(
-            src / REPLAY_DIR_NAME, replay_dir(data_dir))
-        report.replay_count += count
-        report.errors.extend(errors)
-    return report
 
 
 def migrate_data_dir(old_dir: Path, new_dir: Path) -> MigrationReport:
@@ -373,23 +484,6 @@ def migrate_data_dir(old_dir: Path, new_dir: Path) -> MigrationReport:
     report.replay_count += count
     report.errors.extend(errors)
     return report
-
-
-def write_migration_marker(data_dir: Path, report: MigrationReport) -> None:
-    """写入迁移标记，保证重复启动不会重复复制。"""
-    payload = {
-        "migrated_at": datetime.now().isoformat(timespec="seconds"),
-        "skipped": report.skipped,
-        "sources": [str(path) for path in report.sources],
-        "files": report.files,
-        "data_entries": len(report.data_entries),
-        "replays": report.replay_count,
-    }
-    try:
-        (Path(data_dir) / MIGRATION_MARKER).write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    except OSError:
-        pass
 
 
 # ── 浏览器受保护目录提示 ──────────────────────────────
