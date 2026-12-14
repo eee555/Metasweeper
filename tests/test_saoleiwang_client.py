@@ -65,9 +65,9 @@ class TestRequestHeaders:
 
     def test_api_key_header_present(self):
         # A 形态：公开端点要求 X-Api-Key（合作方 key）
-        c = client.SaoleiWangClient(api_key="sk-testkey123")
+        c = client.SaoleiWangClient(api_key="sk-aaaaaaaaaaaaaaaa")
         headers = c._common_headers()
-        assert headers["X-Api-Key"] == "sk-testkey123"
+        assert headers["X-Api-Key"] == "sk-aaaaaaaaaaaaaaaa"
         assert headers["Accept"] == "application/json"
         assert c.has_api_key is True
 
@@ -79,8 +79,8 @@ class TestRequestHeaders:
         assert c.has_api_key is False
 
     def test_api_key_stripped(self):
-        c = client.SaoleiWangClient(api_key="  sk-testkey123 \n")
-        assert c._api_key == "sk-testkey123"
+        c = client.SaoleiWangClient(api_key="  sk-aaaaaaaaaaaaaaaa \n")
+        assert c._api_key == "sk-aaaaaaaaaaaaaaaa"
 
 
 # ---------------------------------------------------------------------
@@ -94,10 +94,10 @@ class TestLoadApiKey:
         import os
         import tempfile
         old = os.environ.get(client.API_KEY_ENV_VAR)
-        os.environ[client.API_KEY_ENV_VAR] = "sk-fromenv000000000"
+        os.environ[client.API_KEY_ENV_VAR] = "sk-aaaaaaaaaaaaaaaa"
         try:
             with tempfile.TemporaryDirectory() as td:
-                assert client.load_api_key(Path(td)) == "sk-fromenv000000000"
+                assert client.load_api_key(Path(td)) == "sk-aaaaaaaaaaaaaaaa"
         finally:
             if old is None:
                 os.environ.pop(client.API_KEY_ENV_VAR, None)
@@ -111,8 +111,8 @@ class TestLoadApiKey:
         try:
             with tempfile.TemporaryDirectory() as td:
                 (Path(td) / "api_key.txt").write_text(
-                    "\n  sk-fromfile123456789  \n\n", encoding="utf-8")
-                assert client.load_api_key(Path(td)) == "sk-fromfile123456789"
+                    "\n  sk-aaaaaaaaaaaaaaaa  \n\n", encoding="utf-8")
+                assert client.load_api_key(Path(td)) == "sk-aaaaaaaaaaaaaaaa"
         finally:
             if old is not None:
                 os.environ[client.API_KEY_ENV_VAR] = old
@@ -129,7 +129,7 @@ class TestLoadApiKey:
                 os.environ[client.API_KEY_ENV_VAR] = old
 
     def test_format_check(self):
-        assert client.api_key_valid("sk-abc123_ABC-xyz") is True
+        assert client.api_key_valid("sk-aaaaaaaaaaaaaaaa") is True
         assert client.api_key_valid("sk-") is False  # 空后缀无效
         assert client.api_key_valid("") is False
         assert client.api_key_valid("sk-abc def") is False  # 空格非法
@@ -231,7 +231,7 @@ class _MockServer:
         self._httpd.server_close()
 
 
-TOKEN = "ut-mocktoken0123456789"
+TOKEN = "ut-aaaaaaaaaaaaaaaaa"
 
 
 class TestConnectFlow:
@@ -267,7 +267,7 @@ class TestConnectFlow:
         try:
             c = client.SaoleiWangClient(
                 site_url=srv.url(), timeout_sec=5,
-                api_key="sk-testkey123")
+                api_key="sk-aaaaaaaaaaaaaaaa")
             start = c.connect_start()
             assert start.ok
             assert start.code == "cs-abc"
@@ -284,7 +284,7 @@ class TestConnectFlow:
             # 请求头契约：start/poll 都带 X-Api-Key；start body 带 app=meta
             path, body, headers = captured["posts"][0]
             assert path == "/api/public/v1/connect/start"
-            assert headers.get("X-Api-Key") == "sk-testkey123"
+            assert headers.get("X-Api-Key") == "sk-aaaaaaaaaaaaaaaa"
             assert json.loads(body) == {"app": "meta"}
         finally:
             srv.close()
@@ -381,7 +381,7 @@ class TestUploadFlow:
         try:
             c = client.SaoleiWangClient(
                 site_url=srv.url(), timeout_sec=5,
-                api_key="sk-testkey123")
+                api_key="sk-aaaaaaaaaaaaaaaa")
             r = c.upload_video(TOKEN, evf)
             assert r.ok and r.payload.get("firstBv") == 1
             # videoId 透传（2026-12-13）：客户端按 /video/<id> 直开录像页
@@ -390,7 +390,7 @@ class TestUploadFlow:
             headers = captured["headers"]
             assert headers.get("Authorization") == f"Bearer {TOKEN}"
             # key 闸契约：上传带 X-Api-Key（与 Bearer token 双闸）
-            assert headers.get("X-Api-Key") == "sk-testkey123"
+            assert headers.get("X-Api-Key") == "sk-aaaaaaaaaaaaaaaa"
             assert headers["Content-Type"].startswith(
                 "multipart/form-data; boundary=")
             # evf 字节逐字节保留
@@ -448,7 +448,7 @@ class TestRecordCheckFlow:
         try:
             c = client.SaoleiWangClient(
                 site_url=srv.url(), timeout_sec=5,
-                api_key="sk-testkey123")
+                api_key="sk-aaaaaaaaaaaaaaaa")
             r = c.record_check(TOKEN, "exp", 38, 47123)
             assert r.ok
             assert r.pb_bv and not r.first_bv and not r.no_record
@@ -457,7 +457,7 @@ class TestRecordCheckFlow:
             headers = captured["headers"]
             assert headers.get("Authorization") == f"Bearer {TOKEN}"
             # key 闸契约：预检复用 upload scope，同样带 X-Api-Key 双闸
-            assert headers.get("X-Api-Key") == "sk-testkey123"
+            assert headers.get("X-Api-Key") == "sk-aaaaaaaaaaaaaaaa"
             assert headers.get("Content-Type") == "application/json"
             # JSON 请求体逐字段核对（不传文件）
             body = json.loads(captured["body"].decode("utf-8"))
@@ -562,7 +562,7 @@ class TestLiveWatchFlow:
         try:
             c = client.SaoleiWangClient(
                 site_url=srv.url(), timeout_sec=5,
-                api_key="sk-testkey123")
+                api_key="sk-aaaaaaaaaaaaaaaa")
             r = c.upload_live(TOKEN, "1734012345678901", self.EVF)
             assert r.ok
             assert r.payload.get("won") is True
