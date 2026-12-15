@@ -3,6 +3,7 @@ from mineSweeperVideoPlayer import MineSweeperVideoPlayer
 
 from PySide6.QtCore import QTimer, QCoreApplication
 import utils
+from utils import stats_dat
 import ms_toollib as ms
 import re
 from pathlib import Path
@@ -188,7 +189,14 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
                 "MainWindow", "导入"), _translate("MainWindow", "旧版 stats.dat 中没有有效记录"))
             return
 
-        existing_md5s = self._read_stats_dat_short_md5s()
+        try:
+            existing_md5s = self._read_stats_dat_short_md5s()
+        except stats_dat.StatsDatError as exc:
+            QMessageBox.warning(
+                self.mainWindow, _translate("MainWindow", "导入失败"),
+                _translate("MainWindow", "当前 stats.dat 无法读取：{err}").replace(
+                    "{err}", str(exc)))
+            return
         new_records = [r for r in records if r.short_md5 not in existing_md5s]
 
         if not new_records:
@@ -207,64 +215,28 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
             self.mainWindow, _translate("MainWindow", "导入成功"), msg)
 
     def _read_dat_records(self, path: Path) -> list | None:
-        """读取 stats.dat 所有记录，根据版本号派发；返回 None 表示版本不支持"""
+        """读取外部 stats.dat 的全部记录（版本 0/1 由版本字节分派）。
+        返回 None 表示版本不支持或文件损坏（已提示用户），调用方据此中止导入。
+        """
         if not path.exists() or path.stat().st_size == 0:
             return []
-
         try:
-            with open(path, "rb") as f:
-                version = f.read(1)
-            if not version:
-                return []
-            version = version[0]
-        except Exception:
-            return None
-
-        if version == 0:
-            return self._read_dat_records_v0(path, superGUI.STATS_DAT_KEY)
-        else:
+            # 与 CSV 导出、去重共用同一条解析路径；版本 0 记录按 nf=(rce==0) 近似解析。
+            return stats_dat.read_records(path, superGUI.STATS_DAT_KEY)
+        except stats_dat.StatsDatError as exc:
             QMessageBox.warning(self.mainWindow, _translate("MainWindow", "导入失败"),
-                                _translate("MainWindow", "不支持的 stats.dat 版本 (v{ver})，请升级程序").replace("{ver}", str(version)))
+                                str(exc))
             return None
-
-    def _read_dat_records_v0(self, path: Path, key) -> list:
-        """读取 v0 格式 stats.dat"""
-        records = []
-        cipher = GCMCipher(key)
-        with open(path, "rb") as f:
-            f.read(1)
-            while True:
-                len_bytes = f.read(2)
-                if not len_bytes or len(len_bytes) < 2:
-                    break
-                blob_length = int.from_bytes(len_bytes, 'big')
-                blob = f.read(blob_length)
-                if not blob or len(blob) < blob_length:
-                    break
-
-                try:
-                    plaintext = cipher.decrypt(blob)
-                    records.append(utils.StatsRecord.decode(plaintext))
-                except Exception:
-                    continue
-        return records
+        except OSError:
+            return None
 
     def _do_import_entries(self, records: list) -> int:
         """将记录列表写入当前 stats.dat，返回成功条数"""
-        dat_path = self.stats_path
         count = 0
         for rec in records:
-            binary_data = rec.encode()
-            blob = encrypt_gcm(superGUI.STATS_DAT_KEY, binary_data)
-
-            if (not dat_path.exists()) or dat_path.stat().st_size == 0:
-                with open(dat_path, "wb") as f:
-                    f.write((0).to_bytes(1, byteorder="big"))
-
-            with open(dat_path, "ab") as f:
-                f.write(len(blob).to_bytes(2, byteorder="big", signed=False))
-                f.write(blob)
-
+            # 追加前会把仍是版本 0 的当前 stats.dat 迁移到当前版本。
+            stats_dat.append_record(
+                self.stats_path, superGUI.STATS_DAT_KEY, rec)
             count += 1
         return count
 
@@ -397,24 +369,13 @@ class MainWindowGUIImportExport(MineSweeperVideoPlayer):
         if not save_path:
             return
 
-        records = []
-        cipher = GCMCipher(superGUI.STATS_DAT_KEY)
-        with open(dat_path, 'rb') as f:
-            f.read(1)  # version byte
-            while True:
-                len_bytes = f.read(2)
-                if not len_bytes or len(len_bytes) < 2:
-                    break
-                blob_length = int.from_bytes(len_bytes, 'big')
-                blob = f.read(blob_length)
-                if not blob or len(blob) < blob_length:
-                    break
-
-                try:
-                    plaintext = cipher.decrypt(blob)
-                    records.append(utils.StatsRecord.decode(plaintext))
-                except Exception:
-                    continue
+        try:
+            # 纯只读解析（fail-closed，损坏即中止）；不迁移、不改动 stats.dat。
+            records = stats_dat.read_records(dat_path, superGUI.STATS_DAT_KEY)
+        except stats_dat.StatsDatError as exc:
+            QMessageBox.warning(self.mainWindow, _translate("MainWindow", "导出失败"),
+                                str(exc))
+            return
 
         if not records:
             QMessageBox.warning(self.mainWindow, _translate(

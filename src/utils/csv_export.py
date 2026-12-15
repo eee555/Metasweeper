@@ -10,11 +10,11 @@ from datetime import datetime
 from time import perf_counter
 
 import ms_toollib as ms
-from shared_types.aes_gcm import GCMCipher
 from PySide6.QtCore import QThread, Signal, Qt, Slot
 from PySide6.QtWidgets import QProgressDialog
 
 import utils
+from utils import stats_dat
 
 
 
@@ -104,7 +104,7 @@ def _build_csv_batch(prepared, hzini_values):
         dt = datetime.fromtimestamp(
             rec.start_time / 1_000_000 + rec.rtime_ms / 1000.0)
 
-        style = "NF" if rec.rce == 0 else "Flag"
+        style = "NF" if rec.nf else "Flag"
         if all:
             # 标准0、win74、经典无猜5、强无猜6、弱无猜7、准无猜8、强可猜9、弱可猜10、
             # 双击递归11、标雷递归12、双击标雷递归13、无猜双击递归14、无猜标雷递归15、无猜双击标雷递归16
@@ -212,31 +212,11 @@ def export_csv(dat_path, save_path, key, all=False, progress=None, *, threads=No
             timings[name] = timings.get(name, 0.0) + perf_counter() - stage_started
 
     try:
-        with measure("AES 初始化、解密与校验"):
-            cipher = GCMCipher(key)
         with measure("读取并解析 stats.dat（含解密、解码）"):
-            with open(dat_path, 'rb') as f:
-                file_size = dat_path.stat().st_size
-                f.read(1)  # version byte
-                while True:
-                    len_bytes = f.read(2)
-                    if not len_bytes or len(len_bytes) < 2:
-                        break
-                    blob_length = int.from_bytes(len_bytes, 'big')
-                    blob = f.read(blob_length)
-                    if not blob or len(blob) < blob_length:
-                        break
-
-                    report("read", f.tell(), file_size)
-
-                    try:
-                        with measure("AES 初始化、解密与校验"):
-                            # stats.dat 存储 nonce + tag + ciphertext，由 GCMCipher 统一解析。
-                            plaintext = cipher.decrypt(blob)
-                        with measure("StatsRecord.decode"):
-                            records.append(utils.StatsRecord.decode(plaintext))
-                    except Exception:
-                        continue
+            # 与导入、去重共用同一条解析路径；纯只读，版本 0 文件不会被改动。
+            records.extend(stats_dat.read_records(
+                dat_path, key,
+                on_progress=lambda current, total: report("read", current, total)))
 
         if not records:
             raise ValueError("未找到有效的记录")

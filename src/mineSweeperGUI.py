@@ -22,13 +22,13 @@ from dialogs.gameScoreBoard import get_optimal_clicks_or_skip
 from dialogs.CheckUpdateGui import CheckUpdateGui
 from network.githubApi import GitHub, SourceManager
 import utils
+from utils import stats_dat
 from utils.app_logger import logger
 import ms_toollib as ms
 import os
 import hashlib
 import uuid
 from pathlib import Path
-from shared_types.aes_gcm import encrypt_gcm, GCMCipher
 import csv
 import math
 import time
@@ -471,7 +471,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             finished_board, pluck, get_optimal_clicks_or_skip(finished_board))
         event = GameFinishedEvent(
             game_state=GAME_STATE_ORDER.index(new_game_state),
-            nf=self.label.ms_board.rce == 0,
+            nf=bool(self.label.ms_board.nf),
             row=self.label.ms_board.row,
             column=self.label.ms_board.column,
             mine_num=self.label.ms_board.mine_num,
@@ -529,6 +529,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             mode=event.mode,
             is_official=event.is_official,
             is_fair=event.is_fair,
+            nf=event.nf,
             op=event.op,
             isl=event.isl,
             pluck=event.pluck,
@@ -545,21 +546,9 @@ class MineSweeperGUI(MainWindowGUIImportExport):
 
     def _save_finished_record(self, event, record):
         GameServerBridge.instance().send_event(event)
-        binary_data = record.encode()
-        # 密文布局：[12字节nonce][16字节tag][ciphertext]
-        blob = encrypt_gcm(superGUI.STATS_DAT_KEY, binary_data)
-        dat_file_path = self.stats_path
-        if (not dat_file_path.exists()) or dat_file_path.stat().st_size == 0:
-            with open(dat_file_path, 'wb') as f:
-                # 文件版本号
-                f.write((0).to_bytes(1, byteorder='big'))
-        # 写入：
-        # [2字节长度][12字节nonce][16字节tag][ciphertext]
-        with open(dat_file_path, 'ab') as f:
-            blob_length = len(blob)
-            len_bytes = blob_length.to_bytes(2, byteorder="big", signed=False)
-            f.write(len_bytes)
-            f.write(blob)
+        # 版本号、v0→v1 迁移与分帧写入都在 utils.stats_dat 里，这里只追加一条记录。
+        stats_dat.append_record(
+            self.stats_path, superGUI.STATS_DAT_KEY, record)
 
     def _sync_engine(self):
         self.engine._row = self.row
@@ -945,7 +934,7 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         if self.gameMode == GameMode.Standard.value:
             record_key += "FLAG"
             mode_text = _translate("Form", "标准")
-            if b.rce == 0:
+            if b.nf:
                 mode_text = _translate("Form", "标准（盲扫）")
             else:
                 mode_text = _translate("Form", "标准")
@@ -992,72 +981,72 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             raise RuntimeError()
 
         if b.rtime < self.record_setting.value(f"{record_key}/rtime", None, float):
-            if b.rce == 0 and self.gameMode == 0:
+            if b.nf and self.gameMode == 0:
                 self.record_setting.set_value(f"{record_key}/rtime", b.rtime)
                 self.record_setting.set_value(f"{LNF}/rtime", b.rtime)
             else:
                 self.record_setting.set_value(f"{record_key}/rtime", b.rtime)
-        elif b.rce == 0 and self.gameMode == 0 and\
+        elif b.nf and self.gameMode == 0 and\
                 b.rtime < self.record_setting.value(f"{LNF}/rtime", None, float):
             self.record_setting.set_value(f"{LNF}/rtime", b.rtime)
             nf_items.append(1)
         else:
             del_items.append(1)
         if b.bbbv_s > self.record_setting.value(f"{record_key}/bbbv_s", None, float):
-            if b.rce == 0 and self.gameMode == 0:
+            if b.nf and self.gameMode == 0:
                 self.record_setting.set_value(f"{record_key}/bbbv_s", b.bbbv_s)
                 self.record_setting.set_value(f"{LNF}/bbbv_s", b.bbbv_s)
             else:
                 self.record_setting.set_value(f"{record_key}/bbbv_s", b.bbbv_s)
-        elif b.rce == 0 and self.gameMode == 0 and\
+        elif b.nf and self.gameMode == 0 and\
                 b.bbbv_s > self.record_setting.value(f"{LNF}/bbbv_s", None, float):
             self.record_setting.set_value(f"{LNF}/bbbv_s", b.bbbv_s)
             nf_items.append(3)
         else:
             del_items.append(3)
         if b.stnb > self.record_setting.value(f"{record_key}/stnb", None, float):
-            if b.rce == 0 and self.gameMode == 0:
+            if b.nf and self.gameMode == 0:
                 self.record_setting.set_value(f"{record_key}/stnb", b.stnb)
                 self.record_setting.set_value(f"{LNF}/stnb", b.stnb)
             else:
                 self.record_setting.set_value(f"{record_key}/stnb", b.stnb)
-        elif b.rce == 0 and self.gameMode == 0 and\
+        elif b.nf and self.gameMode == 0 and\
                 b.stnb > self.record_setting.value(f"{LNF}/stnb", None, float):
             self.record_setting.set_value(f"{LNF}/stnb", b.stnb)
             nf_items.append(5)
         else:
             del_items.append(5)
         if b.ioe > self.record_setting.value(f"{record_key}/ioe", None, float):
-            if b.rce == 0 and self.gameMode == 0:
+            if b.nf and self.gameMode == 0:
                 self.record_setting.set_value(f"{record_key}/ioe", b.ioe)
                 self.record_setting.set_value(f"{LNF}/ioe", b.ioe)
             else:
                 self.record_setting.set_value(f"{record_key}/ioe", b.ioe)
-        elif b.rce == 0 and self.gameMode == 0 and\
+        elif b.nf and self.gameMode == 0 and\
                 b.ioe > self.record_setting.value(f"{LNF}/ioe", None, float):
             self.record_setting.set_value(f"{LNF}/ioe", b.ioe)
             nf_items.append(7)
         else:
             del_items.append(7)
         if b.path < self.record_setting.value(f"{record_key}/path", None, float):
-            if b.rce == 0 and self.gameMode == 0:
+            if b.nf and self.gameMode == 0:
                 self.record_setting.set_value(f"{record_key}/path", b.path)
                 self.record_setting.set_value(f"{LNF}/path", b.path)
             else:
                 self.record_setting.set_value(f"{record_key}/path", b.path)
-        elif b.rce == 0 and self.gameMode == 0 and\
+        elif b.nf and self.gameMode == 0 and\
                 b.path < self.record_setting.value(f"{LNF}/path", None, float):
             self.record_setting.set_value(f"{LNF}/path", b.path)
             nf_items.append(9)
         else:
             del_items.append(9)
         if b.rqp < self.record_setting.value(f"{record_key}/rqp", None, float):
-            if b.rce == 0 and self.gameMode == 0:
+            if b.nf and self.gameMode == 0:
                 self.record_setting.set_value(f"{record_key}/rqp", b.rqp)
                 self.record_setting.set_value(f"{LNF}/rqp", b.rqp)
             else:
                 self.record_setting.set_value(f"{record_key}/rqp", b.rqp)
-        elif b.rce == 0 and self.gameMode == 0 and\
+        elif b.nf and self.gameMode == 0 and\
                 b.rqp < self.record_setting.value(f"{LNF}/rqp", None, float):
             self.record_setting.set_value(f"{LNF}/rqp", b.rqp)
             nf_items.append(11)
@@ -1885,31 +1874,9 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         self.minimumWindow()
 
     def _read_stats_dat_short_md5s(self) -> set[bytes]:
-        """读取 stats.dat 中所有记录的 short_md5"""
-        dat_path = self.stats_path
-        if not dat_path.exists() or dat_path.stat().st_size == 0:
-            return set()
-        md5s = set()
-        cipher = GCMCipher(superGUI.STATS_DAT_KEY)
-        try:
-            with open(dat_path, "rb") as f:
-                f.read(1)
-                while True:
-                    lb = f.read(2)
-                    if not lb or len(lb) < 2:
-                        break
-                    bl = int.from_bytes(lb, "big")
-                    blob = f.read(bl)
-                    if not blob or len(blob) < bl:
-                        break
-                    try:
-                        pt = cipher.decrypt(blob)
-                        md5s.add(utils.StatsRecord.decode(pt).short_md5)
-                    except Exception:
-                        continue
-        except Exception:
-            pass
-        return md5s
+        """读取 stats.dat 中所有记录的 short_md5（纯只读，不改动文件）"""
+        return {record.short_md5 for record in
+                stats_dat.read_records(self.stats_path, superGUI.STATS_DAT_KEY)}
 
     def action_OpenPluginDialog(self):
         if not getattr(self, "plugins_enabled", True):

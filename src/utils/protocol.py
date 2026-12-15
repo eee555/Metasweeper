@@ -55,11 +55,39 @@ class StatsRecord:
     mode: int
     is_official: bool
     is_fair: bool
+    nf: bool
     op: int
     isl: int
     pluck: float
     short_md5: bytes = b""
     board_bytes: bytes = b""
+
+    # 三个布尔收进 1 字节 flags（记录偏移 68）：
+    # bit0=is_official，bit1=is_fair，bit2=nf，bit3~bit7 保留（写 0，读非 0 视为损坏）。
+    FLAG_IS_OFFICIAL = 0b001
+    FLAG_IS_FAIR = 0b010
+    FLAG_NF = 0b100
+    _FLAGS_MASK = 0b111
+
+    @property
+    def flags(self) -> int:
+        value = 0
+        if self.is_official:
+            value |= self.FLAG_IS_OFFICIAL
+        if self.is_fair:
+            value |= self.FLAG_IS_FAIR
+        if self.nf:
+            value |= self.FLAG_NF
+        return value
+
+    @classmethod
+    def from_flags(cls, value: int) -> tuple[bool, bool, bool]:
+        """拆分 flags 字节；保留位非 0 时抛 ValueError（fail-closed）。"""
+        if value & ~cls._FLAGS_MASK:
+            raise ValueError(f"flags 字节的保留位非 0：0b{value:08b}")
+        return (bool(value & cls.FLAG_IS_OFFICIAL),
+                bool(value & cls.FLAG_IS_FAIR),
+                bool(value & cls.FLAG_NF))
 
     def encode(self) -> bytes:
         buf = bytearray()
@@ -82,8 +110,8 @@ class StatsRecord:
         buf.extend(struct.pack('!d', self.pluck))
         buf.extend(self.start_time.to_bytes(8, 'big'))
         buf.extend(self.mode.to_bytes(1, 'big'))
-        buf.append(1 if self.is_official else 0)
-        buf.append(1 if self.is_fair else 0)
+        # 68：flags 字节一次性装下三个布尔，因此固定头是 83 字节（版本 0 为 84 字节）。
+        buf.append(self.flags)
         buf.extend(self.op.to_bytes(2, 'big'))
         buf.extend(self.isl.to_bytes(2, 'big'))
         md5 = self.short_md5
@@ -116,13 +144,14 @@ class StatsRecord:
         pluck = struct.unpack('!d', data[ptr:ptr+8])[0]; ptr +=8
         start_time = int.from_bytes(data[ptr:ptr+8], 'big'); ptr +=8
         mode = int.from_bytes(data[ptr:ptr+1], 'big'); ptr +=1
-        is_official = data[ptr] == 1; ptr +=1
-        is_fair = data[ptr] == 1; ptr +=1
+        is_official, is_fair, nf = cls.from_flags(data[ptr]); ptr +=1
         op = int.from_bytes(data[ptr:ptr+2], 'big'); ptr +=2
         isl = int.from_bytes(data[ptr:ptr+2], 'big'); ptr +=2
         short_md5 = data[ptr:ptr+8]; ptr += 8
         board_len = int.from_bytes(data[ptr:ptr+2], 'big'); ptr +=2
         board_bytes = data[ptr:ptr+board_len]; ptr += board_len
+        if ptr != len(data):
+            raise ValueError(f"记录长度不符：解析 {ptr} 字节，实际 {len(data)} 字节")
         return cls(
             game_state=game_state, row=row, column=column,
             mine_num=mine_num, rtime_ms=rtime_ms,
@@ -131,7 +160,7 @@ class StatsRecord:
             bbbv=bbbv, bbbv_solved=bbbv_solved,
             zini=zini, flag=flag,
             path=path, start_time=start_time, mode=mode,
-            is_official=is_official, is_fair=is_fair,
+            is_official=is_official, is_fair=is_fair, nf=nf,
             op=op, isl=isl, pluck=pluck,
             short_md5=short_md5, board_bytes=board_bytes,
         )

@@ -9,6 +9,7 @@ from PySide6.QtCore import QThread, QTimer
 from PySide6.QtWidgets import QApplication
 
 from utils import StatsRecord, board_list_to_bytes
+from utils import stats_dat
 from utils.csv_export import (export_csv, CsvExportWorker, CsvExportProgressDialog,
                               CsvBatchExportWorker)
 
@@ -25,7 +26,7 @@ def make_record(**changes):
         left=5, right=2, double=1, rce=1, lce=3, dce=1,
         bbbv=2, bbbv_solved=2, zini=3, flag=1, path=12.5,
         start_time=1700000000000000, mode=0, is_official=True,
-        is_fair=True, op=ms.Board(board).op, isl=ms.Board(board).isl, pluck=0,
+        is_fair=True, nf=True, op=ms.Board(board).op, isl=ms.Board(board).isl, pluck=0,
         board_bytes=board_list_to_bytes(board),
     )
     return replace(record, **changes)
@@ -33,7 +34,7 @@ def make_record(**changes):
 
 def write_dat(path, records):
     with path.open("wb") as f:
-        f.write(b"\0")
+        f.write(b"\1")  # 当前 stats.dat 版本号
         for record in records:
             blob = encrypt_gcm(KEY, record.encode())
             f.write(len(blob).to_bytes(2, "big") + blob)
@@ -59,15 +60,27 @@ def test_export_filters_and_board_values(tmp_path, export_all, expected_count):
     assert all(len(row) == (34 if export_all else 31) for row in rows)
 
 
-def test_invalid_record_skipped_and_empty_input(tmp_path):
+@pytest.mark.parametrize("nf,style", [(True, "NF"), (False, "Flag")])
+def test_style_column_follows_recorded_nf_not_rce(tmp_path, nf, style):
+    dat = tmp_path / "stats.dat"
+    # rce 是右击指标，不能当盲扫判据；style 只能来自记录的 nf 字段。
+    write_dat(dat, [make_record(nf=nf, rce=5)])
+    target = tmp_path / "out.csv"
+    assert export_csv(dat, target, KEY) == 1
+    with target.open(newline="", encoding="utf-8") as f:
+        assert next(csv.DictReader(f))["style"] == style
+
+
+def test_corrupt_record_rejected_and_empty_input(tmp_path):
     dat = tmp_path / "stats.dat"
     target = tmp_path / "out.csv"
     write_dat(dat, [make_record(), make_record()])
     data = bytearray(dat.read_bytes())
-    data[20] ^= 1
+    data[20] ^= 1  # 破坏密文：fail-closed，整文件拒绝而不是静默跳过
     dat.write_bytes(data)
-    assert export_csv(dat, target, KEY) == 1
-    dat.write_bytes(b"\0")
+    with pytest.raises(stats_dat.StatsDatError, match="旧版本密钥"):
+        export_csv(dat, target, KEY)
+    dat.write_bytes(b"\1")
     with pytest.raises(ValueError, match="未找到有效的记录"):
         export_csv(dat, target, KEY)
 

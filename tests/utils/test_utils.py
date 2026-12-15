@@ -277,7 +277,7 @@ class TestStatsRecord:
             rtime_ms=12345, left=20, right=10, double=5,
             rce=1, lce=3, dce=1, bbbv=120, bbbv_solved=115,
             zini=0, flag=8, path=1.5, start_time=1000000, mode=0,
-            is_official=True, is_fair=True, op=5, isl=3, pluck=0.8,
+            is_official=True, is_fair=True, nf=True, op=5, isl=3, pluck=0.8,
         )
         data = record.encode()
         decoded = StatsRecord.decode(data)
@@ -288,6 +288,7 @@ class TestStatsRecord:
         assert decoded.rtime_ms == 12345
         assert decoded.is_official is True
         assert decoded.is_fair is True
+        assert decoded.nf is True
 
     def test_encode_decode_with_board_bytes(self):
         board_data = bytes([0b10101010, 0b11110000])
@@ -296,13 +297,14 @@ class TestStatsRecord:
             rtime_ms=5000, left=10, right=5, double=3,
             rce=1, lce=2, dce=0, bbbv=40, bbbv_solved=38,
             zini=0, flag=3, path=1.0, start_time=0, mode=0,
-            is_official=True, is_fair=True, op=3, isl=2, pluck=0.5,
+            is_official=True, is_fair=True, nf=False, op=3, isl=2, pluck=0.5,
             board_bytes=board_data,
         )
         data = record.encode()
         decoded = StatsRecord.decode(data)
         assert decoded.board_bytes == board_data
         assert decoded.bbbv == 40
+        assert decoded.nf is False
 
     def test_encode_decode_minimal(self):
         record = StatsRecord(
@@ -310,7 +312,7 @@ class TestStatsRecord:
             rtime_ms=0, left=0, right=0, double=0,
             rce=0, lce=0, dce=0, bbbv=0, bbbv_solved=0,
             zini=0, flag=0, path=0.0, start_time=0, mode=0,
-            is_official=False, is_fair=False, op=0, isl=0, pluck=0.0,
+            is_official=False, is_fair=False, nf=False, op=0, isl=0, pluck=0.0,
         )
         data = record.encode()
         decoded = StatsRecord.decode(data)

@@ -321,7 +321,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
         return self._calc_xp_base(
             event.mode, event.level, event.row, event.column, event.mine_num,
             event.rtime, event.bbbv, board.cell1, board.cell2, board.cell3, board.cell4, board.cell5,
-            board.cell6, board.cell7, board.cell8, board.op, board.isl, ioe, event.rce == 0,
+            board.cell6, board.cell7, board.cell8, board.op, board.isl, ioe, event.nf,
             parts
         )
 
@@ -331,7 +331,7 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
         return self._calc_xp_base(
             video.mode, video.level, video.row, video.column, video.mine_num,
             video.rtime, video.bbbv, board.cell1, board.cell2, board.cell3, board.cell4, board.cell5,
-            board.cell6, board.cell7, board.cell8, board.op, board.isl, video.ioe, video.rce == 0,
+            board.cell6, board.cell7, board.cell8, board.op, board.isl, video.ioe, bool(video.nf),
             parts
         )
 
