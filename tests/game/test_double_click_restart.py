@@ -73,8 +73,8 @@ def test_double_click_restarts_only_after_second_release(board, state, enabled):
     assert controller.gameRestart.call_count == int(enabled)
     # The release that restarts must not reach the new board as an opening click.
     assert controller.mineAreaLeftRelease.call_count == (1 if enabled else 2)
-    # 坐标已按格索引对齐（(10, 30) 属于 row=1、col=0，合成 pixSize=20 的整数倍）
-    controller.mineAreaLeftRelease.assert_called_with(20, 0)
+    # 坐标保持原始像素（不量化到格点），(x=10, y=30) → (i=30, j=10)
+    controller.mineAreaLeftRelease.assert_called_with(30, 10)
 
 
 @pytest.mark.parametrize('state', [READY, PLAYING, JOKING, STUDY, DISPLAY, SHOW_DISPLAY, SHOW, MODIFY])
@@ -132,8 +132,8 @@ def test_chording_does_not_emit_left_double_release(board):
     send_mouse(board, QEvent.Type.MouseButtonPress, Qt.MouseButton.RightButton, Qt.MouseButton.LeftButton | Qt.MouseButton.RightButton)
     send_mouse(board, QEvent.Type.MouseButtonRelease, Qt.MouseButton.LeftButton, Qt.MouseButton.RightButton)
     chord_presses.assert_not_called()
-    # 坐标按格索引对齐后为 pixSize=20 的整数倍（(10, 30) → row=1、col=0）
-    releases.assert_called_once_with(20, 0)
+    # 坐标保持原始像素（不量化到格点），(x=10, y=30) → (i=30, j=10)
+    releases.assert_called_once_with(30, 10)
     double_releases.assert_not_called()
 
 

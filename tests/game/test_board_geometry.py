@@ -131,13 +131,41 @@ def test_wheel_zoom_keeps_board_inside_frame(qtbot, dpr, capsys):
     print(f"\n[滚轮路径] dpr={dpr}")
     host = Host(qtbot, dpr, 20)
     failures = []
-    for step in (1, 1, 1, -1, -2):
+    for step in (1, 1, 3, -1, -3):
         host.pixSize = host.pixSize + step
         host.describe(f"滚轮{step:+d}")
+        assert host.label.size() == host.label.board_pixel_size()
         clip, gap = host.edges()["clip"], host.edges()["gap"]
         if max(clip) > 1.0 or max(gap) > 1.0:
             failures.append((host.pixSize, clip, gap))
     assert not failures, f"滚轮缩放后棋盘与窗口脱离: {failures}"
+
+
+@pytest.mark.parametrize("dpr", DPRS)
+def test_level_switch_keeps_board_inside_frame(qtbot, dpr, capsys):
+    print(f"\n[切级别] dpr={dpr}")
+    host = Host(qtbot, dpr, 21)
+    host.label.set_rcp(9, 9, host.pixSize)
+    host.row, host.column = 9, 9
+    host.apply_board_geometry()
+    host.describe("切到 9x9")
+    assert host.label.size() == host.label.board_pixel_size()
+    clip, gap = host.edges()["clip"], host.edges()["gap"]
+    assert max(clip) <= 1.0 and max(gap) <= 1.0, (clip, gap)
+
+
+@pytest.mark.parametrize("dpr", (1.25, 1.5))
+def test_dpr_change_keeps_board_inside_frame(qtbot, dpr, capsys):
+    print(f"\n[DPR 变化] 1.0 -> {dpr}")
+    host = Host(qtbot, 1.0, 21)
+    host.dpr = dpr
+    host.label.devicePixelRatioF = lambda: dpr
+    host.label.reloadCellPic(host.pixSize)   # 等价 refresh_dpr_pixmaps
+    host.apply_board_geometry()
+    host.describe(f"dpr->{dpr}")
+    assert host.label.size() == host.label.board_pixel_size()
+    clip, gap = host.edges()["clip"], host.edges()["gap"]
+    assert max(clip) <= 1.0 and max(gap) <= 1.0, (clip, gap)
 
 
 @pytest.mark.parametrize("dpr", DPRS)
@@ -155,6 +183,7 @@ def test_drag_zoom_keeps_board_inside_frame(qtbot, dpr, capsys):
         if target and target != host.pixSize:
             host.pixSize = target
         host.describe(f"拖拽{delta:+d}")
+        assert host.label.size() == host.label.board_pixel_size()
         clip, gap = host.edges()["clip"], host.edges()["gap"]
         if max(clip) > 1.0 or max(gap) > 1.0:
             failures.append((host.pixSize, clip, gap))

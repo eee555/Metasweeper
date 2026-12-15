@@ -233,6 +233,10 @@
 
 ## 下载链接
 
+### 正式版v3.4.0：
+- 
+链接：[https://gitee.com/ee55/Metasweeper/releases/download/3.4.0/Metasweeper-3.4.0.exe](https://gitee.com/ee55/Metasweeper/releases/download/3.4.0/Metasweeper-3.4.0.exe)、[https://github.com/eee555/Metasweeper/releases/download/3.4.0/Metasweeper-3.4.0.exe](https://github.com/eee555/Metasweeper/releases/download/3.4.0/Metasweeper-3.4.0.exe)
+
 ### 正式版v3.3.4：
 - 新增统计插件v1.0.0
 - 新增无猜关卡插件v1.0.0-beta

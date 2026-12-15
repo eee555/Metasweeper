@@ -234,34 +234,25 @@ class mineLabel(QtWidgets.QLabel):
         return QSize(math.ceil(pitch * self.column),
                      math.ceil(pitch * self.row))
 
-    def _pos_to_board_pixels(self, x, y):
-        """把鼠标事件的逻辑坐标换算成与绘制一致的像素坐标。
+    def _raw_pos(self, e):
+        """鼠标事件的原始像素坐标（不做任何量化）。
 
-        绘制格距 cell_pitch 是「按物理像素取整后再折回逻辑单位」，
-        DPR 非整数且 pixSize 为奇数时 cell_pitch != pixSize。若仍按
-        pixSize 整除，点击区域会随列号累积偏移，点格边缘会落到相邻格。
-        这里先按 cell_pitch 定位格子，再合成 pixSize 的整数倍坐标，
-        使下游 i // pixSize、pos_is_in_board 以及录像/插件坐标语义不变。
-
-        返回 (行像素坐标, 列像素坐标)；越界时返回局面外的哨兵坐标。
+        录像/状态机（ms_board.step）拿到的就是这对坐标，量化会让同一格内
+        的斜线退化成几个点，path/pluck/回放分析全部失真。越界时返回局面外
+        的哨兵坐标，保持既有语义。
         """
-        board_h = self.row * self.pixSize
-        board_w = self.column * self.pixSize
-        if x < 0 or y < 0 or x >= board_w or y >= board_h:
-            return board_h, board_w
-        pitch = self._cell_pitch()
-        if pitch <= 0:
-            return board_h, board_w
-        i = min(self.row - 1, int(y // pitch))
-        j = min(self.column - 1, int(x // pitch))
-        return i * self.pixSize, j * self.pixSize
+        xx = int(e.localPos().x())
+        yy = int(e.localPos().y())
+        if yy < 0 or xx < 0 or yy >= self.row * self.pixSize or\
+                xx >= self.column * self.pixSize:
+            return self.row * self.pixSize, self.column * self.pixSize
+        return yy, xx
 
     def mousePressEvent(self, e):
         # 重载一下鼠标点击事件
         self._left_double_click = False
         # xx和yy是反的，列、行
-        self.current_x, self.current_y = self._pos_to_board_pixels(
-            e.localPos().x(), e.localPos().y())
+        self.current_x, self.current_y = self._raw_pos(e)
         # 忠实记录左/右键按下：双键时 e.button() 即后按下的键，按原样转发，
         # 状态机会自然合成双击（UpUp+rc 或 UpDown+lc 都进入 Chording）。
         # 不再合并发 'cc'：状态机对 (残留 MouseState, 'cc') 有硬 Err 分支，
@@ -280,8 +271,7 @@ class mineLabel(QtWidgets.QLabel):
     def mouseReleaseEvent(self, e):
         # 每个标签的鼠标事件发射给槽的都是自身的坐标
         # 所以获取释放点相对本标签的偏移量，矫正发射的信号
-        self.current_x, self.current_y = self._pos_to_board_pixels(
-            e.localPos().x(), e.localPos().y())
+        self.current_x, self.current_y = self._raw_pos(e)
 
         left_double_click = self._left_double_click
         self._left_double_click = False
@@ -294,22 +284,21 @@ class mineLabel(QtWidgets.QLabel):
             self.rightRelease.emit(self.current_x, self.current_y)
 
     def mouseMoveEvent(self, e):
-        self.current_x, self.current_y = self._pos_to_board_pixels(
-            e.localPos().x(), e.localPos().y())
+        self.current_x, self.current_y = self._raw_pos(e)
         self.mouseMove.emit(self.current_x, self.current_y)
 
     def wheelEvent(self, event):
         # 滚轮事件
         angle = event.angleDelta()
         angle_y = angle.y()
-        row_px, col_px = self._pos_to_board_pixels(
-            event.position().x(), event.position().y())
-        if row_px >= self.row * self.pixSize or\
-                col_px >= self.column * self.pixSize:
+        xx = int(event.position().x())  # 距离左侧
+        yy = int(event.position().y())  # 距离上方
+        if yy < 0 or xx < 0 or yy >= self.row * self.pixSize or\
+                xx >= self.column * self.pixSize:
             self.mousewheelEvent.emit(angle_y, self.row, self.column)
         else:
             self.mousewheelEvent.emit(
-                angle_y, row_px // self.pixSize, col_px // self.pixSize)
+                angle_y, yy // self.pixSize, xx // self.pixSize)
 
     def compute_openings(self):
         gb = self.ms_board.game_board
@@ -488,7 +477,8 @@ class mineLabel(QtWidgets.QLabel):
         # 落在不同的小数物理像素位置上，整张位图被双线性重采样——表现为
         # 以小数周期（如每 3 列）出现的细线。取整后绘制坐标 × DPR 恒为
         # 整数，位图严格 1:1 直出，任何缩放档位都无重采样。
-        # 命中判定必须用同一个格距，见 _pos_to_board_pixels()。
+        # 注意：cell_pitch 只用于绘制与控件尺寸，鼠标上报坐标保持原始像素
+        # （见 _raw_pos），否则录像轨迹会被量化成格点。
         cell_pitch = self._cell_pitch()
         painter = QPainter()
         game_board = self.ms_board.game_board
