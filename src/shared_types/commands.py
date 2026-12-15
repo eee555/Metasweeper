@@ -185,6 +185,12 @@ NON_CHEAT_TAGS = frozenset({
     "set_skin", "set_sound", "new_random_game", "set_race_identifier",
 })
 
+# 出现在「高级设置」控制开关里、但不参与公平性判定的命令（当前仅初始化翻开）。
+# 初始化翻开只在预设局面开始前翻开指定格子，不改变或泄露局面，因此即使
+# 出现在 allowed_controls 中，也不应把第一击判成 JOKING 或让 is_fair()
+# 返回 False。所有公平性判定统一使用 allowed_controls - FAIRNESS_EXEMPT_TAGS。
+FAIRNESS_EXEMPT_TAGS = frozenset({"init_open"})
+
 # ── 控制命令说明（可多语言）────────────────────────────────────
 # 供插件管理器「控制授权」对话框、插件详情对话框，以及主程序
 # 「高级设置」里的作弊开关统一使用，避免各处各写一份、新增命令漏配。

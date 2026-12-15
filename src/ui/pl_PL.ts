@@ -256,7 +256,7 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="70"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="73"/>
         <location filename="../../uiFiles/ui_record_pop.ui" line="1077"/>
-        <location filename="../../uiFiles/ui_advanced.ui" line="143"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="221"/>
         <source>确定</source>
         <translation>Czy na pewno</translation>
     </message>
@@ -264,7 +264,7 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <location filename="../../uiFiles/ui_gs.ui" line="1320"/>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="54"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="54"/>
-        <location filename="../../uiFiles/ui_advanced.ui" line="174"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="252"/>
         <source>取消</source>
         <translation>Anuluj</translation>
     </message>
@@ -279,7 +279,7 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <translation>Logotyp:</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_advanced.ui" line="87"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="165"/>
         <source>永远使用筛选法埋雷（不推荐）</source>
         <translation>Zawsze używaj metody przesiewowej do zakopywania min (niezalecane)</translation>
     </message>
@@ -617,7 +617,7 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <translation>Starszy</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_advanced.ui" line="84"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="162"/>
         <source>勾选后永远使用筛选法埋雷，否则会适时改用调整法</source>
         <translation>Po zaznaczeniu tej opcji należy zawsze stosować metodę przesiewania do zakopywania min; w przeciwnym razie należy odpowiednio przełączyć się na metodę regulacji</translation>
     </message>
@@ -783,11 +783,51 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
     </message>
     <message>
         <location filename="../../uiFiles/ui_advanced.ui" line="38"/>
-        <source>允许插件读取局面或代操作的控制项后（如局面更新、点击格子、预设局面等），当前局面的录像将自动标记为&quot;非正式&quot;，不计入任何排名与统计数据。各命令需要在&lt;a href=&quot;plugin:manager&quot; style=&quot;color:#00A2E8; text-decoration:underline;&quot;&gt;插件管理器&lt;/a&gt;中完成授权后才生效。换肤、音效与重开新局不影响成绩。</source>
-        <translation>Po zezwoleniu na sterowanie wtyczką odczytujące planszę lub wykonujące działania (np. aktualizacje planszy, klikanie komórek, plansze presetowe), bieżąca powtórka zostanie oznaczona jako &quot;nieformalna&quot; i wykluczona z rankingów. Każde polecenie musi być autoryzowane w &lt;a href=&quot;plugin:manager&quot; style=&quot;color:#00A2E8; text-decoration:underline;&quot;&gt;Menedżerze wtyczek&lt;/a&gt;. Skórki, dźwięk i nowa gra nie wpływają na wynik.</translation>
+        <source>插件的控制类命令需要在&lt;a href=&quot;plugin:manager&quot; style=&quot;color:#00A2E8; text-decoration:underline;&quot;&gt;插件管理器&lt;/a&gt;中完成授权后才生效。控制项按是否影响录像公平性分为安全、不安全两组：勾选安全组不会影响公平性；勾选不安全组中的任意一项，本局录像将被标记为不公平，不计入排名与统计。</source>
+        <translation>Polecenia sterujące wtyczek działają dopiero po autoryzacji w &lt;a href=&quot;plugin:manager&quot; style=&quot;color:#00A2E8; text-decoration:underline;&quot;&gt;Menedżerze wtyczek&lt;/a&gt;. Opcje sterujące są podzielone na bezpieczne i niebezpieczne: zaznaczenie grupy bezpiecznej nie wpływa na uczciwość nagrania; zaznaczenie dowolnej opcji w grupie niebezpiecznej oznacza nagranie jako nieuczciwe i wyklucza je z rankingów i statystyk.</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_advanced.ui" line="72"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="51"/>
+        <source>安全控制项</source>
+        <translation>Bezpieczne opcje sterujące</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="57"/>
+        <source>勾选后不会影响录像的公平性，录像仍可计入排名与统计。</source>
+        <translation>Zaznaczenie nie wpływa na uczciwość nagrania; nagranie nadal liczy się do rankingów i statystyk.</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="76"/>
+        <source>允许初始化翻开(InitOpenCommand)</source>
+        <translation>Zezwól na początkowe odkrycie(InitOpenCommand)</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="86"/>
+        <source>不安全控制项</source>
+        <translation>Niebezpieczne opcje sterujące</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="92"/>
+        <source>勾选任意一项后，本局录像将被标记为不公平，不计入排名与统计。</source>
+        <translation>Zaznaczenie dowolnej opcji oznacza nagranie jako nieuczciwe i wyklucza je z rankingów oraz statystyk.</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="111"/>
+        <source>允许预设局面(NewPresetGameCommand)</source>
+        <translation>Zezwól na zadaną planszę(NewPresetGameCommand)</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="124"/>
+        <source>允许鼠标点击(MouseClickCommand)</source>
+        <translation>Zezwól na kliknięcie myszy(MouseClickCommand)</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="137"/>
+        <source>允许局面更新(BoardUpdateEvent)</source>
+        <translation>Zezwól na aktualizację planszy(BoardUpdateEvent)</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="150"/>
         <source>算法类</source>
         <translation>Algorytm</translation>
     </message>
@@ -1007,12 +1047,6 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <location filename="../plugin_manager/config_widget.py" line="180"/>
         <source>插件</source>
         <translation>Wtyczka</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/gameAdvancedSettings.py" line="64"/>
-        <location filename="../dialogs/gameAdvancedSettings.py" line="76"/>
-        <source>允许 %1</source>
-        <translation>Zezwól na %1&gt;</translation>
     </message>
     <message>
                 <source>此插件无自定义配置</source>

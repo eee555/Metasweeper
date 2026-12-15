@@ -4,6 +4,7 @@ import logging
 import ms_toollib as ms
 import utils
 import metasweeper_checksum
+from shared_types.commands import FAIRNESS_EXEMPT_TAGS
 from config.constants import (
     READY, PLAYING, WIN, FAIL, DISPLAY, SHOW_DISPLAY,
     MODE_STANDARD, MODE_WIN7, MODE_CLASSIC_NO_GUESS, MODE_STRONG_NO_GUESS,
@@ -183,7 +184,8 @@ class GameEngine:
     def is_fair(self) -> bool:
         if self.board_constraint:
             return False
-        if self._allowed_controls:
+        # 初始化翻开等安全控制项不影响公平性。
+        if self._allowed_controls - FAIRNESS_EXEMPT_TAGS:
             return False
         return self.game_state in (WIN, FAIL, PLAYING)
 

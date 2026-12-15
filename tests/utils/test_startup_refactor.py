@@ -4,16 +4,20 @@ from types import SimpleNamespace
 
 from app import cli_check, plugin_commands, plugin_process
 from shared_types.commands import (
-    COMMAND_TYPES, NON_CHEAT_TAGS, MouseClickCommand, NewGameCommand,
-    command_tag,
+    COMMAND_TYPES, FAIRNESS_EXEMPT_TAGS, NON_CHEAT_TAGS, MouseClickCommand,
+    NewGameCommand, command_tag,
 )
 
 
 def test_non_cheat_classification_contract():
-    # 非作弊命令不得出现在高级设置的作弊开关里；含格子读取/代操作的命令仍在。
-    cheat_tags = {command_tag(t) for t in COMMAND_TYPES} - NON_CHEAT_TAGS
-    assert cheat_tags == {"new_preset_game", "mouse_click", "init_open"}
-    assert "new_random_game" not in cheat_tags
+    # 非作弊命令不得出现在高级设置的控制项里；初始化翻开会显示在安全组，
+    # 因此仍在控制项集合中，但不参与公平性判定。
+    control_tags = {command_tag(t) for t in COMMAND_TYPES} - NON_CHEAT_TAGS
+    assert control_tags == {"new_preset_game", "mouse_click", "init_open"}
+    assert "new_random_game" not in control_tags
+    assert FAIRNESS_EXEMPT_TAGS == {"init_open"}
+    assert FAIRNESS_EXEMPT_TAGS <= control_tags
+    assert not (FAIRNESS_EXEMPT_TAGS & NON_CHEAT_TAGS)
 
 
 def test_cli_missing_file_writes_next_to_main(monkeypatch, tmp_path):

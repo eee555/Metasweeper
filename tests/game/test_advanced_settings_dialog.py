@@ -11,7 +11,7 @@ from unittest.mock import Mock
 
 from PySide6.QtWidgets import QWidget
 
-from dialogs.gameAdvancedSettings import ui_Form
+from dialogs.gameAdvancedSettings import _ALLOW_CHECKBOXES, ui_Form
 from shared_types.commands import (
     COMMAND_TYPES, NON_CHEAT_TAGS, command_label, command_tag,
 )
@@ -28,9 +28,8 @@ def _make_window(tmp_path):
 
 
 def _checkbox_texts(dialog):
-    layout = dialog.verticalLayout_auth_items
-    return [layout.itemAt(i).widget().text()
-            for i in range(layout.count())]
+    return [getattr(dialog, widget_name).text()
+            for widget_name, _ in _ALLOW_CHECKBOXES]
 
 
 def test_dialog_builds_and_labels_are_filled(qtbot, tmp_path):
@@ -52,7 +51,18 @@ def test_dialog_builds_and_labels_are_filled(qtbot, tmp_path):
             assert not any(label in text for text in texts)
         else:
             assert any(label in text for text in texts)
-    assert any("board_update" in text for text in texts)
+    assert any("BoardUpdateEvent" in text for text in texts)
+
+
+def test_control_checkboxes_are_grouped_by_fairness(qtbot, tmp_path):
+    window = _make_window(tmp_path)
+    dialog = ui_Form(window)
+    qtbot.addWidget(dialog.Dialog)
+
+    assert dialog.checkBox_init_open.parent() is dialog.groupBox_safe_controls
+    for name in ("checkBox_new_preset_game", "checkBox_mouse_click",
+                 "checkBox_board_update"):
+        assert getattr(dialog, name).parent() is dialog.groupBox_unsafe_controls
 
 
 def test_toggling_persists_only_cheat_tags(qtbot, tmp_path):
@@ -60,8 +70,7 @@ def test_toggling_persists_only_cheat_tags(qtbot, tmp_path):
     dialog = ui_Form(window)
     qtbot.addWidget(dialog.Dialog)
 
-    layout = dialog.verticalLayout_auth_items
-    layout.itemAt(0).widget().setChecked(True)
+    dialog.checkBox_mouse_click.setChecked(True)
     dialog.pushButton_yes.click()
 
     config = IniConfig(window.game_setting.file_path)

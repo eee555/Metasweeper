@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>580</width>
-    <height>283</height>
+    <height>485</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -35,10 +35,10 @@
       <item>
        <widget class="QLabel" name="label_info_text">
         <property name="text">
-         <string>允许插件读取局面或代操作的控制项后（如局面更新、点击格子、预设局面等），当前局面的录像将自动标记为&quot;非正式&quot;，不计入任何排名与统计数据。各命令需要在&lt;a href=&quot;plugin:manager&quot; style=&quot;color:#00A2E8; text-decoration:underline;&quot;&gt;插件管理器&lt;/a&gt;中完成授权后才生效。换肤、音效与重开新局不影响成绩。</string>
+         <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;插件的控制类命令需要额外在&lt;a href=&quot;plugin:manager&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#00a2e8;&quot;&gt;插件管理器&lt;/span&gt;&lt;/a&gt;中完成授权后才生效。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
         </property>
         <property name="textFormat">
-         <enum>Qt::RichText</enum>
+         <enum>Qt::TextFormat::RichText</enum>
         </property>
         <property name="wordWrap">
          <bool>true</bool>
@@ -46,20 +46,98 @@
        </widget>
       </item>
       <item>
-       <widget class="QWidget" name="widget_auth_container" native="true">
-        <layout class="QVBoxLayout" name="verticalLayout_auth_items">
-         <property name="leftMargin">
-          <number>0</number>
-         </property>
-         <property name="topMargin">
-          <number>0</number>
-         </property>
-         <property name="rightMargin">
-          <number>0</number>
-         </property>
-         <property name="bottomMargin">
-          <number>0</number>
-         </property>
+       <widget class="QGroupBox" name="groupBox_safe_controls">
+        <property name="title">
+         <string>安全控制项</string>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_safe_controls">
+         <item>
+          <widget class="QLabel" name="label_safe_note">
+           <property name="text">
+            <string>勾选后不会影响录像的公平性，录像仍可计入排名与统计。</string>
+           </property>
+           <property name="textFormat">
+            <enum>Qt::TextFormat::PlainText</enum>
+           </property>
+           <property name="wordWrap">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkBox_init_open">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>32</height>
+            </size>
+           </property>
+           <property name="text">
+            <string>允许初始化翻开(InitOpenCommand)</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QGroupBox" name="groupBox_unsafe_controls">
+        <property name="title">
+         <string>不安全控制项</string>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_unsafe_controls">
+         <item>
+          <widget class="QLabel" name="label_unsafe_note">
+           <property name="text">
+            <string>勾选任意一项后，本局录像将被标记为不公平，不计入排名与统计。</string>
+           </property>
+           <property name="textFormat">
+            <enum>Qt::TextFormat::PlainText</enum>
+           </property>
+           <property name="wordWrap">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkBox_new_preset_game">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>32</height>
+            </size>
+           </property>
+           <property name="text">
+            <string>允许预设局面(NewPresetGameCommand)</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkBox_mouse_click">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>32</height>
+            </size>
+           </property>
+           <property name="text">
+            <string>允许鼠标点击(MouseClickCommand)</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkBox_board_update">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>32</height>
+            </size>
+           </property>
+           <property name="text">
+            <string>允许局面更新(BoardUpdateEvent)</string>
+           </property>
+          </widget>
+         </item>
         </layout>
        </widget>
       </item>
@@ -90,14 +168,14 @@
       </item>
      </layout>
     </widget>
-    </item>
-    <item>
-     <widget class="Line" name="line">
-      <property name="orientation">
-       <enum>Qt::Horizontal</enum>
-      </property>
-     </widget>
-    </item>
+   </item>
+   <item>
+    <widget class="Line" name="line">
+     <property name="orientation">
+      <enum>Qt::Orientation::Horizontal</enum>
+     </property>
+    </widget>
+   </item>
    <item>
     <widget class="QWidget" name="widget_buttons" native="true">
      <layout class="QHBoxLayout" name="horizontalLayout_buttons">
@@ -137,7 +215,7 @@
          </size>
         </property>
         <property name="focusPolicy">
-         <enum>Qt::NoFocus</enum>
+         <enum>Qt::FocusPolicy::NoFocus</enum>
         </property>
         <property name="text">
          <string>确定</string>
@@ -168,7 +246,7 @@
          </size>
         </property>
         <property name="focusPolicy">
-         <enum>Qt::NoFocus</enum>
+         <enum>Qt::FocusPolicy::NoFocus</enum>
         </property>
         <property name="text">
          <string>取消</string>

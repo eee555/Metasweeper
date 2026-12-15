@@ -9,6 +9,7 @@ from config.constants import (
     CELL_UNOPENED, CELL_FLAGGED,
 )
 from config.key_bindings import wheel_modifier
+from shared_types.commands import FAIRNESS_EXEMPT_TAGS
 from shared_types.events import ButtonClickEvent
 from shared_types.enums import ButtonEventType, MouseState
 from plugin_sdk.server_bridge import GameServerBridge
@@ -79,7 +80,8 @@ class MineSweeperGUIEvent(superGUI.Ui_MainWindow):
                     self.layMine(i // self.pixSize, j // self.pixSize)
                     self._mark_cursor_limit_for_new_game()
 
-                    if any((self.board_constraint, self._allowed_controls)):
+                    if any((self.board_constraint,
+                            self._allowed_controls - FAIRNESS_EXEMPT_TAGS)):
                         self.game_state = JOKING
                     else:
                         self.game_state = PLAYING

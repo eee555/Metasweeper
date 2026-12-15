@@ -120,5 +120,13 @@ class TestEngineMisc:
         assert e.is_official() is False
         assert e.is_fair() is False
 
+    def test_init_open_allowed_control_stays_fair(self):
+        e = GameEngine()
+        e.game_state = PLAYING
+        e._allowed_controls = {"init_open"}
+        assert e.is_fair() is True
+        e._allowed_controls = {"init_open", "mouse_click"}
+        assert e.is_fair() is False
+
     def test_checksum_module(self):
         assert isinstance(GameEngine.checksum_module_ok(), bool)

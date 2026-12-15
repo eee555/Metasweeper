@@ -7,7 +7,7 @@ from dialogs import gameDefinedParameter
 from plugin_sdk.server_bridge import GameServerBridge
 from shared_types.events import GameFinishedEvent, BoardUpdateEvent, GameStatusChangeEvent, CloseEvent, ShowPluginManagerEvent
 from shared_types.enums import GameMode, ButtonEventType, MouseState
-from shared_types.commands import NON_CHEAT_TAGS
+from shared_types.commands import NON_CHEAT_TAGS, FAIRNESS_EXEMPT_TAGS
 import superGUI
 from dialogs import gameAbout
 from dialogs import gameSettings
@@ -1614,7 +1614,8 @@ class MineSweeperGUI(MainWindowGUIImportExport):
     def is_fair(self) -> bool:
         if self.board_constraint:
             return False
-        if self._allowed_controls:
+        # 初始化翻开等安全控制项不影响公平性。
+        if self._allowed_controls - FAIRNESS_EXEMPT_TAGS:
             return False
         return self.game_state in ("win", "fail", "playing")
 

@@ -492,7 +492,7 @@
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="70"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="73"/>
         <location filename="../../uiFiles/ui_record_pop.ui" line="1077"/>
-        <location filename="../../uiFiles/ui_advanced.ui" line="143"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="221"/>
         <source>确定</source>
         <translation>確定</translation>
     </message>
@@ -510,7 +510,7 @@
         <location filename="../../uiFiles/ui_gs.ui" line="1320"/>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="54"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="54"/>
-        <location filename="../../uiFiles/ui_advanced.ui" line="174"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="252"/>
         <source>取消</source>
         <translation>キャンセル</translation>
     </message>
@@ -753,21 +753,61 @@
     </message>
     <message>
         <location filename="../../uiFiles/ui_advanced.ui" line="38"/>
-        <source>允许插件读取局面或代操作的控制项后（如局面更新、点击格子、预设局面等），当前局面的录像将自动标记为&quot;非正式&quot;，不计入任何排名与统计数据。各命令需要在&lt;a href=&quot;plugin:manager&quot; style=&quot;color:#00A2E8; text-decoration:underline;&quot;&gt;插件管理器&lt;/a&gt;中完成授权后才生效。换肤、音效与重开新局不影响成绩。</source>
-        <translation>盤面の読み取りや操作を代行する制御（盤面更新、セルクリック、プリセット盤面など）を許可すると、当該リプレイは自動的に「非公式」とマークされ、ランキングや統計に反映されません。各命令の権限は&lt;a href=&quot;plugin:manager&quot; style=&quot;color:#00A2E8; text-decoration:underline;&quot;&gt;プラグイン管理器&lt;/a&gt;で設定してください。スキン、効果音、新局開始は成績に影響しません。</translation>
+        <source>插件的控制类命令需要在&lt;a href=&quot;plugin:manager&quot; style=&quot;color:#00A2E8; text-decoration:underline;&quot;&gt;插件管理器&lt;/a&gt;中完成授权后才生效。控制项按是否影响录像公平性分为安全、不安全两组：勾选安全组不会影响公平性；勾选不安全组中的任意一项，本局录像将被标记为不公平，不计入排名与统计。</source>
+        <translation>プラグインの制御コマンドは、&lt;a href=&quot;plugin:manager&quot; style=&quot;color:#00A2E8; text-decoration:underline;&quot;&gt;プラグインマネージャー&lt;/a&gt;で承認された後にのみ有効になります。制御項目は録画の公平性への影響で安全・不安全の2グループに分かれています：安全グループを選択しても公平性には影響しません。不安全グループのいずれかを選択すると、この録画は不公平として記録され、ランキングと統計の対象外になります。</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_advanced.ui" line="72"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="51"/>
+        <source>安全控制项</source>
+        <translation>安全な制御項目</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="57"/>
+        <source>勾选后不会影响录像的公平性，录像仍可计入排名与统计。</source>
+        <translation>選択しても録画の公平性には影響せず、ランキングと統計の対象になります。</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="76"/>
+        <source>允许初始化翻开(InitOpenCommand)</source>
+        <translation>初期開示を許可(InitOpenCommand)</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="86"/>
+        <source>不安全控制项</source>
+        <translation>不安全な制御項目</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="92"/>
+        <source>勾选任意一项后，本局录像将被标记为不公平，不计入排名与统计。</source>
+        <translation>いずれかを選択すると、この録画は不公平として記録され、ランキングと統計の対象外になります。</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="111"/>
+        <source>允许预设局面(NewPresetGameCommand)</source>
+        <translation>プリセット盤面を許可(NewPresetGameCommand)</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="124"/>
+        <source>允许鼠标点击(MouseClickCommand)</source>
+        <translation>マウスクリックを許可(MouseClickCommand)</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="137"/>
+        <source>允许局面更新(BoardUpdateEvent)</source>
+        <translation>盤面更新を許可(BoardUpdateEvent)</translation>
+    </message>
+    <message>
+        <location filename="../../uiFiles/ui_advanced.ui" line="150"/>
         <source>算法类</source>
         <translation>アルゴリズム</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_advanced.ui" line="84"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="162"/>
         <source>勾选后永远使用筛选法埋雷，否则会适时改用调整法</source>
         <translation>ONで常にふるい法、OFFで状況に応じ調整法</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_advanced.ui" line="87"/>
+        <location filename="../../uiFiles/ui_advanced.ui" line="165"/>
         <source>永远使用筛选法埋雷（不推荐）</source>
         <translation>常にふるい法で配置（非推奨）</translation>
     </message>
@@ -1007,12 +1047,6 @@
         <location filename="../plugin_manager/config_widget.py" line="180"/>
         <source>插件</source>
         <translation>プラグイン</translation>
-    </message>
-    <message>
-        <location filename="../dialogs/gameAdvancedSettings.py" line="64"/>
-        <location filename="../dialogs/gameAdvancedSettings.py" line="76"/>
-        <source>允许 %1</source>
-        <translation>%1 を許可&gt;</translation>
     </message>
     <message>
                 <source>此插件无自定义配置</source>
