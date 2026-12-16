@@ -107,6 +107,29 @@ class _CursorGeometryFilter(QtCore.QObject):
         return False
 
 
+class _CursorEscapeFilter(QtCore.QObject):
+    """锁定生效时，ESC/退格/Delete 任意一键退出锁定；按键一律放行。
+
+    挂在 QApplication 上，才能在 QDialog.exec() 的模态循环里先于控件收到按键；
+    QShortcut 的 ApplicationShortcut 在模态循环下收不到，不能用于逃生。
+    """
+
+    _ESCAPE_KEYS = frozenset((
+        Qt.Key.Key_Escape, Qt.Key.Key_Backspace, Qt.Key.Key_Delete,
+    ))
+
+    def __init__(self, gui):
+        super().__init__()
+        self._gui = gui
+
+    def eventFilter(self, obj, event):
+        if (event.type() == QtCore.QEvent.Type.KeyPress
+                and event.key() in self._ESCAPE_KEYS
+                and self._gui.cursor_limit):
+            self._gui.set_cursor_lock(False)
+        return False
+
+
 def _enable_live_pluck(board):
     if hasattr(board, 'live_pluck_enabled'):
         board.live_pluck_enabled = True
@@ -142,6 +165,10 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         self._cursor_geometry_filter = _CursorGeometryFilter(self)
         self.label.installEventFilter(self._cursor_geometry_filter)
         self.mainWindow.installEventFilter(self._cursor_geometry_filter)
+        # 逃生键挂在应用级，避免被 QDialog.exec() 的模态循环屏蔽。
+        self._cursor_escape_filter = _CursorEscapeFilter(self)
+        if app is not None:
+            app.installEventFilter(self._cursor_escape_filter)
         self.mainWindow.dprChanged.connect(self.refresh_dpr_pixmaps)
         if self._saved_cursor_lock_pending:
             QTimer.singleShot(0, self._restore_saved_cursor_lock)
