@@ -11,7 +11,7 @@ def test_close_button_flag_is_preserved(qtbot, monkeypatch):
     monkeypatch.setattr(PingThread, "start", lambda self: None)
     github = GitHub(
         SourceManager(
-            {"Github": {"url": "https://example.com", "t": ""}},
+            {"Github": {"url": "https://example.com"}},
             "Github",
         ),
         "3.3.4",

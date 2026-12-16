@@ -7,6 +7,20 @@ import uuid
 from PySide6.QtCore import QUrl, QObject, Signal, QEventLoop, QCoreApplication, QThread, QElapsedTimer
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest, QNetworkReply
 
+# 更新检查是用户点开后立即等待的操作，而 Gitee/GitHub 的 releases 接口正常在 1s 内返回，
+# 国内网络劣化时也很少超过 3~5s。取 8s：比常见耗时留足余量，又不会让对话框长时间无响应；
+# 与插件管理器的 requests 超时（连接 3s / 读取 12s）处在同一量级。
+_REQUEST_TIMEOUT_MS = 8000
+
+# HTTP 状态码对应的用户可读提示；Qt 的 errorString() 是英文（如 401 的
+# "Host requires authentication"），不适合直接弹给用户。
+_HTTP_ERROR_MESSAGES = {
+    401: "更新服务器要求身份验证（HTTP 401），无法获取版本信息。",
+    403: "更新服务器拒绝了请求（HTTP 403），可能触发了频率限制，请稍后重试。",
+    404: "找不到请求的资源（HTTP 404），仓库或发布文件可能已被删除。",
+    429: "更新服务器请求过于频繁（HTTP 429），请稍后重试。",
+}
+
 
 class PingThread(QThread):
     pingSignal = Signal(str, float)
@@ -81,17 +95,6 @@ class SourceManager(QObject):
         当前使用的源
         """
         return self.__currentSource
-
-    @property
-    def token(self) -> str:
-        return self.__sources[self.currentSource]['t']
-
-    @property
-    def tokenUrl(self) -> str:
-        if self.currentSource == "gitee":
-            return f'?access_token={self.token}'
-        else:
-            return ""
 
     @currentSource.setter
     def currentSource(self, currentSource: str):
@@ -206,14 +209,14 @@ class GitHub(QObject):
         """
         获取最新的release的url
         """
-        return f'{self.sourceManager.currentSourceUrl}/releases/latest{self.sourceManager.tokenUrl}'
+        return f'{self.sourceManager.currentSourceUrl}/releases/latest'
 
     @property
     def releasesUrl(self) -> str:
         """
         获取所有release的url
         """
-        return f'{self.sourceManager.currentSourceUrl}/releases{self.sourceManager.tokenUrl}'
+        return f'{self.sourceManager.currentSourceUrl}/releases'
 
     def isNeedUpdate(self, isAsync: bool = True) -> bool | str | None:
         """
@@ -224,7 +227,8 @@ class GitHub(QObject):
                  str: 如果是异步，返回一个当前请求的唯一标识，并发射isNeedUpdateAsyncSignal信号
         """
 
-        nam, request = self.__createRequest(self.latestReleaseUrl)
+        nam, request = self.__createRequest(
+            self.latestReleaseUrl, _REQUEST_TIMEOUT_MS)
         reply = nam.get(request)
         reply.setObjectName(str(uuid.uuid1()))
         self.__replyDict[reply.objectName()] = reply
@@ -233,7 +237,7 @@ class GitHub(QObject):
             reply.finished.connect(loop.quit)
             loop.exec()
             if reply.error() != QNetworkReply.NetworkError.NoError:
-                self.error(reply.errorString())
+                self.error(self.__errorText(reply))
                 return None
             dataStr = reply.readAll().data().decode('utf-8')
             self.__replyDict.pop(reply.objectName())
@@ -251,7 +255,7 @@ class GitHub(QObject):
         if reply.error() == QNetworkReply.NetworkError.OperationCanceledError:
             pass
         elif reply.error() != QNetworkReply.NetworkError.NoError:
-            self.error(reply.errorString())
+            self.error(self.__errorText(reply))
         else:
             self.isNeedUpdateAsyncSignal.emit(
                 self.__isNeedUpdate(reply.readAll().data().decode('utf-8')))
@@ -267,7 +271,8 @@ class GitHub(QObject):
                  str: 如果是异步，返回一个当前请求的唯一标识，并发射latestReleaseAsyncSignal信号
         """
 
-        nam, request = self.__createRequest(self.latestReleaseUrl)
+        nam, request = self.__createRequest(
+            self.latestReleaseUrl, _REQUEST_TIMEOUT_MS)
         reply = nam.get(request)
         reply.setObjectName(str(uuid.uuid1()))
         self.__replyDict[reply.objectName()] = reply
@@ -276,7 +281,7 @@ class GitHub(QObject):
             reply.finished.connect(loop.quit)
             loop.exec()
             if reply.error() != QNetworkReply.NetworkError.NoError:
-                self.error(reply.errorString())
+                self.error(self.__errorText(reply))
                 return None
             dataStr = reply.readAll().data().decode('utf-8')
             self.__replyDict.pop(reply.objectName())
@@ -290,7 +295,7 @@ class GitHub(QObject):
         if reply.error() == QNetworkReply.NetworkError.OperationCanceledError:
             pass
         elif reply.error() != QNetworkReply.NetworkError.NoError:
-            self.error(reply.errorString())
+            self.error(self.__errorText(reply))
         else:
             self.latestReleaseAsyncSignal.emit(
                 ReleaseInfo(json.loads(reply.readAll().data().decode('utf-8')), self.versionReStr))
@@ -305,7 +310,8 @@ class GitHub(QObject):
         :return: list :如果不是异步，返回一个Release实例的列表
                  str: 如果是异步，返回一个当前请求的唯一标识，并发射releasesAsyncSignal信号
         """
-        nam, request = self.__createRequest(self.releasesUrl)
+        nam, request = self.__createRequest(
+            self.releasesUrl, _REQUEST_TIMEOUT_MS)
         reply = nam.get(request)
         reply.setObjectName(str(uuid.uuid1()))
         self.__replyDict[reply.objectName()] = reply
@@ -314,7 +320,7 @@ class GitHub(QObject):
             reply.finished.connect(loop.quit)
             loop.exec()
             if reply.error() != QNetworkReply.NetworkError.NoError:
-                self.error(reply.errorString())
+                self.error(self.__errorText(reply))
                 return None
             dataStr = reply.readAll().data().decode('utf-8')
             self.__replyDict.pop(reply.objectName())
@@ -331,7 +337,7 @@ class GitHub(QObject):
         if reply.error() == QNetworkReply.NetworkError.OperationCanceledError:
             pass
         elif reply.error() != QNetworkReply.NetworkError.NoError:
-            self.error(reply.errorString())
+            self.error(self.__errorText(reply))
         else:
             releases = self.__releases(reply.readAll().data().decode('utf-8'))
             self.releasesAsyncSignal.emit(releases)
@@ -355,13 +361,15 @@ class GitHub(QObject):
         reply.finished.connect(lambda: self.__saveFile(release))
         return reply.objectName()
 
-    def __createRequest(self, url: str) -> tuple[QNetworkAccessManager, QNetworkRequest]:
+    def __createRequest(self, url: str, timeoutMs: int = 0) -> tuple[QNetworkAccessManager, QNetworkRequest]:
         """
         创建一个QNetworkAccessManager和QNetworkRequest
         Parameters
         ----------
         url
             请求的url
+        timeoutMs
+            传输超时（毫秒），0 表示不设置（Qt 默认无限等待）
         Returns
         -------
         tuple[QNetworkAccessManager, QNetworkRequest]
@@ -372,7 +380,22 @@ class GitHub(QObject):
         request.setAttribute(
             QNetworkRequest.Attribute.RedirectPolicyAttribute,
             QNetworkRequest.RedirectPolicy.NoLessSafeRedirectPolicy)
+        if timeoutMs > 0:
+            request.setTransferTimeout(timeoutMs)
         return nam, request
+
+    @staticmethod
+    def __errorText(reply: QNetworkReply) -> str:
+        """把 Qt 的英文错误串换成用户能看懂的提示。"""
+        status = reply.attribute(
+            QNetworkRequest.Attribute.HttpStatusCodeAttribute)
+        if status in _HTTP_ERROR_MESSAGES:
+            return _HTTP_ERROR_MESSAGES[status]
+        if reply.error() == QNetworkReply.NetworkError.TimeoutError:
+            return "连接更新服务器超时，请检查网络后重试。"
+        if reply.error() == QNetworkReply.NetworkError.HostNotFoundError:
+            return "无法解析更新服务器地址，请检查网络或代理设置。"
+        return f"网络请求失败：{reply.errorString()}"
 
     def __downloadProgress(self, bytesReceived: int, bytesTotal: int):
         """
@@ -394,7 +417,7 @@ class GitHub(QObject):
         if reply.error() == QNetworkReply.NetworkError.OperationCanceledError:
             pass
         elif reply.error() != QNetworkReply.NetworkError.NoError:
-            self.error(reply.errorString())
+            self.error(self.__errorText(reply))
         else:
             # 临时文件夹
             tempDir = tempfile.gettempdir()

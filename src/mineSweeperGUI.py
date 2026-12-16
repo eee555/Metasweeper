@@ -1404,12 +1404,10 @@ class MineSweeperGUI(MainWindowGUIImportExport):
     def auto_Update(self):
         data = {
             "Github": {
-                "url": "https://api.github.com/repos/eee555/Metasweeper",
-                "t": ""
+                "url": "https://api.github.com/repos/eee555/Metasweeper"
             },
             "gitee": {
-                "url": "https://gitee.com/api/v5/repos/ee55/Metasweeper",
-                "t": "02d95b894b8a5ccb3731a9464b2a6f2b"
+                "url": "https://gitee.com/api/v5/repos/ee55/Metasweeper"
             }
         }
         update_dialog = CheckUpdateGui(GitHub(SourceManager(
