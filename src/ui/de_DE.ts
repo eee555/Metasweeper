@@ -238,7 +238,7 @@ Die Liste zeigt nur Plugins mit Berechtigung.</translation>
         <translation>Nach einem Sieg oder einer Niederlage mit der linken Maustaste auf das Spielfeld doppelklicken, um ein neues Spiel zu starten.</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_gs.ui" line="1233"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1325"/>
         <location filename="../../uiFiles/ui_about.ui" line="584"/>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="70"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="73"/>
@@ -248,7 +248,7 @@ Die Liste zeigt nur Plugins mit Berechtigung.</translation>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_gs.ui" line="1270"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1362"/>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="54"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="54"/>
         <location filename="../../uiFiles/ui_advanced.ui" line="252"/>
@@ -674,7 +674,7 @@ Die Liste zeigt nur Plugins mit Berechtigung.</translation>
         <translation>&quot;evfs&quot; automatisch speichern</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_gs.ui" line="1236"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1328"/>
         <location filename="../../uiFiles/ui_about.ui" line="587"/>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="73"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="76"/>
@@ -1050,52 +1050,52 @@ Die Liste zeigt nur Plugins mit Berechtigung.</translation>
         <translation>Dieses Plugin hat keine eigenen Einstellungen.</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="115"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1194"/>
         <source>文件位置</source>
         <translation>Dateispeicherort</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="125"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1245"/>
         <source>录像、统计、插件数据与 onnx 模型的保存位置；录像位于其下的 replay 文件夹。修改后重启生效。</source>
         <translation>Speicherort für Aufzeichnungen, Statistiken, Plugin-Daten und onnx-Modelle; die Aufzeichnungen liegen im Unterordner replay. Änderungen werden nach einem Neustart wirksam.</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="130"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1261"/>
         <source>选择…</source>
         <translation>Auswählen…</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="134"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1274"/>
         <source>默认</source>
         <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="140"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1226"/>
         <source>数据目录</source>
         <translation>Datenverzeichnis</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="154"/>
+        <location filename="../dialogs/gameSettings.py" line="118"/>
         <source>选择数据目录</source>
         <translation>Datenverzeichnis auswählen</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="160"/>
+        <location filename="../dialogs/gameSettings.py" line="124"/>
         <source>目录不可写</source>
         <translation>Verzeichnis nicht beschreibbar</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="161"/>
+        <location filename="../dialogs/gameSettings.py" line="125"/>
         <source>该目录不可写，请选择其他位置。</source>
         <translation>Dieses Verzeichnis ist nicht beschreibbar. Bitte wählen Sie einen anderen Speicherort.</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="177"/>
+        <location filename="../dialogs/gameSettings.py" line="141"/>
         <source>浏览器无法访问的位置</source>
         <translation>Im Browser nicht erreichbarer Speicherort</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="178"/>
+        <location filename="../dialogs/gameSettings.py" line="142"/>
         <source>是否仍要使用该位置？</source>
         <translation>Diesen Speicherort trotzdem verwenden?</translation>
     </message>
@@ -1710,12 +1710,12 @@ Bei „Nein“ verwendet das neue Verzeichnis nur die Standardeinstellungen.</tr
 Wird nach einem Neustart von Meta Minesweeper wirksam.</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="1831"/>
+        <location filename="../mineSweeperGUI.py" line="1829"/>
         <source>粘贴失败</source>
         <translation>Einfügen fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="1832"/>
+        <location filename="../mineSweeperGUI.py" line="1830"/>
         <source>剪贴板内容无法识别为扫雷局面</source>
         <translation>Zwischenablage-Inhalt nicht als Minenfeld erkennbar</translation>
     </message>

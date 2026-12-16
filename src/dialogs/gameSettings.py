@@ -9,8 +9,7 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtCore import Qt, QCoreApplication
 from PySide6.QtCore import QSortFilterProxyModel
 from PySide6.QtWidgets import (
-    QAbstractSpinBox, QComboBox, QSpinBox, QGroupBox, QHBoxLayout, QLabel,
-    QLineEdit, QPushButton, QVBoxLayout, QFileDialog, QMessageBox,
+    QAbstractSpinBox, QComboBox, QSpinBox, QFileDialog, QMessageBox,
 )
 from config.constants import BOARD_BEGINNER, BOARD_INTERMEDIATE, BOARD_EXPERT
 from utils.path_utils import resource_path
@@ -68,7 +67,11 @@ class ui_Form(Ui_Form):
 
         self.Dialog = RoundQDialog(mainWindow.mainWindow)
         self.setupUi(self.Dialog)
-        self._build_location_ui()
+        # 文件位置分组在 .ui 中静态声明；其内容（数据目录）只在 Windows 生效，
+        # 其他平台保持既有行为：整组不显示。
+        self.groupBox_file_location.setVisible(sys.platform == 'win32')
+        self.pushButton_data_dir.clicked.connect(self._choose_data_dir)
+        self.pushButton_data_dir_reset.clicked.connect(self._reset_data_dir)
         # NoButtons 配合全局 QSS 会将内部文本区挤成 1px；使用标准按钮布局，
         # 再隐藏按钮子控件，维持无箭头的外观并让数值正常显示。
         for spin_box in self.Dialog.findChildren(QSpinBox):
@@ -109,45 +112,6 @@ class ui_Form(Ui_Form):
         self.setParameter()
 
     # ── 文件位置 ──────────────────────────────────────
-
-    def _build_location_ui(self):
-        """在按钮行之前插入“文件位置”分组。"""
-        group = QGroupBox(QCoreApplication.translate("Form", "文件位置"))
-        layout = QVBoxLayout(group)
-        layout.setContentsMargins(0, 6, 0, 0)
-        layout.setSpacing(6)
-
-        # 数据目录指针只在 Windows 生效；macOS 保持既有行为，不显示该项
-        if sys.platform == 'win32':
-            self.lineEdit_data_dir = QLineEdit(group)
-            self.lineEdit_data_dir.setReadOnly(True)
-            self.lineEdit_data_dir.setMinimumHeight(32)
-            self.lineEdit_data_dir.setToolTip(QCoreApplication.translate(
-                "Form",
-                "录像、统计、插件数据与 onnx 模型的保存位置；"
-                "录像位于其下的 replay 文件夹。修改后重启生效。"))
-            self.pushButton_data_dir = QPushButton(
-                QCoreApplication.translate("Form", "选择…"), group)
-            self.pushButton_data_dir.setMinimumWidth(64)
-            self.pushButton_data_dir.clicked.connect(self._choose_data_dir)
-            self.pushButton_data_dir_reset = QPushButton(
-                QCoreApplication.translate("Form", "默认"), group)
-            self.pushButton_data_dir_reset.setMinimumWidth(64)
-            self.pushButton_data_dir_reset.clicked.connect(self._reset_data_dir)
-
-            data_row = QHBoxLayout()
-            data_row.setSpacing(6)
-            data_label = QLabel(QCoreApplication.translate("Form", "数据目录"), group)
-            data_label.setMinimumWidth(120)
-            data_row.addWidget(data_label)
-            data_row.addWidget(self.lineEdit_data_dir, 1)
-            data_row.addWidget(self.pushButton_data_dir)
-            data_row.addWidget(self.pushButton_data_dir_reset)
-            layout.addLayout(data_row)
-
-        # verticalLayout 的最后一项是“确定/取消”按钮行
-        self.verticalLayout.insertWidget(
-            max(0, self.verticalLayout.count() - 1), group)
 
     def _choose_data_dir(self):
         directory = QFileDialog.getExistingDirectory(

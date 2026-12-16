@@ -484,7 +484,7 @@
         <translation>試行回数：</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_gs.ui" line="1233"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1325"/>
         <location filename="../../uiFiles/ui_about.ui" line="584"/>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="70"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="73"/>
@@ -494,7 +494,7 @@
         <translation>確定</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_gs.ui" line="1236"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1328"/>
         <location filename="../../uiFiles/ui_about.ui" line="587"/>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="73"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="76"/>
@@ -504,7 +504,7 @@
         <translation>Return</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_gs.ui" line="1270"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1362"/>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="54"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="54"/>
         <location filename="../../uiFiles/ui_advanced.ui" line="252"/>
@@ -1050,52 +1050,52 @@
         <translation>このプラグインにはカスタム設定がありません。</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="115"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1194"/>
         <source>文件位置</source>
         <translation>ファイルの場所</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="125"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1245"/>
         <source>录像、统计、插件数据与 onnx 模型的保存位置；录像位于其下的 replay 文件夹。修改后重启生效。</source>
         <translation>録画、統計、プラグインデータ、onnx モデルの保存先です。録画はその下の replay フォルダーに保存されます。変更は再起動後に有効になります。</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="130"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1261"/>
         <source>选择…</source>
         <translation>選択…</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="134"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1274"/>
         <source>默认</source>
         <translation>既定</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="140"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1226"/>
         <source>数据目录</source>
         <translation>データディレクトリ</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="154"/>
+        <location filename="../dialogs/gameSettings.py" line="118"/>
         <source>选择数据目录</source>
         <translation>データディレクトリを選択</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="160"/>
+        <location filename="../dialogs/gameSettings.py" line="124"/>
         <source>目录不可写</source>
         <translation>ディレクトリに書き込みできません</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="161"/>
+        <location filename="../dialogs/gameSettings.py" line="125"/>
         <source>该目录不可写，请选择其他位置。</source>
         <translation>このディレクトリには書き込みできません。別の場所を選択してください。</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="177"/>
+        <location filename="../dialogs/gameSettings.py" line="141"/>
         <source>浏览器无法访问的位置</source>
         <translation>ブラウザーからアクセスできない場所</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="178"/>
+        <location filename="../dialogs/gameSettings.py" line="142"/>
         <source>是否仍要使用该位置？</source>
         <translation>この場所をそのまま使用しますか？</translation>
     </message>
@@ -1710,12 +1710,12 @@
 Metasweeper の再起動後に有効になります。</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="1831"/>
+        <location filename="../mineSweeperGUI.py" line="1829"/>
         <source>粘贴失败</source>
         <translation>貼り付け失敗</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="1832"/>
+        <location filename="../mineSweeperGUI.py" line="1830"/>
         <source>剪贴板内容无法识别为扫雷局面</source>
         <translation>クリップボードの内容がマインスイーパ盤面として認識できません</translation>
     </message>

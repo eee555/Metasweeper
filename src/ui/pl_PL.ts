@@ -238,7 +238,7 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <translation>Po wygranej lub przegranej kliknij dwukrotnie planszę lewym przyciskiem myszy, aby rozpocząć nową grę.</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_gs.ui" line="1233"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1325"/>
         <location filename="../../uiFiles/ui_about.ui" line="584"/>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="70"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="73"/>
@@ -248,7 +248,7 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <translation>Czy na pewno</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_gs.ui" line="1270"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1362"/>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="54"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="54"/>
         <location filename="../../uiFiles/ui_advanced.ui" line="252"/>
@@ -674,7 +674,7 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <translation>Automatycznie zapisywana kolekcja filmów</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/ui_gs.ui" line="1236"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1328"/>
         <location filename="../../uiFiles/ui_about.ui" line="587"/>
         <location filename="../../uiFiles/ui_defined_parameter.ui" line="73"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="76"/>
@@ -1050,52 +1050,52 @@ Lista pokazuje tylko wtyczki deklarujące uprawnienia.</translation>
         <translation>Ta wtyczka nie ma własnych ustawień.</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="115"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1194"/>
         <source>文件位置</source>
         <translation>Lokalizacja plików</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="125"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1245"/>
         <source>录像、统计、插件数据与 onnx 模型的保存位置；录像位于其下的 replay 文件夹。修改后重启生效。</source>
         <translation>Miejsce przechowywania nagrań, statystyk, danych wtyczek i modeli onnx; nagrania trafiają do podfolderu replay. Zmiany zaczną obowiązywać po ponownym uruchomieniu.</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="130"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1261"/>
         <source>选择…</source>
         <translation>Wybierz…</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="134"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1274"/>
         <source>默认</source>
         <translation>Domyślne</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="140"/>
+        <location filename="../../uiFiles/ui_gs.ui" line="1226"/>
         <source>数据目录</source>
         <translation>Katalog danych</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="154"/>
+        <location filename="../dialogs/gameSettings.py" line="118"/>
         <source>选择数据目录</source>
         <translation>Wybierz katalog danych</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="160"/>
+        <location filename="../dialogs/gameSettings.py" line="124"/>
         <source>目录不可写</source>
         <translation>Katalog niezapisywalny</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="161"/>
+        <location filename="../dialogs/gameSettings.py" line="125"/>
         <source>该目录不可写，请选择其他位置。</source>
         <translation>Ten katalog nie jest zapisywalny. Wybierz inną lokalizację.</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="177"/>
+        <location filename="../dialogs/gameSettings.py" line="141"/>
         <source>浏览器无法访问的位置</source>
         <translation>Lokalizacja niedostępna w przeglądarce</translation>
     </message>
     <message>
-        <location filename="../dialogs/gameSettings.py" line="178"/>
+        <location filename="../dialogs/gameSettings.py" line="142"/>
         <source>是否仍要使用该位置？</source>
         <translation>Czy mimo to użyć tej lokalizacji?</translation>
     </message>
@@ -1710,12 +1710,12 @@ Po wybraniu „Nie” nowy katalog będzie używał tylko ustawień domyślnych.
 Zmiana zacznie obowiązywać po ponownym uruchomieniu Trałowca Meta.</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="1831"/>
+        <location filename="../mineSweeperGUI.py" line="1829"/>
         <source>粘贴失败</source>
         <translation>Wklejanie nieudane</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="1832"/>
+        <location filename="../mineSweeperGUI.py" line="1830"/>
         <source>剪贴板内容无法识别为扫雷局面</source>
         <translation>Zawartość schowka nie została rozpoznana jako plansza sapera</translation>
     </message>

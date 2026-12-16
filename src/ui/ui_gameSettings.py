@@ -16,9 +16,9 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QCheckBox, QComboBox,
-    QFrame, QHBoxLayout, QLabel, QLineEdit,
-    QPushButton, QSizePolicy, QSpacerItem, QSpinBox,
-    QVBoxLayout, QWidget)
+    QFrame, QGroupBox, QHBoxLayout, QLabel,
+    QLineEdit, QPushButton, QSizePolicy, QSpacerItem,
+    QSpinBox, QVBoxLayout, QWidget)
 
 from ui.uiComponents import CountryComboBox
 
@@ -26,8 +26,8 @@ class Ui_Form(object):
     def setupUi(self, Form):
         if not Form.objectName():
             Form.setObjectName(u"Form")
-        Form.setWindowModality(Qt.NonModal)
-        Form.resize(554, 682)
+        Form.setWindowModality(Qt.WindowModality.NonModal)
+        Form.resize(554, 775)
         sizePolicy = QSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
@@ -36,7 +36,7 @@ class Ui_Form(object):
         Form.setMinimumSize(QSize(0, 0))
         Form.setMaximumSize(QSize(16777215, 16777215))
         Form.setMouseTracking(True)
-        Form.setFocusPolicy(Qt.ClickFocus)
+        Form.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         Form.setWindowTitle(u"")
         self.verticalLayout = QVBoxLayout(Form)
         self.verticalLayout.setObjectName(u"verticalLayout")
@@ -78,8 +78,8 @@ class Ui_Form(object):
         self.comboBox_gamemode.setSizePolicy(sizePolicy1)
         self.comboBox_gamemode.setMinimumSize(QSize(0, 32))
         self.comboBox_gamemode.setMaximumSize(QSize(16777215, 32))
-        self.comboBox_gamemode.setFocusPolicy(Qt.ClickFocus)
-        self.comboBox_gamemode.setSizeAdjustPolicy(QComboBox.AdjustToContents)
+        self.comboBox_gamemode.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+        self.comboBox_gamemode.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
 
         self.horizontalLayout_10.addWidget(self.comboBox_gamemode)
 
@@ -105,10 +105,10 @@ class Ui_Form(object):
         self.spinBox_pixsize.setSizePolicy(sizePolicy2)
         self.spinBox_pixsize.setMinimumSize(QSize(130, 32))
         self.spinBox_pixsize.setMaximumSize(QSize(16777215, 32))
-        self.spinBox_pixsize.setFocusPolicy(Qt.ClickFocus)
+        self.spinBox_pixsize.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         self.spinBox_pixsize.setFrame(True)
-        self.spinBox_pixsize.setAlignment(Qt.AlignCenter)
-        self.spinBox_pixsize.setButtonSymbols(QAbstractSpinBox.NoButtons)
+        self.spinBox_pixsize.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.spinBox_pixsize.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
         self.spinBox_pixsize.setKeyboardTracking(True)
         self.spinBox_pixsize.setProperty(u"showGroupSeparator", False)
         self.spinBox_pixsize.setMinimum(5)
@@ -129,16 +129,16 @@ class Ui_Form(object):
 
         self.frame = QFrame(Form)
         self.frame.setObjectName(u"frame")
-        self.frame.setFrameShape(QFrame.NoFrame)
-        self.frame.setFrameShadow(QFrame.Plain)
+        self.frame.setFrameShape(QFrame.Shape.NoFrame)
+        self.frame.setFrameShadow(QFrame.Shadow.Plain)
         self.frame.setLineWidth(0)
         self.horizontalLayout_6 = QHBoxLayout(self.frame)
         self.horizontalLayout_6.setObjectName(u"horizontalLayout_6")
         self.horizontalLayout_6.setContentsMargins(0, 0, 0, 0)
         self.frame_2 = QFrame(self.frame)
         self.frame_2.setObjectName(u"frame_2")
-        self.frame_2.setFrameShape(QFrame.NoFrame)
-        self.frame_2.setFrameShadow(QFrame.Plain)
+        self.frame_2.setFrameShape(QFrame.Shape.NoFrame)
+        self.frame_2.setFrameShadow(QFrame.Shadow.Plain)
         self.frame_2.setLineWidth(0)
         self.verticalLayout_3 = QVBoxLayout(self.frame_2)
         self.verticalLayout_3.setSpacing(5)
@@ -189,8 +189,8 @@ class Ui_Form(object):
 
         self.frame_3 = QFrame(self.frame)
         self.frame_3.setObjectName(u"frame_3")
-        self.frame_3.setFrameShape(QFrame.NoFrame)
-        self.frame_3.setFrameShadow(QFrame.Plain)
+        self.frame_3.setFrameShape(QFrame.Shape.NoFrame)
+        self.frame_3.setFrameShadow(QFrame.Shadow.Plain)
         self.frame_3.setLineWidth(0)
         self.verticalLayout_4 = QVBoxLayout(self.frame_3)
         self.verticalLayout_4.setSpacing(5)
@@ -200,10 +200,10 @@ class Ui_Form(object):
         self.lineEdit_label.setObjectName(u"lineEdit_label")
         self.lineEdit_label.setMinimumSize(QSize(0, 33))
         self.lineEdit_label.setMaximumSize(QSize(16777215, 33))
-        self.lineEdit_label.setFocusPolicy(Qt.ClickFocus)
+        self.lineEdit_label.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         self.lineEdit_label.setText(u"")
         self.lineEdit_label.setMaxLength(1024)
-        self.lineEdit_label.setAlignment(Qt.AlignCenter)
+        self.lineEdit_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.verticalLayout_4.addWidget(self.lineEdit_label)
 
@@ -211,10 +211,10 @@ class Ui_Form(object):
         self.lineEdit_unique_label.setObjectName(u"lineEdit_unique_label")
         self.lineEdit_unique_label.setMinimumSize(QSize(0, 33))
         self.lineEdit_unique_label.setMaximumSize(QSize(16777215, 33))
-        self.lineEdit_unique_label.setFocusPolicy(Qt.ClickFocus)
+        self.lineEdit_unique_label.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         self.lineEdit_unique_label.setText(u"")
         self.lineEdit_unique_label.setMaxLength(1024)
-        self.lineEdit_unique_label.setAlignment(Qt.AlignCenter)
+        self.lineEdit_unique_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.verticalLayout_4.addWidget(self.lineEdit_unique_label)
 
@@ -222,10 +222,10 @@ class Ui_Form(object):
         self.lineEdit_race_label.setObjectName(u"lineEdit_race_label")
         self.lineEdit_race_label.setMinimumSize(QSize(0, 33))
         self.lineEdit_race_label.setMaximumSize(QSize(16777215, 33))
-        self.lineEdit_race_label.setFocusPolicy(Qt.ClickFocus)
+        self.lineEdit_race_label.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         self.lineEdit_race_label.setText(u"")
         self.lineEdit_race_label.setMaxLength(1024)
-        self.lineEdit_race_label.setAlignment(Qt.AlignCenter)
+        self.lineEdit_race_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.verticalLayout_4.addWidget(self.lineEdit_race_label)
 
@@ -244,11 +244,11 @@ class Ui_Form(object):
         self.comboBox_country.setSizePolicy(sizePolicy3)
         self.comboBox_country.setMinimumSize(QSize(0, 31))
         self.comboBox_country.setMaximumSize(QSize(16777215, 31))
-        self.comboBox_country.setFocusPolicy(Qt.ClickFocus)
+        self.comboBox_country.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         self.comboBox_country.setAutoFillBackground(False)
         self.comboBox_country.setEditable(True)
         self.comboBox_country.setCurrentText(u"")
-        self.comboBox_country.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.comboBox_country.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.comboBox_country.setFrame(True)
         self.comboBox_country.setModelColumn(0)
 
@@ -265,7 +265,7 @@ class Ui_Form(object):
         self.label_national_flag.setStyleSheet(u"QLabel{\n"
 "background-color:rgb(255, 255, 255)\n"
 "}")
-        self.label_national_flag.setAlignment(Qt.AlignCenter)
+        self.label_national_flag.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.label_national_flag.setWordWrap(False)
 
         self.horizontalLayout_2.addWidget(self.label_national_flag)
@@ -294,8 +294,8 @@ class Ui_Form(object):
         self.verticalLayout_2.setContentsMargins(0, 0, 0, 0)
         self.frame_4 = QFrame(self.widget_2)
         self.frame_4.setObjectName(u"frame_4")
-        self.frame_4.setFrameShape(QFrame.StyledPanel)
-        self.frame_4.setFrameShadow(QFrame.Raised)
+        self.frame_4.setFrameShape(QFrame.Shape.StyledPanel)
+        self.frame_4.setFrameShadow(QFrame.Shadow.Raised)
         self.verticalLayout_5 = QVBoxLayout(self.frame_4)
         self.verticalLayout_5.setObjectName(u"verticalLayout_5")
         self.verticalLayout_5.setContentsMargins(6, 0, 0, 0)
@@ -359,10 +359,10 @@ class Ui_Form(object):
         self.spinBox_auto_replay.setSizePolicy(sizePolicy2)
         self.spinBox_auto_replay.setMinimumSize(QSize(130, 32))
         self.spinBox_auto_replay.setMaximumSize(QSize(16777215, 32))
-        self.spinBox_auto_replay.setFocusPolicy(Qt.ClickFocus)
+        self.spinBox_auto_replay.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         self.spinBox_auto_replay.setFrame(True)
-        self.spinBox_auto_replay.setAlignment(Qt.AlignCenter)
-        self.spinBox_auto_replay.setButtonSymbols(QAbstractSpinBox.NoButtons)
+        self.spinBox_auto_replay.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.spinBox_auto_replay.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
         self.spinBox_auto_replay.setKeyboardTracking(True)
         self.spinBox_auto_replay.setProperty(u"showGroupSeparator", False)
         self.spinBox_auto_replay.setMinimum(0)
@@ -435,8 +435,8 @@ class Ui_Form(object):
         self.lineEdit_constraint.setObjectName(u"lineEdit_constraint")
         self.lineEdit_constraint.setMinimumSize(QSize(0, 32))
         self.lineEdit_constraint.setMaximumSize(QSize(16777215, 32))
-        self.lineEdit_constraint.setFocusPolicy(Qt.ClickFocus)
-        self.lineEdit_constraint.setAlignment(Qt.AlignCenter)
+        self.lineEdit_constraint.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+        self.lineEdit_constraint.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.horizontalLayout.addWidget(self.lineEdit_constraint)
 
@@ -464,10 +464,10 @@ class Ui_Form(object):
         self.spinBox_attempt_times_limit.setSizePolicy(sizePolicy2)
         self.spinBox_attempt_times_limit.setMinimumSize(QSize(130, 32))
         self.spinBox_attempt_times_limit.setMaximumSize(QSize(16777215, 32))
-        self.spinBox_attempt_times_limit.setFocusPolicy(Qt.ClickFocus)
+        self.spinBox_attempt_times_limit.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         self.spinBox_attempt_times_limit.setFrame(True)
-        self.spinBox_attempt_times_limit.setAlignment(Qt.AlignCenter)
-        self.spinBox_attempt_times_limit.setButtonSymbols(QAbstractSpinBox.NoButtons)
+        self.spinBox_attempt_times_limit.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.spinBox_attempt_times_limit.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
         self.spinBox_attempt_times_limit.setKeyboardTracking(True)
         self.spinBox_attempt_times_limit.setProperty(u"showGroupSeparator", False)
         self.spinBox_attempt_times_limit.setMinimum(0)
@@ -493,6 +493,51 @@ class Ui_Form(object):
 
         self.verticalLayout.addWidget(self.line_2)
 
+        self.groupBox_file_location = QGroupBox(Form)
+        self.groupBox_file_location.setObjectName(u"groupBox_file_location")
+        self.verticalLayout_location = QVBoxLayout(self.groupBox_file_location)
+        self.verticalLayout_location.setSpacing(6)
+        self.verticalLayout_location.setObjectName(u"verticalLayout_location")
+        self.verticalLayout_location.setContentsMargins(6, 6, 0, 0)
+        self.horizontalLayout_location = QHBoxLayout()
+        self.horizontalLayout_location.setSpacing(6)
+        self.horizontalLayout_location.setObjectName(u"horizontalLayout_location")
+        self.label_data_dir = QLabel(self.groupBox_file_location)
+        self.label_data_dir.setObjectName(u"label_data_dir")
+        self.label_data_dir.setMinimumSize(QSize(120, 0))
+
+        self.horizontalLayout_location.addWidget(self.label_data_dir)
+
+        self.lineEdit_data_dir = QLineEdit(self.groupBox_file_location)
+        self.lineEdit_data_dir.setObjectName(u"lineEdit_data_dir")
+        sizePolicy4 = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        sizePolicy4.setHorizontalStretch(1)
+        sizePolicy4.setVerticalStretch(0)
+        sizePolicy4.setHeightForWidth(self.lineEdit_data_dir.sizePolicy().hasHeightForWidth())
+        self.lineEdit_data_dir.setSizePolicy(sizePolicy4)
+        self.lineEdit_data_dir.setMinimumSize(QSize(0, 32))
+        self.lineEdit_data_dir.setReadOnly(True)
+
+        self.horizontalLayout_location.addWidget(self.lineEdit_data_dir)
+
+        self.pushButton_data_dir = QPushButton(self.groupBox_file_location)
+        self.pushButton_data_dir.setObjectName(u"pushButton_data_dir")
+        self.pushButton_data_dir.setMinimumSize(QSize(64, 0))
+
+        self.horizontalLayout_location.addWidget(self.pushButton_data_dir)
+
+        self.pushButton_data_dir_reset = QPushButton(self.groupBox_file_location)
+        self.pushButton_data_dir_reset.setObjectName(u"pushButton_data_dir_reset")
+        self.pushButton_data_dir_reset.setMinimumSize(QSize(64, 0))
+
+        self.horizontalLayout_location.addWidget(self.pushButton_data_dir_reset)
+
+
+        self.verticalLayout_location.addLayout(self.horizontalLayout_location)
+
+
+        self.verticalLayout.addWidget(self.groupBox_file_location)
+
         self.widget_7 = QWidget(Form)
         self.widget_7.setObjectName(u"widget_7")
         self.horizontalLayout_11 = QHBoxLayout(self.widget_7)
@@ -505,7 +550,7 @@ class Ui_Form(object):
         self.pushButton_yes.setSizePolicy(sizePolicy3)
         self.pushButton_yes.setMinimumSize(QSize(100, 36))
         self.pushButton_yes.setMaximumSize(QSize(16777215, 16777215))
-        self.pushButton_yes.setFocusPolicy(Qt.NoFocus)
+        self.pushButton_yes.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.pushButton_yes.setAutoDefault(False)
         self.pushButton_yes.setFlat(False)
 
@@ -517,13 +562,14 @@ class Ui_Form(object):
         self.pushButton_no.setSizePolicy(sizePolicy3)
         self.pushButton_no.setMinimumSize(QSize(100, 36))
         self.pushButton_no.setMaximumSize(QSize(16777215, 16777215))
-        self.pushButton_no.setFocusPolicy(Qt.NoFocus)
+        self.pushButton_no.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
         self.horizontalLayout_11.addWidget(self.pushButton_no)
 
 
         self.verticalLayout.addWidget(self.widget_7)
 
+        self.groupBox_file_location.raise_()
         self.line_2.raise_()
         self.line_3.raise_()
         self.line_4.raise_()
@@ -612,6 +658,13 @@ class Ui_Form(object):
         self.label_constraint.setText(QCoreApplication.translate("Form", u"\u5c40\u9762\u7ea6\u675f\uff1a", None))
         self.lineEdit_constraint.setText("")
         self.label_attempt_times_limit.setText(QCoreApplication.translate("Form", u"\u5c1d\u8bd5\u6b21\u6570\uff1a", None))
+        self.groupBox_file_location.setTitle(QCoreApplication.translate("Form", u"\u6587\u4ef6\u4f4d\u7f6e", None))
+        self.label_data_dir.setText(QCoreApplication.translate("Form", u"\u6570\u636e\u76ee\u5f55", None))
+#if QT_CONFIG(tooltip)
+        self.lineEdit_data_dir.setToolTip(QCoreApplication.translate("Form", u"\u5f55\u50cf\u3001\u7edf\u8ba1\u3001\u63d2\u4ef6\u6570\u636e\u4e0e onnx \u6a21\u578b\u7684\u4fdd\u5b58\u4f4d\u7f6e\uff1b\u5f55\u50cf\u4f4d\u4e8e\u5176\u4e0b\u7684 replay \u6587\u4ef6\u5939\u3002\u4fee\u6539\u540e\u91cd\u542f\u751f\u6548\u3002", None))
+#endif // QT_CONFIG(tooltip)
+        self.pushButton_data_dir.setText(QCoreApplication.translate("Form", u"\u9009\u62e9\u2026", None))
+        self.pushButton_data_dir_reset.setText(QCoreApplication.translate("Form", u"\u9ed8\u8ba4", None))
         self.pushButton_yes.setText(QCoreApplication.translate("Form", u"\u786e\u5b9a", None))
 #if QT_CONFIG(shortcut)
         self.pushButton_yes.setShortcut(QCoreApplication.translate("Form", u"Return", None))

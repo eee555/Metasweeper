@@ -37,6 +37,14 @@ QPushButton {
     font-weight: bold;
 }
 
+/* 设置页「文件位置」行的辅助按钮（选择… / 默认）：
+   与输入框同排，用更小的字号加内边距，让文字四周留白、不被文字撑满。 */
+QPushButton#pushButton_data_dir,
+QPushButton#pushButton_data_dir_reset {
+    font-size: 12pt;
+    padding: 5px 12px;
+}
+
 QComboBox {
     border-width: 2px;
     border-radius: 8px;
