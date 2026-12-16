@@ -1698,9 +1698,8 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         """切回主窗口（含关闭弹窗）后恢复仍启用的锁定。"""
         self._application_active = True
         self._restore_saved_cursor_lock()
-        if self.cursor_locked and self._cursor_lock_suspended:
-            self.limit_cursor()
-            self._cursor_lock_suspended = False
+        # 弹窗仍在前台时不能施锁，否则会与模态弹窗抢焦点。
+        self._sync_cursor_lock_with_focus()
 
     def _restore_saved_cursor_lock(self) -> None:
         if not self._saved_cursor_lock_pending:

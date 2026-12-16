@@ -56,7 +56,8 @@ class BoardRenderer:
         self._clip_mouse(rect)
         hwnd = mainWindow.winId()
         win32gui.SetWindowPos(hwnd, win32con.HWND_TOPMOST, 0, 0, 0, 0,
-                              win32con.SWP_NOMOVE | win32con.SWP_NOSIZE)
+                              win32con.SWP_NOMOVE | win32con.SWP_NOSIZE
+                              | win32con.SWP_NOACTIVATE)
 
     def unlimit_cursor(self, mainWindow) -> None:
         if sys.platform != "win32":
@@ -64,7 +65,8 @@ class BoardRenderer:
         ctypes.windll.user32.ClipCursor(None)
         hwnd = mainWindow.winId()
         win32gui.SetWindowPos(hwnd, win32con.HWND_NOTOPMOST, 0, 0, 0, 0,
-                              win32con.SWP_NOMOVE | win32con.SWP_NOSIZE)
+                              win32con.SWP_NOMOVE | win32con.SWP_NOSIZE
+                              | win32con.SWP_NOACTIVATE)
 
     @staticmethod
     def _clip_mouse(rect: QRect) -> None:
