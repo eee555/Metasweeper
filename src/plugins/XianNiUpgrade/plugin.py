@@ -347,7 +347,8 @@ class XianNiUpgradePlugin(BasePlugin[XianNiUpgradeConfig]):
         cells = row * column
         long_side = max(row, column)
         short_side = min(row, column)
-        if mine_num / cells <= 0.8 and mode in (0, 4, 7) or mine_num / cells <= 0.3 and mode in (5, 6):
+        if mine_num / cells <= 0.8 and mode in (0, 4, 7) or mine_num / cells <= 0.3 and \
+             row >= 8 and column >= 8 and  mode in (5, 6):
             exp_b = k * (1.08 ** (mine_num / cells * 341.0)) * \
                 short_side ** 1.2 * long_side ** 1.6 / 17411.0
         else:

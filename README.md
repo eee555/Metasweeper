@@ -234,7 +234,14 @@
 ## 下载链接
 
 ### 正式版v3.4.0：
-- 
+- 增加了插件市场，增加了若干插件，及相关功能优化
+- 开始支持双击递归、标雷递归、双击标雷递归、无猜双击递归、无猜标雷递归、无猜双击标雷递归
+- 现在绝大多数快捷键是可以修改的
+- 数据目录现在可以修改位置，并提供迁移能力
+- 开启“光标不能超出边框”时，不再随游戏结束解除，可以使用“ESC”、“backspace”、“delete”等快捷键退出
+- 增加了optimal_clicks指标，且计时器支持惰性计算
+- 增加了击打感设置项
+- 优化了使用体验，特别是流畅性，并修复了以下bug：优化了雷修境界中积分的计算公式；能够播放带有问号的avf录像；播放录像时，按下数字键切换难度不会闪退；正确实现nf的判断条件；修正了过期的链接。
 链接：[https://gitee.com/ee55/Metasweeper/releases/download/3.4.0/Metasweeper-3.4.0.exe](https://gitee.com/ee55/Metasweeper/releases/download/3.4.0/Metasweeper-3.4.0.exe)、[https://github.com/eee555/Metasweeper/releases/download/3.4.0/Metasweeper-3.4.0.exe](https://github.com/eee555/Metasweeper/releases/download/3.4.0/Metasweeper-3.4.0.exe)
 
 ### 正式版v3.3.4：
