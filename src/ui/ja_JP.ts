@@ -247,8 +247,8 @@
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="148"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="573"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1047"/>
-        <location filename="../mineSweeperGUI.py" line="936"/>
-        <location filename="../mineSweeperGUI.py" line="940"/>
+        <location filename="../mineSweeperGUI.py" line="959"/>
+        <location filename="../mineSweeperGUI.py" line="963"/>
         <location filename="../shared_types/enums.py" line="170"/>
         <location filename="../utils/helpers.py" line="67"/>
         <source>标准</source>
@@ -259,7 +259,7 @@
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="153"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="578"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1052"/>
-        <location filename="../mineSweeperGUI.py" line="943"/>
+        <location filename="../mineSweeperGUI.py" line="966"/>
         <source>Win7</source>
         <translation>Win7</translation>
     </message>
@@ -268,7 +268,7 @@
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="158"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="583"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1057"/>
-        <location filename="../mineSweeperGUI.py" line="949"/>
+        <location filename="../mineSweeperGUI.py" line="972"/>
         <location filename="../shared_types/enums.py" line="178"/>
         <location filename="../utils/helpers.py" line="79"/>
         <source>强无猜</source>
@@ -279,7 +279,7 @@
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="163"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="588"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1062"/>
-        <location filename="../mineSweeperGUI.py" line="952"/>
+        <location filename="../mineSweeperGUI.py" line="975"/>
         <location filename="../shared_types/enums.py" line="180"/>
         <location filename="../utils/helpers.py" line="81"/>
         <source>弱无猜</source>
@@ -290,7 +290,7 @@
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="168"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="593"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1067"/>
-        <location filename="../mineSweeperGUI.py" line="946"/>
+        <location filename="../mineSweeperGUI.py" line="969"/>
         <location filename="../shared_types/enums.py" line="176"/>
         <location filename="../utils/helpers.py" line="77"/>
         <source>经典无猜</source>
@@ -301,7 +301,7 @@
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="173"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="598"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1072"/>
-        <location filename="../mineSweeperGUI.py" line="955"/>
+        <location filename="../mineSweeperGUI.py" line="978"/>
         <location filename="../shared_types/enums.py" line="182"/>
         <location filename="../utils/helpers.py" line="83"/>
         <source>准无猜</source>
@@ -312,7 +312,7 @@
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="178"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="603"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1077"/>
-        <location filename="../mineSweeperGUI.py" line="958"/>
+        <location filename="../mineSweeperGUI.py" line="981"/>
         <location filename="../shared_types/enums.py" line="184"/>
         <location filename="../utils/helpers.py" line="85"/>
         <source>强可猜</source>
@@ -323,7 +323,7 @@
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="183"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="608"/>
         <location filename="../../uiFiles/ui_gs_shortcuts.ui" line="1082"/>
-        <location filename="../mineSweeperGUI.py" line="961"/>
+        <location filename="../mineSweeperGUI.py" line="984"/>
         <location filename="../shared_types/enums.py" line="186"/>
         <location filename="../utils/helpers.py" line="87"/>
         <source>弱可猜</source>
@@ -331,7 +331,7 @@
     </message>
     <message>
         <location filename="../../uiFiles/ui_gs.ui" line="164"/>
-        <location filename="../mineSweeperGUI.py" line="964"/>
+        <location filename="../mineSweeperGUI.py" line="987"/>
         <location filename="../shared_types/enums.py" line="188"/>
         <location filename="../utils/helpers.py" line="89"/>
         <source>双击递归</source>
@@ -339,7 +339,7 @@
     </message>
     <message>
         <location filename="../../uiFiles/ui_gs.ui" line="169"/>
-        <location filename="../mineSweeperGUI.py" line="967"/>
+        <location filename="../mineSweeperGUI.py" line="990"/>
         <location filename="../shared_types/enums.py" line="190"/>
         <location filename="../utils/helpers.py" line="91"/>
         <source>标雷递归</source>
@@ -347,7 +347,7 @@
     </message>
     <message>
         <location filename="../../uiFiles/ui_gs.ui" line="174"/>
-        <location filename="../mineSweeperGUI.py" line="970"/>
+        <location filename="../mineSweeperGUI.py" line="993"/>
         <location filename="../shared_types/enums.py" line="192"/>
         <location filename="../utils/helpers.py" line="93"/>
         <source>双击标雷递归</source>
@@ -355,7 +355,7 @@
     </message>
     <message>
         <location filename="../../uiFiles/ui_gs.ui" line="179"/>
-        <location filename="../mineSweeperGUI.py" line="973"/>
+        <location filename="../mineSweeperGUI.py" line="996"/>
         <location filename="../shared_types/enums.py" line="194"/>
         <location filename="../utils/helpers.py" line="95"/>
         <source>无猜双击递归</source>
@@ -363,7 +363,7 @@
     </message>
     <message>
         <location filename="../../uiFiles/ui_gs.ui" line="184"/>
-        <location filename="../mineSweeperGUI.py" line="976"/>
+        <location filename="../mineSweeperGUI.py" line="999"/>
         <location filename="../shared_types/enums.py" line="196"/>
         <location filename="../utils/helpers.py" line="97"/>
         <source>无猜标雷递归</source>
@@ -371,7 +371,7 @@
     </message>
     <message>
         <location filename="../../uiFiles/ui_gs.ui" line="189"/>
-        <location filename="../mineSweeperGUI.py" line="979"/>
+        <location filename="../mineSweeperGUI.py" line="1002"/>
         <location filename="../shared_types/enums.py" line="198"/>
         <location filename="../utils/helpers.py" line="99"/>
         <source>无猜双击标雷递归</source>
@@ -870,7 +870,7 @@
         <translation>カスタム</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="938"/>
+        <location filename="../mineSweeperGUI.py" line="961"/>
         <source>标准（盲扫）</source>
         <translation>標準 (ブラインド)</translation>
     </message>
@@ -1356,7 +1356,7 @@
         <translation>ゲーム</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="780"/>
+        <location filename="../../uiFiles/main_board.ui" line="781"/>
         <source>导出</source>
         <translation>エクスポート</translation>
     </message>
@@ -1381,112 +1381,112 @@
         <translation>表示</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="809"/>
+        <location filename="../../uiFiles/main_board.ui" line="810"/>
         <source>新游戏</source>
         <translation>新規ゲーム</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="826"/>
+        <location filename="../../uiFiles/main_board.ui" line="827"/>
         <source>初级</source>
         <translation>初級</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="843"/>
+        <location filename="../../uiFiles/main_board.ui" line="844"/>
         <source>中级</source>
         <translation>中級</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="857"/>
+        <location filename="../../uiFiles/main_board.ui" line="858"/>
         <source>高级</source>
         <translation>上級</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="871"/>
+        <location filename="../../uiFiles/main_board.ui" line="872"/>
         <source>自定义</source>
         <translation>カスタム</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="885"/>
+        <location filename="../../uiFiles/main_board.ui" line="886"/>
         <source>退出</source>
         <translation>終了</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="899"/>
+        <location filename="../../uiFiles/main_board.ui" line="900"/>
         <source>游戏设置</source>
         <translation>ゲーム設定</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="913"/>
+        <location filename="../../uiFiles/main_board.ui" line="914"/>
         <source>关于</source>
         <translation>バージョン情報</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="927"/>
+        <location filename="../../uiFiles/main_board.ui" line="928"/>
         <source>快捷键设置</source>
         <translation>ショートカット設定</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="941"/>
+        <location filename="../../uiFiles/main_board.ui" line="942"/>
         <source>打开</source>
         <translation>開く</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1007"/>
+        <location filename="../../uiFiles/main_board.ui" line="1008"/>
         <source>鼠标设置</source>
         <translation>マウス設定</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1073"/>
+        <location filename="../../uiFiles/main_board.ui" line="1074"/>
         <source>保存</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1081"/>
+        <location filename="../../uiFiles/main_board.ui" line="1082"/>
         <source>回放</source>
         <translation>リプレイ</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1089"/>
+        <location filename="../../uiFiles/main_board.ui" line="1090"/>
         <source>检查更新</source>
         <translation>更新確認</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1103"/>
+        <location filename="../../uiFiles/main_board.ui" line="1104"/>
         <source>录像目录</source>
         <translation>リプレイフォルダ</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1120"/>
+        <location filename="../../uiFiles/main_board.ui" line="1132"/>
         <source>设置目录</source>
         <translation>設定フォルダ</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1131"/>
+        <location filename="../../uiFiles/main_board.ui" line="1143"/>
         <source>成就</source>
         <translation>実績</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1145"/>
+        <location filename="../../uiFiles/main_board.ui" line="1157"/>
         <source>个人纪录</source>
         <translation>個人記録</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1159"/>
+        <location filename="../../uiFiles/main_board.ui" line="1171"/>
         <source>插件</source>
         <translation>プラグイン</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1167"/>
+        <location filename="../../uiFiles/main_board.ui" line="1179"/>
         <source>高级设置</source>
         <translation>詳細設定</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1195"/>
+        <location filename="../../uiFiles/main_board.ui" line="1207"/>
         <source>Arbiter dat</source>
         <translation>Arbiter dat</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="774"/>
+        <location filename="../../uiFiles/main_board.ui" line="775"/>
         <location filename="../mainWindowGUIImportExport.py" line="188"/>
         <location filename="../mainWindowGUIImportExport.py" line="203"/>
         <source>导入</source>
@@ -1634,9 +1634,9 @@
         <translation>エクスポート成功</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1223"/>
-        <location filename="../../uiFiles/main_board.ui" line="1226"/>
-        <location filename="../../uiFiles/main_board.ui" line="1229"/>
+        <location filename="../../uiFiles/main_board.ui" line="1235"/>
+        <location filename="../../uiFiles/main_board.ui" line="1238"/>
+        <location filename="../../uiFiles/main_board.ui" line="1241"/>
         <source>导出全部 CSV</source>
         <translation>すべてのCSVをエクスポート</translation>
     </message>
@@ -1674,19 +1674,19 @@
         <translation>記録が見つかりません</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="209"/>
+        <location filename="../../uiFiles/main_board.ui" line="1121"/>
         <source>数据目录</source>
         <translation>データディレクトリ</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="1281"/>
-        <location filename="../mineSweeperGUI.py" line="1295"/>
-        <location filename="../mineSweeperGUI.py" line="1298"/>
+        <location filename="../mineSweeperGUI.py" line="1304"/>
+        <location filename="../mineSweeperGUI.py" line="1318"/>
+        <location filename="../mineSweeperGUI.py" line="1321"/>
         <source>更改数据目录</source>
         <translation>データディレクトリを変更</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="1282"/>
+        <location filename="../mineSweeperGUI.py" line="1305"/>
         <source>是否把现有统计、插件数据与录像迁移到新目录？
 
 {path}
@@ -1699,7 +1699,7 @@
 「いいえ」を選ぶと、新しいディレクトリでは既定の設定のみを使用します。</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="1299"/>
+        <location filename="../mineSweeperGUI.py" line="1322"/>
         <source>数据目录已设为：
 {path}
 
@@ -1710,47 +1710,47 @@
 Metasweeper の再起動後に有効になります。</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="1829"/>
+        <location filename="../mineSweeperGUI.py" line="1851"/>
         <source>粘贴失败</source>
         <translation>貼り付け失敗</translation>
     </message>
     <message>
-        <location filename="../mineSweeperGUI.py" line="1830"/>
+        <location filename="../mineSweeperGUI.py" line="1852"/>
         <source>剪贴板内容无法识别为扫雷局面</source>
         <translation>クリップボードの内容がマインスイーパ盤面として認識できません</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="770"/>
+        <location filename="../../uiFiles/main_board.ui" line="771"/>
         <source>数据</source>
         <translation>データ</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="790"/>
+        <location filename="../../uiFiles/main_board.ui" line="791"/>
         <source>复制局面</source>
         <translation>局面をコピー</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1308"/>
+        <location filename="../../uiFiles/main_board.ui" line="1320"/>
         <source>局面数组</source>
         <translation>局面配列</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1319"/>
+        <location filename="../../uiFiles/main_board.ui" line="1331"/>
         <source>.board 文件（ascii）</source>
         <translation>.boardファイル（ascii）</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1330"/>
+        <location filename="../../uiFiles/main_board.ui" line="1342"/>
         <source>.board 文件（emoji）</source>
         <translation>.boardファイル（emoji）</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1341"/>
+        <location filename="../../uiFiles/main_board.ui" line="1353"/>
         <source>局面图片（png）</source>
         <translation>局面画像（png）</translation>
     </message>
     <message>
-        <location filename="../../uiFiles/main_board.ui" line="1352"/>
+        <location filename="../../uiFiles/main_board.ui" line="1364"/>
         <source>局面图片（svg）</source>
         <translation>局面画像（svg）</translation>
     </message>

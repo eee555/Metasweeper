@@ -752,6 +752,7 @@
      <string>查看</string>
     </property>
     <addaction name="action_open_replay"/>
+    <addaction name="action_open_data_dir"/>
     <addaction name="action_open_ini"/>
     <addaction name="separator"/>
     <addaction name="actionchajian"/>
@@ -1113,6 +1114,17 @@
    </property>
    <property name="menuRole">
     <enum>QAction::TextHeuristicRole</enum>
+   </property>
+  </action>
+  <action name="action_open_data_dir">
+   <property name="text">
+    <string>数据目录</string>
+   </property>
+   <property name="font">
+    <font>
+     <family>微软雅黑</family>
+     <pointsize>12</pointsize>
+    </font>
    </property>
   </action>
   <action name="action_open_ini">

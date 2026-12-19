@@ -1,7 +1,7 @@
 import base64
 from PySide6 import QtCore
 from PySide6.QtCore import QTimer, QCoreApplication, Qt, QRect, QUrl
-from PySide6.QtGui import QPixmap, QDesktopServices, QAction
+from PySide6.QtGui import QPixmap, QDesktopServices
 import msgspec
 from dialogs import gameDefinedParameter
 from plugin_sdk.server_bridge import GameServerBridge
@@ -232,12 +232,8 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             lambda: self.trans_language("ja_JP"))
 
         # 查看菜单：录像目录 = <数据目录>/replay；数据目录可配置；设置目录固定
-        self.action_open_data = QAction(
-            _translate("MainWindow", "数据目录"), self.mainWindow)
-        self.action_open_data.setObjectName("action_open_data")
-        self.menu_4.insertAction(self.action_open_ini, self.action_open_data)
         self.action_open_replay.triggered.connect(self._open_replay_folder)
-        self.action_open_data.triggered.connect(self._open_data_folder)
+        self.action_open_data_dir.triggered.connect(self._open_data_folder)
         self.action_open_ini.triggered.connect(self._open_setting_folder)
 
         self.frameShortcut1.activated.connect(lambda: self.predefined_Board(1))
