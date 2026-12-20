@@ -40,7 +40,7 @@ STATS_DAT_KEY = bytes([173, 239, 218, 129, 84, 35, 95, 237,
 # 计数器里直接从当前局面上读同名属性的指标。gui 侧只需补上「不是局面属性」的那些名字。
 BOARD_METRIC_NAMES = (
     "time", "left", "right", "double", "cl", "left_s", "right_s", "double_s",
-    "cl_s", "path", "flag", "flag_s",
+    "cl_s", "path", "c_path", "e_path", "flag", "flag_s",
     "rtime", "etime", "bbbv", "bbbv_s", "zini", "hzini", "bbbv_solved",
     "op", "isl", "stnb", "ioe", "thrp", "corr", "ce", "ce_s", "rce", "lce",
     "dce", "rqp", "qg", "pluck",

@@ -423,7 +423,7 @@ class gameScoreBoardManager():
             ("IOE", "f'{ioe:.3f}'"),
             ("Thrp", "f'{thrp:.3f}'"),
             ("Corr", "f'{corr:.3f}'"),
-            ("Path", "f'{path:.1f}'"),
+            ("EPath/CPath/Path", "f'{e_path:.1f}/{c_path:.1f}/{path:.1f}'"),
             ("Pluck", "f'{pluck:.3f}'"),
         ]
         self.score_board_items = self.score_board_setting.get_or_set_section(
