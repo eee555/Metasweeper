@@ -191,3 +191,4 @@ uv.lock
 
 # build
 nuitka-crash-report.xml
+/.trae

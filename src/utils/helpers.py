@@ -46,21 +46,6 @@ def place_detached_panel(panel, anchor, saved_x=None, saved_y=None):
     return panel.pos()
 
 
-def trans_expression(expression: str):
-    expression = expression.lower().strip()[:10000]
-    expression = expression.replace("3bv", "bbbv")
-    expression = expression.replace("opening", "op")
-    expression = expression.replace("click", "cl")
-    # expression = expression.replace("\"", "'")
-    expression = expression.replace("island", "isl")
-    expression = expression.replace("chording", "double")
-    expression = expression.replace("solved_bbbv", "bbbv_solved")
-    expression = expression.replace("mine_num", "minenum")
-    expression = expression.replace("width", "column")
-    expression = expression.replace("height", "row")
-    return expression
-
-
 def trans_game_mode(mode: int) -> str:
     _translate = QCoreApplication.translate
     if mode == 0:

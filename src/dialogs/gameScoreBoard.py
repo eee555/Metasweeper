@@ -22,6 +22,35 @@ DEFERRED_NAMES = frozenset({
 })
 
 
+# 公式里可接受的旧写法：键是规范名（必须真实存在于 providers），
+# 值是该指标接受的别名元组。加别名往对应元组里加一项，加指标加一行。
+NAME_ALIASES = {
+    "bbbv": ("3bv",),
+    "bbbv_solved": ("solved_bbbv",),
+    "op": ("opening",),
+    "cl": ("click",),
+    "isl": ("island",),
+    "double": ("chording",),
+    "minenum": ("mine_num",),
+    "column": ("width",),
+    "row": ("height",),
+}
+
+# 别名小写 -> 规范名：启动时反转一次，运行期只查表不遍历。
+# 作用域是标识符本身，只归一化名字，不碰表达式文本与字符串字面量。
+_ALIAS_TO_NAME = {
+    alias.lower(): name
+    for name, aliases in NAME_ALIASES.items()
+    for alias in aliases
+}
+
+
+def normalize_name(name: str) -> str:
+    """公式里的标识符 -> 规范名：大小写不敏感，未登记的别名小写后原样返回。"""
+    lowered = name.lower()
+    return _ALIAS_TO_NAME.get(lowered, lowered)
+
+
 def get_optimal_clicks_or_skip(board):
     """已结算局面的 optimal clicks；只有 16×30-99 及以下尺寸才计算，超出返回 '--'。"""
     if board.row > 16 or board.column > 30 or board.mine_num > 99:
@@ -57,22 +86,25 @@ class ScoreBoardNamespace:
     def __init__(self, deferred_names=DEFERRED_NAMES):
         self.values = {}
         self.providers = {}
-        self.deferred_names = frozenset(deferred_names)
+        # 延时集合也归一成规范名，才能和 required_names 对齐（如 mine_num -> minenum）
+        self.deferred_names = frozenset(
+            normalize_name(name) for name in deferred_names)
         self.required_names = frozenset()
 
     @staticmethod
     def collect(expressions):
-        """收集一批表达式引用到的名字；语法不合法的行直接跳过。"""
+        """收集一批表达式引用到的名字（归一成规范名）；语法不合法的行直接跳过。"""
         names = set()
         for expression in expressions:
             try:
-                names |= referenced_names(expression)
+                names |= {normalize_name(name)
+                          for name in referenced_names(expression)}
             except Exception:
                 continue
         return frozenset(names)
 
     def set_providers(self, providers):
-        """注册「名字 -> f(board)」。必须在 refresh 之前完成。"""
+        """注册「规范名 -> f(board)」。必须在 refresh 之前完成。"""
         self.providers = dict(providers)
 
     def set_expressions(self, expressions):
@@ -93,6 +125,16 @@ class ScoreBoardNamespace:
                 # 取值失败等同「暂时没有」，求值时表现为 VariableNotReady
                 continue
         return self.values
+
+    def resolve(self, name):
+        """求值期取值：公式里写的名字先归一化，再查已算好的值。
+
+        未命中的名字按「暂时没有值」处理，由 evaluate_row 显示 '--'。
+        """
+        try:
+            return self.values[normalize_name(name)]
+        except KeyError:
+            raise VariableNotReady("变量 %r 当前没有值" % name) from None
 
     def unknown_names(self, expressions=None):
         """公式引用了、但没人提供取值函数的名字（保存时提示用）。"""
@@ -394,7 +436,8 @@ class gameScoreBoardManager():
         # 从文件中读取指标并设置
         # self.ms_board = None
         self.namespace_provider = ScoreBoardNamespace(DEFERRED_NAMES)
-        self.namespace = self.namespace_provider.values
+        # 求值用的解析器：公式里的名字先归一化别名，再查已算好的值
+        self.namespace = self.namespace_provider.resolve
         self.scoreboard_pixsize = game_setting.value(
             "DEFAULT/scoreboard_pixsize", pix_size, int)
         self.scoreboard_pixsize = max(ui_Form.MIN_PIX, min(

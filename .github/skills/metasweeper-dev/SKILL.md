@@ -104,8 +104,11 @@ AES-128-GCM 密钥在 `superGUI.STATS_DAT_KEY`（`src/superGUI.py:27`）。
 
 ### 4. 修改计数器 namespace
 
-变量通过 `score_board_manager.with_namespace({...})` 注入。
-name 到公式别名的映射在 `utils/helpers.py:trans_expression()`。
+变量取值函数由 `superGUI.scoreboard_variable_providers()` 一次性注册
+（实时对局在 `mineSweeperGUI.py`、录像在 `mineSweeperVideoPlayer.py` 的 override 里补），
+最终通过 `score_board_manager.set_variable_providers()` 注入。
+公式里的旧写法（如 `mine_num`、`width`）在解析期按 `dialogs/gameScoreBoard.py:NAME_ALIASES`
+归一成规范名，只作用于标识符，不改表达式文本；未登记的名字显示 `--` 并记警告日志。
 如需刷新 UI 记得调 `score_board_manager.show(ms_board, index_type)`。
 
 ## 调试指南
