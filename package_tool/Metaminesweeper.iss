@@ -66,6 +66,9 @@ chinese.FileAssocPageDesc=勾选对应的文件类型，以添加对应文件类
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: checkablealone
 
 [InstallDelete]
+; 覆盖安装时先清空 _internal。旧版本遗留的模块（例如只剩 backports\zstd\_zstd.pyd、
+; 没有 __init__.py）会被 Python 当成命名空间包，导致插件管理器导入 urllib3 时崩溃。
+Type: filesandordirs; Name: "{app}\{#AppPath}\_internal"
 Type: files; Name: "{app}\{#AppPath}\_internal\plugins\services\history.py"
 Type: filesandordirs; Name: "{app}\{#AppPath}\_internal\plugins\history"
 Type: filesandordirs; Name: "{app}\{#AppPath}\_internal\plugins\clipboard_replay"
