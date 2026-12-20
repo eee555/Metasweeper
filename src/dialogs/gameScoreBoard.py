@@ -413,7 +413,7 @@ class gameScoreBoardManager():
             ("Est RTime", "f'{etime:.3f}'"),
             ("3BV", "f'{bbbv_solved}/{bbbv}'"),
             ("3BV/s", "f'{bbbv_s:.3f}'"),
-            ("OC", "'--' if row>16 or column>30 or mine_num>99 else optimal_clicks"),
+            ("OC/zini", "'--/'+f'{zini}@{zini/max(etime,1e-6):.3f}' if row>16 or column>30 or mine_num>99 else f'{optimal_clicks}/{zini}@{zini/max(etime,1e-6):.3f}'"),
             ("Ops", "op"),
             ("Isls", "isl"),
             ("Left", "f'{left}@{left_s:.3f}'"),
