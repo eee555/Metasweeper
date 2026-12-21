@@ -25,7 +25,7 @@ DEFERRED_NAMES = frozenset({
 # 公式里可接受的旧写法：键是规范名（必须真实存在于 providers），
 # 值是该指标接受的别名元组。加别名往对应元组里加一项，加指标加一行。
 NAME_ALIASES = {
-    "bbbv": ("3bv",),
+    "bbbv": ("bv",),
     "bbbv_solved": ("solved_bbbv",),
     "op": ("opening",),
     "cl": ("click",),
@@ -34,6 +34,8 @@ NAME_ALIASES = {
     "minenum": ("mine_num",),
     "column": ("width",),
     "row": ("height",),
+    "e_path": ("epath",),
+    "c_path": ("cpath",),
 }
 
 # 别名小写 -> 规范名：启动时反转一次，运行期只查表不遍历。
@@ -144,11 +146,21 @@ class ScoreBoardNamespace:
 
 class ScoreBoardWidget(RoundQWidget):
     shown = QtCore.Signal()
+    # 圆角面板右边界在 9px 阴影内缩处（与 RoundMixin.paintEvent 一致）
+    EDGE_INSET = 9
+    # 面板右边缘的命中区宽度（px）：面板边框内 6px，再往内多铺 1px 补上
+    # 「表格右边缘 → 面板边框」的那 1px 缝，鼠标不会掉进窗口拖动里。
+    EDGE_GRIP_WIDTH = 7
 
     def __init__(self, parent=None, game_setting=None):
         super().__init__(parent)
         self._on_ctrl_wheel = None
         self._game_setting = game_setting
+        # 面板右边缘拖动：与表格右边缘共用同一个回调
+        self.column_drag_handler = None
+        self._edge_drag_x = None
+        self._edge_drag_moved = False
+        self.setMouseTracking(True)
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -156,6 +168,54 @@ class ScoreBoardWidget(RoundQWidget):
 
     def set_ctrl_wheel_handler(self, handler):
         self._on_ctrl_wheel = handler
+
+    def _in_edge_grip(self, x: int) -> bool:
+        """右边缘命中区：从面板右边界（阴影内缩处）向内取一格。"""
+        return x >= self.width() - self.EDGE_INSET - self.EDGE_GRIP_WIDTH
+
+    def mousePressEvent(self, event):
+        if (event.button() == QtCore.Qt.MouseButton.LeftButton
+                and self.column_drag_handler is not None
+                and self._in_edge_grip(event.position().toPoint().x())):
+            self._edge_drag_x = event.globalPosition().toPoint().x()
+            self._edge_drag_moved = False
+            self.setCursor(QtCore.Qt.CursorShape.SplitHCursor)
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self._edge_drag_x is not None:
+            dx = event.globalPosition().toPoint().x() - self._edge_drag_x
+            if dx:
+                self._edge_drag_moved = True
+                self.column_drag_handler('edge', dx, False)
+            event.accept()
+            return
+        hovering = (not self._dragging
+                    and self.column_drag_handler is not None
+                    and self._in_edge_grip(event.position().toPoint().x()))
+        self.setCursor(QtCore.Qt.CursorShape.SplitHCursor if hovering
+                       else QtCore.Qt.CursorShape.ArrowCursor)
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if (self._edge_drag_x is not None
+                and event.button() == QtCore.Qt.MouseButton.LeftButton):
+            moved = self._edge_drag_moved
+            dx = event.globalPosition().toPoint().x() - self._edge_drag_x
+            self._edge_drag_x = None
+            self._edge_drag_moved = False
+            if moved:
+                self.column_drag_handler('edge', dx, True)
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+    def leaveEvent(self, event):
+        if self._edge_drag_x is None:
+            self.setCursor(QtCore.Qt.CursorShape.ArrowCursor)
+        super().leaveEvent(event)
 
     def wheelEvent(self, event):
         modifier = (wheel_modifier(self._game_setting) if self._game_setting
@@ -184,6 +244,14 @@ class ui_Form(Ui_Form):
     # 否则反向放大时要先把这段死区滚回来才会变大（表现为“不能立即放大”）。
     MIN_PIX = (BASE_PIX * 10 + 11) // 12  # 22
 
+    # 两列列宽以「基准 26px 时的等效像素」为单位保存，实际宽度 = int(units * scale)。
+    # 这样 Ctrl+滚轮缩放后按 units 重算时，手动拖出来的列宽比例不会被重置。
+    BASE_COL0_UNITS = 80
+    BASE_COL1_UNITS = 150
+    # 两列各自的最小宽度（同为 units，随缩放一起变化）
+    MIN_COL0_UNITS = 40
+    MIN_COL1_UNITS = 60
+
     def __init__(self, pix_size, parent, game_setting=None):
         self.QWidget = ScoreBoardWidget(parent, game_setting)
         self.setupUi(self.QWidget)
@@ -199,6 +267,16 @@ class ui_Form(Ui_Form):
 
         self.QWidget.setWindowIcon(QtGui.QIcon(
             str(resource_path('media') / 'cat.ico')))
+        self._game_setting = game_setting
+        self.scale = max(pix_size / self.BASE_PIX, 10 / 12)
+        self.col0_units = self._load_column_units(
+            'scoreboard_col0_units', self.BASE_COL0_UNITS, self.MIN_COL0_UNITS)
+        self.col1_units = self._load_column_units(
+            'scoreboard_col1_units', self.BASE_COL1_UNITS, self.MIN_COL1_UNITS)
+        self._drag_units = None
+        # 表格中缝/右边缘与面板右边缘的拖动都走同一套列宽计算
+        self.tableWidget.column_drag_handler = self._on_column_drag
+        self.QWidget.column_drag_handler = self._on_column_drag
         self.apply_scale(pix_size)
 
     def _restore_frame_background_after_show(self) -> None:
@@ -317,9 +395,10 @@ class ui_Form(Ui_Form):
         self.pix_size = pix_size
         # 最小缩放：最小号基准字号(12) 不小于 10px
         scale = max(pix_size / self.BASE_PIX, 10 / 12)
+        self.scale = scale
 
-        col0 = max(1, int(80 * scale))
-        col1 = max(1, int(150 * scale))
+        col0 = max(1, int(self.col0_units * scale))
+        col1 = max(1, int(self.col1_units * scale))
         fs_label = max(1, int(12 * scale))
         fs_table = max(1, int(15 * scale))
         btn_h = max(1, int(15 * scale))
@@ -384,6 +463,78 @@ class ui_Form(Ui_Form):
                    + self.pushButton_add.minimumHeight()
                    + m.bottom())
         self.QWidget.setFixedSize(total_w, total_h)
+
+    def _load_column_units(self, key: str, default: int, minimum: int) -> float:
+        """从设置 ini 读一列的列宽 units；缺失或损坏时用默认值，且不低于下限。"""
+        value = float(default)
+        if self._game_setting is not None:
+            try:
+                value = float(self._game_setting.value(
+                    f"DEFAULT/{key}", default, float))
+            except (TypeError, ValueError):
+                value = float(default)
+        return max(float(minimum), value)
+
+    def _save_column_units(self) -> None:
+        """拖动结束才落盘，避免拖一次写几百次 ini。"""
+        if self._game_setting is None:
+            return
+        self._game_setting.set_value(
+            "DEFAULT/scoreboard_col0_units", round(self.col0_units, 3))
+        self._game_setting.set_value(
+            "DEFAULT/scoreboard_col1_units", round(self.col1_units, 3))
+        self._game_setting.sync()
+
+    def _on_column_drag(self, kind: str, dx: int, finished: bool) -> None:
+        """列宽拖动：中缝保持两列总 units 不变重新分配，右边缘只改第二列。"""
+        if self._drag_units is None:
+            self._drag_units = (self.col0_units, self.col1_units)
+        units0, units1 = self._drag_units
+        delta = dx / self.scale
+        if kind == 'divider':
+            total = units0 + units1
+            upper = max(self.MIN_COL0_UNITS, total - self.MIN_COL1_UNITS)
+            units0 = min(max(units0 + delta, self.MIN_COL0_UNITS), upper)
+            units1 = total - units0
+        else:
+            units1 = max(units1 + delta, self.MIN_COL1_UNITS)
+        self._apply_column_units(units0, units1, clamp_right=kind == 'edge')
+        if finished:
+            self._drag_units = None
+            self._save_column_units()
+
+    def _apply_column_units(self, units0: float, units1: float,
+                            clamp_right: bool) -> None:
+        """按 units 改两列宽度，并同步控件尺寸与整幅面板背景。
+
+        clamp_right=True（拖右边缘）时左边缘完全不动、右边缘跟着鼠标走，
+        宽度上限取「面板左边缘到屏幕可用区右边界」，超出就收住。
+        """
+        col0 = max(1, int(units0 * self.scale))
+        col1 = max(1, int(units1 * self.scale))
+        if clamp_right:
+            col1 = min(col1, self._edge_drag_max_total() - col0)
+            col1 = max(col1, 1, int(self.MIN_COL1_UNITS * self.scale))
+        # 像素宽度没变化就不必重铺整幅 SVG（拖动时每个鼠标事件都会走到这里）
+        if (self.tableWidget.columnWidth(0) == col0
+                and self.tableWidget.columnWidth(1) == col1):
+            return
+        self.col0_units = col0 / self.scale
+        self.col1_units = col1 / self.scale
+        self.tableWidget.setColumnWidth(0, col0)
+        self.tableWidget.setColumnWidth(1, col1)
+        self._fix_widget_size()
+        if self._frame_background_source is not None:
+            self.apply_frame_background(self._frame_background_source)
+
+    def _edge_drag_max_total(self) -> int:
+        """拖右边缘时允许的最大 col0+col1：面板左边缘到屏幕可用区右边的距离。"""
+        panel = self.QWidget
+        m = panel.layout().contentsMargins()
+        fw = self.tableWidget.frameWidth()
+        avail = panel.screen().availableGeometry()
+        return max(0, avail.right() + 1 - panel.geometry().x()
+                   - m.left() - m.right() - 2 * fw)
 
     def show(self, index_value_list: list[str]):
         # 更新数值,指标数量不变

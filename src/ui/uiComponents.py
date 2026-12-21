@@ -278,7 +278,94 @@ class SpeedLabel(QtWidgets.QLabel):
 
 
 class ScoreTable(QtWidgets.QTableWidget):
-    ...
+    """计数器表格：表头隐藏，列宽的手动拖动由自己命中检测与上报。
+
+    中缝拖动重新分配两列宽度，右边缘拖动只改第二列；具体怎么算宽度、
+    面板怎么跟着变，都交给外部的 `column_drag_handler(kind, dx, finished)`。
+    """
+
+    # 命中区宽度（px）：中缝以此为总宽、以列边界为中心对称分布，
+    # 右边缘从表格内侧向内取同样宽度。
+    GRIP_WIDTH = 6
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.column_drag_handler = None
+        self._drag_kind = None
+        self._drag_x = 0
+        self._drag_moved = False
+        # 不按键也要收 mouseMoveEvent，才能悬停变光标
+        self.setMouseTracking(True)
+        self.viewport().setMouseTracking(True)
+
+    def _hit_test(self, x: int):
+        """命中检测：返回 'divider'/'edge'/None。
+
+        x 是 viewport 坐标：QAbstractScrollArea 转发过来的鼠标事件本身就
+        以 viewport 为基准，列边界不含 frameWidth 偏移。
+        """
+        if abs(x - self.columnWidth(0)) <= self.GRIP_WIDTH // 2:
+            return 'divider'
+        if x >= self.viewport().width() - self.GRIP_WIDTH:
+            return 'edge'
+        return None
+
+    def _set_drag_cursor(self, active: bool) -> None:
+        cursor = (Qt.CursorShape.SplitHCursor if active
+                  else Qt.CursorShape.ArrowCursor)
+        self.viewport().setCursor(cursor)
+        self.setCursor(cursor)
+
+    def _report(self, kind: str, dx: int, finished: bool) -> None:
+        handler = self.column_drag_handler
+        if handler is not None:
+            handler(kind, dx, finished)
+
+    def mousePressEvent(self, event):
+        if (event.button() == Qt.MouseButton.LeftButton
+                and self.column_drag_handler is not None):
+            kind = self._hit_test(event.position().toPoint().x())
+            if kind is not None:
+                self._drag_kind = kind
+                self._drag_x = event.globalPosition().toPoint().x()
+                self._drag_moved = False
+                event.accept()
+                return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self._drag_kind is not None:
+            dx = event.globalPosition().toPoint().x() - self._drag_x
+            if dx:
+                self._drag_moved = True
+                self._report(self._drag_kind, dx, False)
+            event.accept()
+            return
+        self._set_drag_cursor(
+            self.column_drag_handler is not None
+            and self._hit_test(event.position().toPoint().x()) is not None)
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if (self._drag_kind is not None
+                and event.button() == Qt.MouseButton.LeftButton):
+            kind = self._drag_kind
+            moved = self._drag_moved
+            dx = event.globalPosition().toPoint().x() - self._drag_x
+            self._drag_kind = None
+            self._drag_moved = False
+            if moved:
+                self._report(kind, dx, True)
+            self._set_drag_cursor(
+                self._hit_test(event.position().toPoint().x()) is not None)
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+    def leaveEvent(self, event):
+        if self._drag_kind is None:
+            self._set_drag_cursor(False)
+        super().leaveEvent(event)
 
 
 class CountryComboBox(QComboBox):
