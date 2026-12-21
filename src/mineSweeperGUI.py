@@ -338,7 +338,8 @@ class MineSweeperGUI(MainWindowGUIImportExport):
             self._bevel_base_pix_size = pixSize
         bevel_scale = pixSize / self._bevel_base_pix_size
         if hasattr(self, "frame_1"):
-            self.frame_1.setLineWidth(max(1, round(6 * bevel_scale)))
+            # 外框宽度上限 6（Qt 逻辑像素）：放大后不再继续变粗
+            self.frame_1.setLineWidth(min(max(1, round(6 * bevel_scale)), 6))
             self.frame.setLineWidth(max(1, round(4 * bevel_scale)))
             self.MinenumTimeWigdet.setLineWidth(
                 max(1, round(4 * bevel_scale)))
