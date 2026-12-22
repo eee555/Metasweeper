@@ -1,5 +1,5 @@
 PySide6>=6.12.0
-ms-toollib>=1.6.5
+ms-toollib>=1.6.9
 setuptools==84.1.0
 msgspec>=0.20.0
 pyzmq>=27.0,<28
