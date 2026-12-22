@@ -207,7 +207,7 @@ class MineSweeperGUIEvent(superGUI.Ui_MainWindow):
         # 按住空格后的鼠标移动事件，与概率的显示有关
         elif self.game_state == SHOW or self.game_state == STUDY:
             if not self.pos_is_in_board(i, j):
-                self.label_info.setText(_translate("Form", '(是雷的概率)'))
+                self.label_info.setText(QtCore.QCoreApplication.translate("Form", '(是雷的概率)'))
             else:
                 text4 = '{:.3f}'.format(
                     max(0, self.label.boardProbability[i//self.pixSize][j//self.pixSize]))
@@ -215,7 +215,7 @@ class MineSweeperGUIEvent(superGUI.Ui_MainWindow):
         # 播放录像时的鼠标移动事件
         elif self.game_state == SHOW_DISPLAY:
             if not self.pos_is_in_board(i, j):
-                self.label_info.setText(_translate("Form", '(是雷的概率)'))
+                self.label_info.setText(QtCore.QCoreApplication.translate("Form", '(是雷的概率)'))
             else:
                 text4 = '{:.3f}'.format(
                     max(0, self.label.ms_board.game_board_poss[i//self.pixSize][j//self.pixSize]))
