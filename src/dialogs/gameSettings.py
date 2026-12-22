@@ -3,7 +3,7 @@ import configparser
 import sys
 from pathlib import Path
 from ui.ui_gameSettings import Ui_Form
-from ui.uiComponents import RoundQDialog
+from ui.uiComponents import RoundQDialog, COMBO_ITEM_VIEW_QSS
 from country_name import country_name
 from PySide6.QtGui import QPixmap
 from PySide6.QtCore import Qt, QCoreApplication
@@ -83,20 +83,9 @@ class ui_Form(Ui_Form):
               "width: 0px; height: 0px; }"
         )
         for combo_box in self.Dialog.findChildren(QComboBox):
-            combo_box.view().setStyleSheet("""
-                QListView {
-                    background-color: #f4f4f4;
-                    color: #3d3d3d;
-                }
-                QListView::item:selected {
-                    background-color: #c7e3fa;
-                    color: #3d3d3d;
-                }
-                QListView::item:hover {
-                    background-color: #dceeff;
-                    color: #3d3d3d;
-                }
-            """)
+            # 候选行配色与 CountryComboBox 的自动补全弹窗共用同一份 QSS，
+            # 两条弹出列表的观感才一致。
+            combo_box.view().setStyleSheet(COMBO_ITEM_VIEW_QSS)
         # self.Dialog.setWindowIcon(QtGui.QIcon (str(self.r_path.with_name('media').joinpath('cat.ico'))))
 
         self.pushButton_yes.clicked.connect(self.processParameter)

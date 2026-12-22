@@ -6,7 +6,9 @@ Created on Wed Aug 11 20:04:25 2021
 """
 from PySide6 import QtCore, QtGui, QtWidgets
 from PySide6.QtWidgets import QWidget, QDialog, QComboBox
-from PySide6.QtCore import Qt, QRectF, Signal, QStringListModel, QSortFilterProxyModel
+from PySide6.QtCore import (
+    Qt, QRectF, Signal, QEvent, QStringListModel, QSortFilterProxyModel,
+)
 from PySide6.QtGui import QPainter, QPainterPath, QBrush, QColor, QPixmap
 from PySide6.QtWidgets import QCompleter
 from utils.path_utils import resource_path
@@ -85,6 +87,23 @@ QTabBar::tab
     font-size: 14pt;
 }
 
+"""
+
+# 下拉候选行的配色：正常下拉的 view() 与自动补全的候选弹窗共用这一份，
+# 保证两条路径的底色、选中态、悬停态完全一致（只有这一个来源）。
+COMBO_ITEM_VIEW_QSS = """
+QListView {
+    background-color: #f4f4f4;
+    color: #3d3d3d;
+}
+QListView::item:selected {
+    background-color: #c7e3fa;
+    color: #3d3d3d;
+}
+QListView::item:hover {
+    background-color: #dceeff;
+    color: #3d3d3d;
+}
 """
 
 
@@ -371,6 +390,8 @@ class ScoreTable(QtWidgets.QTableWidget):
 class CountryComboBox(QComboBox):
     def __init__(self, countries, parent=None):
         super().__init__(parent)
+        # 补全候选列表要等补全器建好才能设，建好前收到的样式事件直接跳过。
+        self._completer_popup: QtWidgets.QListView | None = None
 
         # 1. 基础设置
         self.setEditable(True)
@@ -393,23 +414,67 @@ class CountryComboBox(QComboBox):
         self._completer = QCompleter(self._proxy_model, self)
         self._completer.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
         self._completer.setFilterMode(Qt.MatchFlag.MatchContains)  # 包含搜索
-        self._completer.popup().setTextElideMode(Qt.TextElideMode.ElideNone)
-        self._completer.popup().setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        # 候选列表自己建：Qt 默认的 popup 是 QCompleter 内部现建的 QListView，
+        # 弹出时会被 reparent 成顶层 Qt::Popup 窗口——既不在对话框的字体继承
+        # 链上，也匹配不到 `QComboBox QAbstractItemView` 这类后代选择器，字号和
+        # 配色都会掉回应用默认值。自建后样式与字体全部显式给足。
+        self._completer_popup = QtWidgets.QListView()
+        self._completer_popup.setObjectName("combo_completer_popup")
+        self._completer_popup.setTextElideMode(Qt.TextElideMode.ElideNone)
+        self._completer_popup.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        self._completer_popup.setUniformItemSizes(True)
+        self._completer_popup.setWordWrap(False)
+        # 配色与正常下拉共用 COMBO_ITEM_VIEW_QSS；居中要单独写一句，因为弹窗
+        # 不在 combo 的子控件里，`QComboBox QAbstractItemView` 选不中它。
+        self._completer_popup.setStyleSheet(
+            COMBO_ITEM_VIEW_QSS + "QListView { text-align: center; }")
+        self._completer.setPopup(self._completer_popup)
+        self._sync_completer_popup()
+
         self.setCompleter(self._completer)
 
-        # 4. 居中补全框中的文字
-        self._completer.popup().setUniformItemSizes(True)
-        self._completer.popup().setWordWrap(False)
-
-        # 5. 信号绑定：输入时过滤
+        # 4. 信号绑定：输入时过滤
         self.lineEdit().textEdited.connect(self._on_text_edited)
 
-        # 6. 居中下拉框中的文字
+        # 5. 居中下拉框中的文字
         self.setStyleSheet("""
             QComboBox QAbstractItemView {
                 text-align: center;
             }
         """)
+
+    def _sync_completer_popup(self):
+        """把下拉框已解析好的字体、行距、宽度显式同步给补全候选列表。
+
+        补全弹窗是独立的顶层窗口，这些属性既不会继承也不会被 combo 的样式
+        表命中，只能整套设置；不依赖任何继承，也不写死像素值。
+        """
+        if self._completer_popup is None:
+            return
+        # self.font() 是全局 QSS 里 `QComboBox { font-size: 14pt; }` 解析后的
+        # 字体，与正常下拉候选（view() 继承它）完全一致。
+        self._completer_popup.setFont(self.font())
+        self._completer_popup.setSpacing(self.view().spacing())
+        self._completer_popup.setMinimumWidth(self.width())
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        # 首次套用全局 QSS、换肤、DPI 缩放、语言切换都会让下拉框字体重新解析，
+        # 顶层补全弹窗不会跟着变，这里重新同步一次。
+        if event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange):
+            self._sync_completer_popup()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        # 对话框第一次显示时 QSS 才真正落到控件上，再同步一次，
+        # 保证第一次弹出候选的字号就是对的。
+        self._sync_completer_popup()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        # 候选列表宽度跟随下拉框
+        if self._completer_popup is not None:
+            self._completer_popup.setMinimumWidth(self.width())
 
     def _on_text_edited(self, text):
         self._proxy_model.setFilterFixedString(text)
