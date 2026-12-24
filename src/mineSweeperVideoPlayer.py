@@ -294,18 +294,19 @@ class MineSweeperVideoPlayer(MineSweeperGUIEvent):
         #         "checksum_ok": False,
         #     })
         # 计数器变量改由 scoreboard_variable_providers 按需提供，这里不再整包塞值
-        # 调整窗口
+        # 调整窗口：录像按自身记录的格子尺寸（如 evf 的 pix_size）显示，
+        # 而不是沿用当前难度存档的 pixSize；棋盘与窗口统一走 minimumWindow 同步。
+        video_pix_size = getattr(video, "pix_size", None)
+        if not isinstance(video_pix_size, int) or video_pix_size <= 0:
+            video_pix_size = None
         if (video.row, video.column) != (self.row, self.column):
-            self.set_board_params(video.row, video.column, video.mine_num)
-            self.label.paintProbability = False
-            self.label.set_rcp(self.row, self.column, self.pixSize)
-            # self.label.reloadCellPic(self.pixSize)
-            self.label.setMinimumSize(QtCore.QSize(
-                self.pixSize*self.column + 8, self.pixSize*self.row + 8))
-            self.label.setMaximumSize(QtCore.QSize(
-                self.pixSize*self.column + 8, self.pixSize*self.row + 8))
-            self.label_2.reloadFace(self.pixSize)
-            self.minimumWindow()
+            self.set_board_params(video.row, video.column, video.mine_num,
+                                  video_pix_size)
+        elif video_pix_size is not None:
+            self.pixSize = video_pix_size
+        self.label.paintProbability = False
+        self.label_2.reloadFace(self.pixSize)
+        self.minimumWindow()
 
         self.ui_video_control.QWidget.show()
 

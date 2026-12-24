@@ -266,9 +266,11 @@ class MineSweeperGUI(MainWindowGUIImportExport):
 
         # 相对路径
         self.relative_path = args[0]
-        # 用本软件打开录像
+        # 用本软件打开录像：延迟到主窗口 show 之后再加载，
+        # 否则窗口尚未完成布局，apply_board_geometry 会按滞后的 hint 吸附，
+        # 导致棋盘被裁切或窗口留出大片空白。
         if len(args) == 2:
-            self.action_OpenFile(openfile_name=args[1])
+            QTimer.singleShot(0, lambda: self.action_OpenFile(openfile_name=args[1]))
 
         self.trans_language()
         self.score_board_manager.reshow(self.label.ms_board, index_type=1)
