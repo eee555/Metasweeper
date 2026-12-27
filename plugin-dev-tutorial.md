@@ -149,55 +149,73 @@ plugins/
 - 单个 `.py` 文件中可以定义多个继承 `BasePlugin` 的类，都会被加载
 - 包形式插件中，只有 `__init__.py` 中导出的 `BasePlugin` 子类会被发现
 
-### 3.4 从代码托管平台下载插件
+### 3.4 推荐的插件仓库结构（以 `metasweeper-history` 为例）
 
-在插件管理器中打开 **选项 → 下载插件...**：
+下载器与插件市场支持自动定位仓库中的内层插件包：
+- 如果仓库根目录直接有 `__init__.py`，则安装整个仓库根目录；
+- 否则会在子目录中查找**唯一一个包含 `__init__.py` 的目录**作为插件包安装，外层的 `docs/`、`tests/`、`LICENSE` 等工程文件不会被带进最终用户的 `user_plugins/`。
 
-1. 输入公开仓库的 HTTPS 链接，例如 `https://github.com/your-name/my-plugin`。
-   GitHub、GitLab.com、Gitee、Codeberg 默认自动识别；自建站点需在 **托管平台** 中选择 GitLab 或 Gitea / Forgejo。
-2. 点击 **获取标签**，选择一个 tag。
-3. 点击 **下载插件**，等待下载、解压完成。过程中可取消。
-4. 重启插件管理器以加载插件；工具栏的“刷新”仅更新已加载插件的显示。
-
-下载器不需要本机安装 Git。它获取 tag 对应的 commit SHA，再下载该提交的源码 ZIP，
-不下载整个 Git 历史，也不执行安装脚本或自动安装 Python 依赖。目前仅支持公开仓库。
-GitLab 支持多级群组路径，例如 `https://gitlab.com/group/subgroup/my-plugin`。
-自建实例支持 HTTPS 和自定义端口，当前要求服务部署在域名根路径，不支持 `/gitlab/` 等部署前缀。
-Gitee 等平台可能限制匿名 API 请求；出现 403 或限流提示时安装会停止，不绕过站点的访问限制。
-
-**通过下载器安装的仓库必须在根目录提供 `__init__.py`，导出插件类：**
+推荐采用如下**工程与插件包分离**的结构（参考 `ljzloser/metasweeper-history`）：
 
 ```text
-my-plugin/
-├── __init__.py       # from .plugin import MyPlugin
-├── plugin.py         # class MyPlugin(BasePlugin): ...
-├── README.md
-└── assets/           # 可选资源文件
+metasweeper-history/                 # 仓库名建议以 metasweeper- 开头（便于 GitHub/Gitee 互通）
+├── README.md                        # 仓库说明（安装方式、开发与测试指南）
+├── LICENSE
+├── docs/                            # 设计文档、存储说明等（不会打包进运行目录）
+├── tests/                           # 单元测试（不会打包进运行目录）
+└── history/                         # 唯一包含 __init__.py 的插件包目录
+    ├── __init__.py                  # 导出插件类（from .plugin import HistoryPlugin）
+    ├── plugin.py                    # 插件入口（继承 BasePlugin）
+    ├── README.md                    # 插件使用说明
+    ├── requirements.txt             # 运行时第三方依赖声明（无额外依赖可仅写注释）
+    ├── icon.svg                     # 插件图标（可选）
+    ├── translations/                # Qt 翻译文件（.ts 与编译后的 .qm）
+    └── ...                          # 业务模块（内部统一使用相对导入，如 from .db import ...）
 ```
 
-包内部使用相对导入，例如 `from .widgets import MyWidget`。所需资源应直接包含在源码归档中，
-不依赖 Git 子模块。单文件插件仍可按前文手动安装，也可添加 `__init__.py` 改为上述包结构。
+**注意事项**：
+- 包内部统一使用**相对导入**（如 `from .widgets import MyWidget`），不要硬编码顶层包名。
+- 所需静态资源（图标、`.qm` 翻译文件等）应直接包含在插件包目录中，不依赖外部路径或 Git 子模块。
+- 主程序自带的库（如 `PySide6`、`msgspec`、`ms-toollib`）无需写入 `requirements.txt`；若需要其他第三方依赖（如 `keyring>=25.6`），在插件包目录的 `requirements.txt` 中声明，插件管理器在安装或更新时会自动安装到独立插件依赖目录。
 
-安装目录位于 `user_plugins/`，名称包含平台与仓库路径，转换为小写并将非字母、数字、下划线字符
-替换为下划线。例如 GitHub 的 `your-name/my-plugin` 安装为 `github_your_name_my_plugin`，
-GitLab 的 `group/subgroup/my-plugin` 安装为 `gitlab_group_subgroup_my_plugin`。
-Codeberg 使用 `codeberg_` 前缀，自建实例的名称还包含域名和自定义端口。
-源码运行时 `user_plugins/` 位于仓库根目录，打包运行时位于 `plugin_manager.exe` 同级目录。
-目录内的 `.metasweeper-plugin.json` 记录平台、仓库地址、tag 和 commit。
+### 3.5 插件市场发现、发布与跨平台更新机制
 
-已有同名目录或模块时安装会停止，不覆盖现有插件。失败或取消会清理本次下载的临时目录。
-压缩包上限为 100 MiB，解压后上限为 500 MiB；拒绝越界路径和符号链接。
+插件管理器支持通过 **插件市场**、**从仓库链接下载** 和 **本地 ZIP 导入** 分发插件，不需要本机安装 Git，目前仅支持公开仓库。
 
-已有本地压缩包时，可在插件管理器选择「插件 → 从 ZIP 导入插件…」。ZIP 中应包含一个带有
-`__init__.py` 的插件包，可以直接压缩包内文件，也可以保留外层目录。导入时会检查并安装声明的
-依赖，再尝试加载插件。需要重启时，使用同一菜单底部的「重启插件管理器」。
+#### 1. GitHub 与 Gitee 市场自动发现
+
+无需向主仓库提交 PR，满足以下条件即可被插件市场自动搜索到：
+
+| 托管平台 | 市场自动发现条件 |
+| :--- | :--- |
+| **GitHub** | 公开、非归档仓库 + 添加 Topic `metasweeper-plugin` |
+| **Gitee** | 公开仓库 + 仓库名以 `metasweeper-` 开头（如 `metasweeper-history`） |
+
+- **GitHub**：在仓库设置中添加主题（Topic）`metasweeper-plugin` 即可被自动发现；当 GitHub REST API 匿名限流时，管理器会自动回退到公开搜索页面解析。
+- **Gitee**：将仓库命名为 `metasweeper-<插件名>` 即可被 Gitee 市场源自动发现。
+
+#### 2. 版本标签与安装目录
+
+发布新版本只需在仓库打上 Git Tag：
+- **推荐格式**：`metasweeper-v1.2.3`（默认 `tag_prefix` 为 `metasweeper-v`），同时兼容 `v1.2.3` 和 `1.2.3`；预发布标签（如 `1.2.3a1`、`1.2.3rc1`）会被忽略。
+- 下载器会解析 tag 对应的**不可变 commit SHA** 并下载该提交的源码 ZIP，安装完成后在插件目录写入 `.metasweeper-plugin.json`（记录 `repository`、`platform`、`tag`、`commit`、`version`、`tag_prefix`），用于市场检测更新和后台自动更新。
+- 安装目录位于 `user_plugins/`（源码运行时位于仓库根目录，打包运行时位于 `plugin_manager.exe` 同级目录），名称包含平台与仓库路径，例如 GitHub 的 `your-name/metasweeper-demo` 安装为 `github_your_name_metasweeper_demo`。
+- 压缩包上限为 100 MiB，解压后上限为 500 MiB；拒绝越界路径和符号链接。
+
+#### 3. GitHub 与 Gitee 跨平台镜像互通
+
+如果同时在 GitHub 和 Gitee 维护同一个插件的镜像仓库：
+- **互通条件**：两边仓库名均以 **`metasweeper-`** 开头且同名（不区分大小写，如 `metasweeper-history`）。
+- **互通效果**：在插件市场中，管理器会按仓库名识别为同一个插件，支持直接从另一平台原地覆盖更新，并将 `.metasweeper-plugin.json` 中的更新源切换为新平台。
+- **注意**：非 `metasweeper-` 开头的仓库按完整 URL 区分，不跨平台互通；后台自动更新仅检查当前元数据记录的原平台；「从链接手动下载」按 `<平台>_<路径>` 生成目录名，不会跨平台覆盖更新。
+
+#### 4. 本地 ZIP 导入
+
+已有本地压缩包时，可在插件管理器选择 **插件 → 从 ZIP 导入插件…**。ZIP 中应包含一个带有 `__init__.py` 的插件包（可以直接压缩包内文件，也可以保留外层目录）。导入时会检查并安装声明的依赖，再尝试加载插件；需要重启时，使用同一菜单底部的「重启插件管理器」。
 
 接口依据：[GitHub 标签列表](https://docs.github.com/en/rest/repos/repos#list-repository-tags)、
 [GitHub 源码 ZIP](https://docs.github.com/en/rest/repos/contents#download-a-repository-archive-zip)、
-[GitLab Tags API](https://docs.gitlab.com/api/tags/)、
-[GitLab Repositories API](https://docs.gitlab.com/api/repositories/)、
-[Gitee OpenAPI](https://gitee.com/api/v5/swagger)、
-[Codeberg OpenAPI](https://codeberg.org/swagger.v1.json)。
+[Gitee OpenAPI](https://gitee.com/api/v5/swagger)。
 平台适配细节与验证限制见 [插件管理器开发说明](src/plugin_manager/README.md)。
 
 ---
