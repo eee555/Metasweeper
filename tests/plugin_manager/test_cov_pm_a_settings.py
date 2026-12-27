@@ -17,8 +17,8 @@ def test_basic_settings_defaults_and_to_dict():
         "viewer_show_source": False,
         "plugin_lib_dir": "",
         "plugin_pip_indexes": [
-            "https://pypi.org/simple",
             "https://pypi.tuna.tsinghua.edu.cn/simple",
+            "https://pypi.org/simple",
         ],
         "plugin_market_source": "github",
         "auto_update_plugins": True,
@@ -195,8 +195,8 @@ def test_set_plugin_lib_dir_persists_and_strips(tmp_path):
 def test_plugin_pip_indexes_default_and_custom_round_trip(tmp_path):
     mgr = SettingsManager(tmp_path)
     assert mgr.plugin_pip_indexes == [
-        "https://pypi.org/simple",
         "https://pypi.tuna.tsinghua.edu.cn/simple",
+        "https://pypi.org/simple",
     ]
     mgr.set_plugin_pip_indexes([
         " https://packages.example/simple/ ",

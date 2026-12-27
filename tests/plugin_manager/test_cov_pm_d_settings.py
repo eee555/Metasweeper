@@ -290,8 +290,8 @@ def test_environment_download_sources_are_editable_and_persisted(
         qtbot, tmp_path, monkeypatch):
     dlg = _environment_dialog(qtbot, tmp_path, monkeypatch)
     assert dlg._pip_indexes_edit.toPlainText().splitlines() == [
-        "https://pypi.org/simple",
         "https://pypi.tuna.tsinghua.edu.cn/simple",
+        "https://pypi.org/simple",
     ]
     dlg._pip_indexes_edit.setPlainText(
         "https://packages.example/simple\nhttps://mirror.example/simple")
@@ -310,8 +310,8 @@ def test_environment_rejects_invalid_download_source(qtbot, tmp_path, monkeypatc
     dlg._on_accept()
     assert warnings
     assert dlg._settings_manager.plugin_pip_indexes == [
-        "https://pypi.org/simple",
         "https://pypi.tuna.tsinghua.edu.cn/simple",
+        "https://pypi.org/simple",
     ]
 
 

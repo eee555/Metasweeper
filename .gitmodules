@@ -1,0 +1,6 @@
+[submodule "bundled_plugins/metasweeper-history"]
+	path = bundled_plugins/metasweeper-history
+	url = https://github.com/ljzloser/metasweeper-history.git
+[submodule "bundled_plugins/metasweeper-openms-tournament"]
+	path = bundled_plugins/metasweeper-openms-tournament
+	url = https://github.com/ljzloser/metasweeper-openms-tournament.git

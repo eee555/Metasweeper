@@ -424,7 +424,7 @@ def _pip_command(
         for url in index_urls[1:]:
             command.extend(("--extra-index-url", url))
     command.extend((
-        "--upgrade", "--no-input", "--disable-pip-version-check",
+        "--upgrade", "--no-input", "--no-cache-dir", "--disable-pip-version-check",
         "--progress-bar", "raw", "--timeout", "20", "--retries", "1",
         "-r", str(requirements_file),
     ))
@@ -603,6 +603,7 @@ def _install_requirements_file(
     requirements_file: Path,
     label: str,
     output_callback: Callable[[str], None] | None = None,
+    index_url: str | None = None,
 ) -> str | None:
     requirements_file = Path(requirements_file)
     if not requirements_file.is_file():
@@ -641,7 +642,11 @@ def _install_requirements_file(
                 _LIVE_ENV_CHANGED.set()
                 logger.warning("Could not record plugin dependency ownership: {}", exc)
 
-        index_urls = SettingsManager(data_dir).plugin_pip_indexes
+        index_urls = (
+            [index_url]
+            if index_url is not None
+            else SettingsManager(data_dir).plugin_pip_indexes
+        )
         if use_target:
             try:
                 content = _wheel_requirements(requirements_file)
@@ -807,11 +812,12 @@ def upgrade_installed_package(
 def install_plugin_requirements(
     data_dir: Path, requirements_file: Path, *,
     output_callback: Callable[[str], None] | None = None,
+    index_url: str | None = None,
 ) -> str | None:
     """Install one plugin's dependencies after an explicit user action."""
     return _install_requirements_file(
         data_dir, requirements_file, "Manually installing plugin dependencies",
-        output_callback)
+        output_callback, index_url=index_url)
 
 
 def install_debugpy(

@@ -146,12 +146,47 @@ def test_manual_plugin_install_uses_selected_environment(tmp_path, monkeypatch, 
         assert "--only-binary=:all:" in commands[0]
         assert commands[0][4:6] == ["--target", str(target)]
     assert "--index-url" in commands[0]
-    assert "https://pypi.org/simple" in commands[0]
+    assert commands[0][commands[0].index("--index-url") + 1] == (
+        "https://pypi.tuna.tsinghua.edu.cn/simple"
+    )
     assert "--extra-index-url" in commands[0]
-    assert "https://pypi.tuna.tsinghua.edu.cn/simple" in commands[0]
+    assert commands[0][commands[0].index("--extra-index-url") + 1] == (
+        "https://pypi.org/simple"
+    )
     assert "--upgrade" in commands[0] and "--no-input" in commands[0]
     if venv:
         assert commands[0][-2:] == ["-r", str(requirement_file)]
+
+
+def test_manual_plugin_install_can_override_index_without_writing_settings(
+    tmp_path, monkeypatch,
+):
+    data_dir = tmp_path / "data"
+    target = tmp_path / "library"
+    target.mkdir()
+    requirements = tmp_path / "requirements.txt"
+    requirements.write_text("humanize>=4\n", encoding="utf-8")
+    commands = []
+    monkeypatch.setattr(env, "find_matching_python", lambda: sys.executable)
+    monkeypatch.setattr(env, "is_frozen", lambda: True)
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    monkeypatch.setattr(
+        env,
+        "_run_install",
+        lambda command, *_: commands.append(list(command)),
+    )
+
+    assert env.install_plugin_requirements(
+        data_dir,
+        requirements,
+        index_url="https://pypi.org/simple",
+    ) is None
+
+    assert commands[0][commands[0].index("--index-url") + 1] == (
+        "https://pypi.org/simple"
+    )
+    assert "--extra-index-url" not in commands[0]
+    assert not (data_dir / "plugin_manager_settings.json").exists()
 
 
 def test_startup_only_prepares_environment_and_never_runs_pip(tmp_path, monkeypatch):

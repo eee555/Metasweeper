@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+cd "$repo_root"
+
+if command -v python >/dev/null 2>&1; then
+    python develop_tools/sync_bundled_plugins.py
+elif command -v python3 >/dev/null 2>&1; then
+    python3 develop_tools/sync_bundled_plugins.py
+fi

@@ -58,7 +58,10 @@ def start_plugin_process(ui, main_window, plugins_disabled):
         cmd = [plugin_exe, "--mode", "tray", "--data-dir", data_dir, *endpoint_args]
         cwd = base_dir
         try:
-            return subprocess.Popen(cmd, cwd=cwd, env=get_env_for_subprocess())
+            return subprocess.Popen(
+                cmd, cwd=cwd, env=get_env_for_subprocess(),
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
         except Exception as e:
             QtWidgets.QMessageBox.warning(
                 main_window, translate("MainWindow", "插件管理器"),
@@ -70,7 +73,10 @@ def start_plugin_process(ui, main_window, plugins_disabled):
            "--mode", "tray", "--data-dir", data_dir, *endpoint_args]
     cwd = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     try:
-        return subprocess.Popen(cmd, cwd=cwd, env=get_env_for_subprocess())
+        return subprocess.Popen(
+            cmd, cwd=cwd, env=get_env_for_subprocess(),
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
     except Exception as e:
         logger.warning(f"Failed to start plugin_manager: {e}")
         return None

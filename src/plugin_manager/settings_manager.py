@@ -18,8 +18,8 @@ from .atomic_json import atomic_write_json
 
 LogLevel = Literal["TRACE", "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 DEFAULT_PLUGIN_PIP_INDEXES = [
-    "https://pypi.org/simple",
     "https://pypi.tuna.tsinghua.edu.cn/simple",
+    "https://pypi.org/simple",
 ]
 
 

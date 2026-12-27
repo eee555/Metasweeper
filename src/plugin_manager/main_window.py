@@ -1144,7 +1144,7 @@ class PluginEnvironmentDialog(QDialog):
             "\n".join(settings_manager.plugin_pip_indexes))
         self._pip_indexes_edit.setMaximumHeight(86)
         self._pip_indexes_edit.setPlaceholderText(
-            "https://pypi.org/simple\nhttps://pypi.tuna.tsinghua.edu.cn/simple")
+            "https://pypi.tuna.tsinghua.edu.cn/simple\nhttps://pypi.org/simple")
         layout.addWidget(self._pip_indexes_edit)
 
         layout.addWidget(QLabel(self.tr("当前运行环境：{tag}").format(tag=python_tag_text())))
@@ -2322,7 +2322,18 @@ class PluginManagerWindow(QMainWindow):
             logger.warning("系统不支持托盘图标")
             return
 
-        tray = QSystemTrayIcon(self.windowIcon(), self)
+        tray_icon = self.windowIcon()
+        if tray_icon.isNull():
+            tray_icon = action_icon("app")
+        if not tray_icon.availableSizes():
+            raster = QIcon()
+            for size in (16, 24, 32, 48, 64):
+                pm = tray_icon.pixmap(size, size)
+                if not pm.isNull():
+                    raster.addPixmap(pm)
+            if not raster.isNull():
+                tray_icon = raster
+        tray = QSystemTrayIcon(tray_icon, self)
         tray.setToolTip(self.tr("插件管理器 - 右键打开菜单"))
 
         menu = QMenu(self)

@@ -12,6 +12,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -142,6 +144,8 @@ jobs:
           Copy-Item "src\params.onnx" -Destination "$dest\params.onnx" -Force
           Copy-Item "plugin-dev-tutorial.md" -Destination $dest -Force
           New-Item -ItemType Directory -Force "$dest\user_plugins" | Out-Null
+          python develop_tools/sync_bundled_plugins.py --dest "$dest\user_plugins" --install-deps --data-dir "$dest\data" --index-url https://pypi.org/simple
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Remove-Item "$dest\plugin_manager\_run.py" -Force -ErrorAction SilentlyContinue
           Remove-Item "dist\plugin_manager_out" -Recurse -Force -ErrorAction SilentlyContinue
 
