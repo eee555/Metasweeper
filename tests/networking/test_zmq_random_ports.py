@@ -92,7 +92,7 @@ def test_start_plugin_process_passes_real_endpoints_on_command_line(monkeypatch,
 
     monkeypatch.setattr(plugin_process.subprocess, "Popen", fake_popen)
 
-    ui = SimpleNamespace(setting_path=Path(tmp_path))
+    ui = SimpleNamespace(setting_path=Path(tmp_path), data_path=Path(tmp_path))
     plugin_process.start_plugin_process(ui, None, plugins_disabled=False)
 
     cmd = captured["cmd"]
