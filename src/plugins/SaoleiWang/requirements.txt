@@ -1,0 +1,2 @@
+# SaoleiWang 插件无第三方运行时依赖（纯 stdlib + 主程序自带 PySide6/plugin_sdk）。
+# requirements.txt 为内置插件清单契约（打包数据规则与依赖审计测试要求存在），保持为空。
