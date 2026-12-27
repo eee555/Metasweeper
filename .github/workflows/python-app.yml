@@ -204,3 +204,4 @@ jobs:
         with:
           name: Metasweeper-snapshot
           path: dist/
+          include-hidden-files: true
