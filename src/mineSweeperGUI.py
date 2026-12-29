@@ -1212,15 +1212,14 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         row = self.predefinedBoardPara[k]['row']
         column = self.predefinedBoardPara[k]['column']
         mine_num = self.predefinedBoardPara[k]['mine_num']
+        # 播放录像时 ms_board 是录像对象，没有带参数的 reset，
+        # 必须在 setBoard_and_start 之前换成游戏局面，否则同级别重开走 gameRestart 会报错
+        if not isinstance(self.label.ms_board, ms.BaseVideo):
+            self.label.ms_board = ms.BaseVideo(
+                [[0] * column for _ in range(row)], self.pixSize)
         # 切换级别时保持当前缩放比例：沿用切换前的格子尺寸，
         # 而不是恢复目标级别各自存档的 pixsize
         self.setBoard_and_start(row, column, mine_num, self.pixSize)
-        if isinstance(self.label.ms_board, ms.BaseVideo):
-            self.label.ms_board.reset(row, column, self.pixSize)
-        else:
-            # 解决播放录像时快捷键切换难度报错
-            self.label.ms_board = ms.BaseVideo(
-                [[0] * column for _ in range(row)], self.pixSize)
         _enable_live_pluck(self.label.ms_board)
         self.gameMode = self.predefinedBoardPara[k]['gamemode']
         self.score_board_manager.show(self.label.ms_board, index_type=1)
