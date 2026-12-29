@@ -426,6 +426,8 @@ class MineSweeperVideoPlayer(MineSweeperGUIEvent):
         if self.video_time >= self.video_stop_time:
             self.timer_video.stop()
             self.video_playing = False
+            if self.end_then_flag:
+                self.label.ms_board.draw_all_mines()
         self.label.update()
 
         # 回放时修改小黄脸，使用了一个变量做工具箱的补丁
