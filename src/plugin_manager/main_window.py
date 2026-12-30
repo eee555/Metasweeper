@@ -11,6 +11,7 @@ from __future__ import annotations
 import loguru
 import re
 import requests
+import sys
 from datetime import datetime
 
 from ctypes.wintypes import MSG
@@ -2077,6 +2078,12 @@ class PluginManagerWindow(QMainWindow):
         """构建界面"""
         # ── 菜单栏 ──
         menubar = self.menuBar()
+        # macOS：Qt 默认把菜单栏移到屏幕顶部系统菜单栏（原生模式），
+        # 窗口内不渲染菜单栏，且原生模式不支持左上角 corner widget
+        # （「插件列表」按钮）。这里禁用原生菜单栏，保持与 Windows
+        # 一致的窗口内菜单栏布局。
+        if sys.platform == "darwin":
+            menubar.setNativeMenuBar(False)
 
         # 插件菜单
         self._menu_plugins = menubar.addMenu(self.tr("插件"))
