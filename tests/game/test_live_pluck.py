@@ -243,12 +243,12 @@ def test_game_finish_waits_for_snapshot(monkeypatch, tmp_path):
     thread.start()
     try:
         assert entered.wait(2)
-        assert thread.is_alive() and calls == ['dump']
+        assert thread.is_alive() and calls == ['dump', 'evfs']
     finally:
         release.set()
         thread.join(5)
     assert not thread.is_alive()
-    assert calls == ['dump', (0.75, 0.75), 'evfs']
+    assert calls == ['dump', 'evfs', (0.75, 0.75)]
 
 
 def test_failed_snapshot_does_not_save(monkeypatch):

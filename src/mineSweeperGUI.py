@@ -479,6 +479,17 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         if self.label.ms_board.game_board_state == 2:
             self.label.ms_board.step_game_state("replay")
         self.dump_evf_file_data()
+        # 根据条件保存录像。必须先于下面 pluck、optimal clicks 等计数器指标的计算，
+        # 否则计算卡死或报错时录像会丢失。录像保存失败也不能影响成绩入库，故最后再抛出。
+        replay_error = None
+        try:
+            if self.autosave_video and self.checksum_module_ok() and\
+                    new_game_state in "win":
+                self.save_evf_file()
+            self.try_append_evfs(new_game_state)
+        except Exception as exc:
+            logger.exception("游戏结束时保存录像失败")
+            replay_error = exc
         # 发信号给插件，游戏结束了
         board = self.label.ms_board.board
         finished_board = self.label.ms_board
@@ -564,11 +575,8 @@ class MineSweeperGUI(MainWindowGUIImportExport):
         )
         self._save_finished_record(event, record)
 
-        # 根据条件保存录像；这些操作仍需在当前棋盘被重置之前完成。
-        if self.autosave_video and self.checksum_module_ok() and\
-                new_game_state in "win":
-            self.save_evf_file()
-        self.try_append_evfs(new_game_state)
+        if replay_error is not None:
+            raise replay_error
 
     def _save_finished_record(self, event, record):
         GameServerBridge.instance().send_event(event)
